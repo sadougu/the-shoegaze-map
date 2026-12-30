@@ -33,9 +33,9 @@ header{position:relative;z-index:10;display:grid;grid-template-columns:auto minm
 .brand svg{width:32px;height:32px;fill:none;stroke:var(--plum);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
 .brand em,h1 em{color:var(--plum)}
 nav{display:flex;gap:4px;justify-content:end}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;white-space:nowrap;font-size:15px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:22px;text-decoration:none;white-space:nowrap;font-size:15px}
 nav a:hover{background:#fff9;color:var(--plum)}
-nav a[aria-current]{color:var(--plum);font-weight:700}
+nav a[aria-current]{color:var(--plum);font-weight:700;background:#5e4a801a;border-color:#5e4a8026}
 .langs{display:flex;justify-content:end}
 .langs button{min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;font-size:15px;color:var(--soft)}
 .langs button:hover{color:var(--plum)}
@@ -93,6 +93,9 @@ html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
 #links .go a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid #8f7cab;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;color:var(--plum)}
 #links .go a.direct{background:var(--deep);border-color:var(--deep);color:#fff}
 #links .go a:hover{background:#efe5f6}#links .go a.direct:hover{background:var(--plum)}
+#now .link-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--soft)}
+#now .link-key>span{display:inline-flex;align-items:center;gap:4px}
+#now .link-key svg.i{width:12px;height:12px}
 .bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:6px}
 h3{margin:0;font:400 25px/1.25 var(--serif);letter-spacing:-.025em}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
@@ -188,14 +191,14 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .wide{display:none!important}
 }
 @media(max-width:999px){#now{margin-bottom:16px}main{margin-bottom:0}.frame{order:-1}}
-@media(max-width:480px),(min-width:1000px) and (max-width:1400px){        /* 左栏窄：三个平台的按钮要排在一行 */
-  #links .go{gap:6px}#links .go a{padding:0 11px;font-size:14px}#links svg,main .m{display:none}
-  main .go{gap:0;margin-left:-5px}main .go a{padding:0 5px;gap:3px}main .go svg{width:11px}
+@media(min-width:1000px) and (max-width:1400px){        /* 左栏窄：三个平台的按钮带图标排在一行 */
+  #links .go{gap:6px}#links .go a{padding:0 10px;gap:4px;font-size:13.5px}#links svg.i{width:12px;height:12px}
+  main .go{gap:2px 4px;margin-left:-6px}main .go a{padding:0 6px;gap:4px}main .go svg.i{width:12px;height:12px}
 }
 @media(max-width:700px){
   header{gap:0 10px;grid-template-columns:auto minmax(0,1fr) auto}.langs button{padding:0 7px;min-width:40px}
   .langs,body.home .langs{grid-area:1/3}
-  nav,body.home nav{grid-area:3/1/4/-1;justify-content:center}body.home nav{display:none}
+  nav,body.home nav{grid-area:3/1/4/-1;justify-content:center;margin-top:6px}body.home nav{display:none}
   body:not(.home) .find{grid-column:1/-1;grid-row:2}
   .tiles{grid-template-columns:minmax(0,1fr);gap:8px}
   .tiles>*{display:grid;grid-template-columns:6.2rem minmax(0,1fr);column-gap:12px;align-items:center;padding:11px 16px}
@@ -207,9 +210,10 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   body.home input[type=search]{height:60px;font-size:17px;padding-left:50px}body.home .find>svg{left:18px}
   #map .in{height:300px}
   #now,main{padding:18px 16px}
-  .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
+  .langs .l,#links .m,main .m,.try .who{display:none}.langs .s{display:inline}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
-  .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
+  .go>span{width:100%;margin-bottom:-4px}#links .go{gap:6px}#links .go a{padding:0 10px;gap:4px;font-size:14px}#links svg.i{width:12px;height:12px}
+  main .go{gap:0;margin-left:-5px}main .go a{padding:0 5px;gap:3px}main .go svg{width:11px}
   #map:not(.full) #key span{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
@@ -256,6 +260,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   <p id="heard" hidden></p>
   <p id="note" class="note" hidden></p>
   <div id="links"></div>
+  <p id="linkKey" class="link-key"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg><span data-t="linkDirect">直达页面</span></span><span aria-hidden="true">·</span><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span data-t="linkSearch">平台搜索</span></span></p>
 </section>
 
 <section id="map" data-label="navSound" aria-label="曲风地图">

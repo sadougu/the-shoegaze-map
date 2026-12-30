@@ -16,7 +16,7 @@
   };
 
   if ([typeof LIBRARY, typeof ATLAS, typeof WORLD, typeof RELIEF, typeof createSearch, typeof createView, typeof createMap, typeof createGlobe].includes('undefined')) {
-    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = true;
+    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = $('linkKey').hidden = true;
     $('title').textContent = t('noData');
     fail(t('needFiles'), () => location.reload());
   } else {
@@ -209,14 +209,17 @@
       map.focus(i, a.near);
     };
 
+    const isWorld = id => id === 'world' || placeNo.has(id);
+    let lastSound = '';
+    const setCurrent = (el, on) => on ? el.setAttribute('aria-current', 'page') : el.removeAttribute('aria-current');
     const render = () => {
-      const world = current === 'world' || placeNo.has(current);
+      const world = isWorld(current);
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
       $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
-      world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
+      setCurrent($('toSound'), !world); setCurrent($('toWorld'), world);
       world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
     };
-    const show = id => { if (id !== current) { current = id; render(); } };
+    const show = id => { if (id !== current) { current = id; if (!isWorld(id)) lastSound = id; render(); } };
     const go = (id, album) => {
       show(id); location.hash = id; q.value = '';
       const target = album !== undefined && $(`r${album}`);
@@ -233,7 +236,12 @@
       const to = a.dataset.to;                                 // 首页的三块说明：去搜索框、去地图、打开一首示例
       if (to === 'q') q.focus();
       else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
-      else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+      else if (to === 'map') {
+        const scrollMap = () => $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+        if (isWorld(current)) { go(lastSound); if (!lastSound) scrollMap(); }
+        else if (current) { matchMedia('(min-width:1000px)').matches ? $('sky').focus({ preventScroll: true }) : scrollMap(); }
+        else scrollMap();
+      }
       else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
