@@ -1,7 +1,7 @@
 // 乐队地图：一块可以拖动、缩放的画布。位置在 build_map.py 里算好，这里只负责画；镜头和点选在 view.js。
 // createMap(...) -> { focus(艺人, 相关艺人), hint(艺人或 -1), filter(曲风), zoom(倍数), whole() }
 function createMap({ box, canvas, tip, legend, artists, regions, regionName, describe, onPick }) {
-  const COLOR = { shoegaze: '#c2487f', dream_pop: '#3f74d6', other: '#b07a12', '': '#8b8496' };
+  const COLOR = { shoegaze: '#c2487f', dream_pop: '#3f74d6', other: '#94620a', '': '#8b8496' };
   const PLUM = '#5e4a80';
   const top = Math.log10(Math.max(...artists.map(a => a.heard)) + 10);
   const fame = artists.map(a => (Math.log10(a.heard + 10) - 1) / (top - 1));        // 0..1，听众数取对数
