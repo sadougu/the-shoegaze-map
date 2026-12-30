@@ -120,6 +120,8 @@ function createView(options) {
     frame();
   });
   watch.observe(canvas); watch.observe(legend);
-  document.fonts?.ready.then(v.redraw);
+  const redrawWhenVisible = () => { if (v.W && v.H) v.redraw(); };
+  document.fonts?.ready.then(redrawWhenVisible);
+  document.fonts?.addEventListener?.('loadingdone', redrawWhenVisible);
   return v;
 }
