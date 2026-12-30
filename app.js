@@ -271,9 +271,5 @@
     route();
     if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
     setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
-
-    // 网页更新时保留正在输入的文字
-    window.claude?.hot?.snapshot(() => ({ q: q.value }));
-    window.claude?.hot?.ready?.(d => { if (d?.q) { q.value = d.q; if (document.activeElement === q) suggest(); } });
   }
 }
