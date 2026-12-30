@@ -169,6 +169,8 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 #tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
 .shut,.full .open{display:none}.full .shut{display:inline}
 .full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
+dialog.full{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:none;color:inherit;overflow:hidden}
+dialog.full::backdrop{background:transparent}
 
 @media(min-width:1000px){
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
@@ -322,6 +324,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
     <p data-t="foot3">声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 CC BY-NC-SA 3.0）；听众数：ListenBrainz；城市坐标：Wikidata、GeoNames（CC BY 4.0）；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成。</p>
   </details>
 </footer>
+<dialog id="full"></dialog>
 
 <script src="i18n.js"></script>
 <script src="search.js"></script>

@@ -65,7 +65,7 @@
     const map = createMap({
       box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), artists, regions, regionName: I18N.region,
       describe: i => [artists[i].name, about(artists[i], 3), heard(artists[i]).replace(/<[^>]+>/g, '')],
-      onPick: i => { widen(false); go(artists[i].id); }
+      onPick: i => { widen(false, undefined, false); go(artists[i].id); }
     });
 
     // ── 世界地图页 ──
@@ -76,7 +76,7 @@
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
         return [`${title} · ${t('bands', all.length)}`, few + (all.length > 6 ? ' ' + t('more', all.length) : '')];
       },
-      onPick: list => { widen(false); list.length === 1 ? go('place-' + places[list[0]].id) : showWorld(list); }
+      onPick: list => { widen(false, undefined, list.length !== 1); list.length === 1 ? go('place-' + places[list[0]].id) : showWorld(list); }
     });
     const local = i => { const a = artists[i];
       return `<li><a href="#${a.id}"${langOf(i)}>${esc(a.name)}</a><small>${esc([t('basis')[a.basis], a.formed && t('formed', a.formed), t('list', a.tags.slice(0, 3).map(tag))].filter(Boolean).join(' · '))}</small></li>`; };
@@ -216,7 +216,7 @@
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
       world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
     };
-    const show = id => { if (id !== current) { current = id; render(); } };
+    const show = id => { if (id !== current) { if (fullBox) widen(false, undefined, false); current = id; render(); } };
     const go = (id, album) => {
       show(id); location.hash = id; q.value = '';
       const target = album !== undefined && $(`r${album}`);
@@ -246,15 +246,60 @@
     }
 
     // ── 地图上的按钮 ──
-    const widen = (on, box = $('map')) => {
-      for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) {
+    const fullDialog = $('full');
+    const frames = [
+      [$('map'), $('wide'), $('map').querySelector('.in'), 'navSound'],
+      [$('globeBox'), $('gwide'), $('globeBox').querySelector('.in'), 'navWorld'],
+    ];
+    let fullBox = null;
+    const widen = (on, box = $('map'), restore = true) => {
+      const prev = fullBox;
+      fullBox = on ? box : null;
+      let active = null;
+      for (const item of frames) {
+        const [frame, button, inner] = item;
         const full = on && frame === box;
-        frame.classList.toggle('full', full); button.title = t(full ? 'narrow' : 'widen'); button.setAttribute('aria-label', button.title);
+        if (full) active = item;
+        else if (on && inner.parentNode === fullDialog) frame.append(inner);
+        frame.classList.toggle('full', full);
+        button.title = t(full ? 'narrow' : 'widen');
+        button.setAttribute('aria-label', button.title);
       }
       document.body.style.overflow = on ? 'hidden' : '';
+      if (on && active) {
+        const [, button, inner, label] = active;
+        if (typeof fullDialog.showModal === 'function') {
+          fullDialog.setAttribute('aria-label', t(label));
+          fullDialog.classList.add('full');
+          if (inner.parentNode !== fullDialog) fullDialog.append(inner);
+          if (!fullDialog.open) {
+            fullDialog.showModal();
+            button.focus();
+          }
+        } else if (prev !== box) {
+          button.focus();
+        }
+      } else {
+        if (fullDialog.open) fullDialog.close();
+        fullDialog.classList.remove('full');
+        fullDialog.removeAttribute('aria-label');
+        for (const [frame, , inner] of frames) if (inner.parentNode === fullDialog) frame.append(inner);
+        if (restore && prev) frames.find(([frame]) => frame === prev)?.[1].focus();
+      }
     };
-    for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
-    addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
+    for (const [frame, button] of frames) button.onclick = () => widen(!frame.classList.contains('full'), frame);
+    fullDialog.addEventListener('cancel', e => { e.preventDefault(); widen(false); });
+    fullDialog.addEventListener('close', () => { if (fullBox) widen(false); });
+    fullDialog.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || !fullDialog.open) return;
+      const items = [...fullDialog.querySelectorAll('canvas[tabindex],button:not([disabled])')].filter(el => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !fullDialog.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !fullDialog.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && fullBox && !fullDialog.open) widen(false); });
+    matchMedia('(min-width:1000px)').addEventListener('change', e => { if (e.matches && fullBox) widen(false); });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe.zoom(1.9); $('gout').onclick = () => globe.zoom(1 / 1.9); $('gwhole').onclick = () => globe.whole();
     $('key').addEventListener('click', e => {
@@ -267,7 +312,7 @@
 
     try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}
     fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });
-    I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
+    I18N.onchange = () => { close(); render(); if (fullBox) widen(true, fullBox); };
     route();
     if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
     setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
