@@ -3,10 +3,10 @@
 //   options.area              内容的范围 { x0, y0, x1, y1 }；options.home(W, H) -> 看全图时的比例；options.deepest 最多放大几倍
 //   options.aim() -> 镜头     自动取景；读者自己拖动或缩放后不再自动
 function createView(options) {
-  const { box, canvas, tip, legend, area, deepest } = options;
+  const { box, canvas, tip, legend, area, deepest, live, touchHint } = options;
   const ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const v = { W: 0, H: 0, keep: 56, home: 500, cam: { x: .5, y: .5, k: 500 }, hover: -1, placed: [] };
-  let pending = 0, flight = 0, goal = null;
+  const v = { W: 0, H: 0, keep: 56, home: 500, cam: { x: .5, y: .5, k: 500 }, hover: -1, focused: -1, placed: [] };
+  let pending = 0, flight = 0, goal = null, tabSkipped = false, hintTimer = 0;
 
   v.sx = x => (x - v.cam.x) * v.cam.k + v.W / 2;
   v.sy = y => (y - v.cam.y) * v.cam.k + v.H / 2;
@@ -68,42 +68,150 @@ function createView(options) {
   v.goTo = next => { goal = next; if (v.W) fly(next()); };  // next 是函数：窗口大小变了会重新取景
   v.zoom = f => { goal = null; fly(zoom(f)); };
 
-  // ── 指针 ──
+  // ── 提示框与无障碍播报 ──
   const at = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  function point(i, x = 0, y = 0) {
-    if (i !== v.hover) { v.hover = i; canvas.style.cursor = i >= 0 ? 'pointer' : ''; v.redraw(); }
-    tip.hidden = i < 0;
-    if (i < 0) return;
-    options.describe(i).forEach((text, k) => { tip.children[k].textContent = text; });
+  function showTip(i, x, y) {
+    const parts = options.describe(i);
+    if (!parts) { tip.hidden = true; return null; }
+    tip.hidden = false;
+    parts.forEach((text, k) => { if (tip.children[k]) tip.children[k].textContent = text; });
     tip.style.left = Math.max(8, Math.min(x + 14, v.W - tip.offsetWidth - 8)) + 'px';
     tip.style.top = (y + 20 + tip.offsetHeight > v.H ? y - tip.offsetHeight - 12 : y + 20) + 'px';
+    return parts;
   }
+  function point(i, x = 0, y = 0) {
+    if (i !== v.hover) { v.hover = i; canvas.style.cursor = i >= 0 ? 'pointer' : ''; v.redraw(); }
+    if (i < 0) {
+      if (v.focused >= 0) syncFocusTip();
+      else tip.hidden = true;
+      return;
+    }
+    showTip(i, x, y);
+  }
+  function syncFocusTip() {
+    if (v.focused < 0 || !options.pos) { if (v.hover < 0) tip.hidden = true; return; }
+    const p = options.pos(v.focused);
+    if (!p || p[0] < 0 || p[1] < 0 || p[0] > v.W || p[1] > v.H) { tip.hidden = true; return; }
+    showTip(v.focused, p[0], p[1]);
+  }
+  function focusNode(i) {
+    v.focused = i;
+    v.redraw();
+    if (i < 0) {
+      if (v.hover < 0) tip.hidden = true;
+      if (live) live.textContent = '';
+      return;
+    }
+    const p = options.pos?.(i);
+    const parts = p ? showTip(i, p[0], p[1]) : options.describe(i);
+    if (live && parts) live.textContent = parts.filter(Boolean).join('. ');
+  }
+
+  // ── 触控双轴平移提示 ──
+  function flashHint(key) {
+    if (!touchHint || typeof I18N === 'undefined') return;
+    touchHint.textContent = I18N.t(key);
+    touchHint.hidden = false;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { touchHint.hidden = true; }, 3500);
+  }
+  function setPanActive(on, announceHint = false) {
+    const had = box.classList.contains('pan-active');
+    box.classList.toggle('pan-active', on);
+    if (announceHint && on !== had) flashHint(on ? 'touchPanOn' : 'touchHint');
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !box.contains(e.target) && box.classList.contains('pan-active')) setPanActive(false);
+  }, { passive: true });
+
+  // ── 指针 ──
   const fingers = new Map();
-  let travel = 0;
-  canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, at(e)); travel = 0; canvas.setPointerCapture(e.pointerId); cancelAnimationFrame(flight); });
+  let travel = 0, downType = '';
+  canvas.addEventListener('pointerdown', e => {
+    downType = e.pointerType;
+    fingers.set(e.pointerId, at(e)); travel = 0; canvas.setPointerCapture(e.pointerId); cancelAnimationFrame(flight);
+    if (e.pointerType === 'touch' && fingers.size >= 2 && !box.matches('.full')) setPanActive(true, true);
+  });
   canvas.addEventListener('pointermove', e => {
     const now = at(e), was = fingers.get(e.pointerId);
     if (!was) { if (e.pointerType !== 'touch') point(options.hit(...now), ...now); return; }
     const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
-    if (other) v.cam = zoom(Math.hypot(now[0] - other[0], now[1] - other[1]) / Math.max(1, Math.hypot(was[0] - other[0], was[1] - other[1])), ...other);
-    else v.cam = clamp({ ...v.cam, x: v.cam.x - (now[0] - was[0]) / v.cam.k, y: v.cam.y - (now[1] - was[1]) / v.cam.k });
+    if (other) {
+      const midWas = [(was[0] + other[0]) / 2, (was[1] + other[1]) / 2];
+      const midNow = [(now[0] + other[0]) / 2, (now[1] + other[1]) / 2];
+      v.cam = clamp({ ...v.cam, x: v.cam.x - (midNow[0] - midWas[0]) / v.cam.k, y: v.cam.y - (midNow[1] - midWas[1]) / v.cam.k });
+      v.cam = zoom(Math.hypot(now[0] - other[0], now[1] - other[1]) / Math.max(1, Math.hypot(was[0] - other[0], was[1] - other[1])), ...midNow);
+    } else {
+      v.cam = clamp({ ...v.cam, x: v.cam.x - (now[0] - was[0]) / v.cam.k, y: v.cam.y - (now[1] - was[1]) / v.cam.k });
+    }
     travel += Math.hypot(now[0] - was[0], now[1] - was[1]);
     fingers.set(e.pointerId, now); if (travel > 5) { goal = null; point(-1); } v.redraw();
   });
-  const lift = e => { if (!fingers.delete(e.pointerId)) return; if (e.type === 'pointerup' && travel < 6 && !fingers.size) { const i = options.hit(...at(e)); if (i >= 0) { point(-1); options.onPick(i); } } };
+  const lift = e => {
+    if (!fingers.delete(e.pointerId)) return;
+    if (e.type === 'pointercancel' && downType === 'touch' && !box.matches('.full') && !box.classList.contains('pan-active')) {
+      flashHint('touchHint');
+    }
+    if (e.type === 'pointerup' && travel < 6 && !fingers.size) {
+      const i = options.hit(...at(e));
+      if (i >= 0) { point(-1); options.onPick(i); }
+      else if (e.pointerType === 'touch' && !box.matches('.full')) setPanActive(!box.classList.contains('pan-active'), true);
+    }
+  };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('pointerleave', () => point(-1));
   canvas.addEventListener('wheel', e => {                  // 夹在页面中间时不抢滚轮，按住 Ctrl / ⌘ 才缩放
     if (!box.matches('.full') && !(matchMedia('(min-width:1000px)').matches && !document.body.matches('.home')) && !e.ctrlKey && !e.metaKey) return;
     e.preventDefault(); cancelAnimationFrame(flight); goal = null; v.cam = zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), ...at(e)); point(-1); v.redraw();
   }, { passive: false });
+  canvas.addEventListener('blur', () => { tabSkipped = false; if (v.focused >= 0) focusNode(-1); });
   canvas.addEventListener('keydown', e => {
     const s = 60 / v.cam.k, step = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
-    if (step) v.cam = clamp({ ...v.cam, x: v.cam.x + step[0], y: v.cam.y + step[1] });
-    else if (e.key === '+' || e.key === '=') v.cam = zoom(1.4);
-    else if (e.key === '-') v.cam = zoom(1 / 1.4);
-    else return;
-    e.preventDefault(); goal = null; v.redraw();
+    if (step) {
+      v.cam = clamp({ ...v.cam, x: v.cam.x + step[0], y: v.cam.y + step[1] });
+      e.preventDefault(); goal = null; v.redraw(); syncFocusTip();
+      return;
+    }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); goal = null; v.cam = zoom(1.4); v.redraw(); syncFocusTip(); return; }
+    if (e.key === '-') { e.preventDefault(); goal = null; v.cam = zoom(1 / 1.4); v.redraw(); syncFocusTip(); return; }
+    if (e.key === '0' || e.key === 'Home') { e.preventDefault(); v.goTo(v.whole); if (v.focused >= 0) focusNode(-1); return; }
+    if (e.key === 'Escape') {
+      if (v.focused >= 0) { focusNode(-1); tabSkipped = true; }
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && v.focused >= 0) {
+      const picked = v.focused;
+      e.preventDefault();
+      focusNode(-1);
+      options.onPick(picked);
+      return;
+    }
+    const list = options.nodes ? options.nodes() : [];
+    if (e.key === 'Tab' && list.length) {
+      if (tabSkipped) { tabSkipped = false; return; }
+      const idx = list.indexOf(v.focused);
+      if (e.shiftKey) {
+        if (idx > 0) { e.preventDefault(); focusNode(list[idx - 1]); }
+        else if (v.focused >= 0) { focusNode(-1); }
+      } else {
+        if (v.focused < 0) { e.preventDefault(); focusNode(list[0]); }
+        else if (idx >= 0 && idx < list.length - 1) { e.preventDefault(); focusNode(list[idx + 1]); }
+        else { focusNode(-1); }
+      }
+      return;
+    }
+    if ((e.key === 'n' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey && list.length) {
+      e.preventDefault(); tabSkipped = false;
+      const idx = list.indexOf(v.focused);
+      focusNode(list[(idx + 1) % list.length]);
+      return;
+    }
+    if ((e.key === 'p' || e.key === '[') && !e.ctrlKey && !e.metaKey && !e.altKey && list.length) {
+      e.preventDefault(); tabSkipped = false;
+      const idx = list.indexOf(v.focused);
+      focusNode(list[(idx <= 0 ? list.length : idx) - 1]);
+      return;
+    }
   });
 
   const watch = new ResizeObserver(() => {

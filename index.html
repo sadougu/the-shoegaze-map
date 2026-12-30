@@ -19,6 +19,7 @@
 html{color-scheme:light;background:#dfdcec}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;color-scheme:light}
 :lang(ja){--sans:"Hanken Grotesk","Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;--serif:Georgia,Gelasio,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
@@ -155,6 +156,44 @@ body:not(.home) .lead{display:none}
 body.home #map .in{height:clamp(420px,80vh,760px)}
 .in canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
 .in canvas:active{cursor:grabbing}
+.pan-active canvas{touch-action:none}
+.touch-hint{position:absolute;left:50%;top:12px;translate:-50% 0;max-width:calc(100% - 120px);padding:6px 14px;border-radius:16px;background:#373247e0;color:#fff;font-size:13px;line-height:1.35;text-align:center;pointer-events:none;box-shadow:0 4px 16px #3b2c5638;z-index:2}
+.map-switch{display:flex;justify-content:center;margin-bottom:14px}
+body:not(.home) .map-switch{justify-content:flex-start;margin-bottom:10px}
+.seg{display:inline-flex;align-items:center;padding:4px;border-radius:999px;background:#fbf8fbba;border:1px solid #ffffffd9;box-shadow:0 4px 16px #5a457314;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.seg button{min-height:36px;padding:0 20px;border:0;border-radius:999px;background:none;font-size:14.5px;font-weight:600;color:var(--soft);transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected=true]{background:var(--plum);color:#fff;box-shadow:0 2px 8px #5e4a8038}
+#soundList{display:flex;flex-direction:column;height:min(420px,56vh);overflow:hidden;border-radius:18px}
+body.home #soundList{height:clamp(420px,80vh,760px)}
+.dir-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 18px;border-bottom:1px solid var(--line);background:#ffffff66}
+.dir-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dir-filters button{display:inline-flex;gap:7px;align-items:center;min-height:34px;padding:0 12px;border:1px solid #a99ebc66;border-radius:999px;background:#ffffffd6;font-size:13.5px;font-weight:600;color:var(--ink);transition:background .15s,border-color .15s}
+.dir-filters button:hover{background:#fff;border-color:var(--plum)}
+.dir-filters button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.dir-filters i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px #fff}
+.dir-ctrl{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sort-seg{display:inline-flex;align-items:center;padding:3px;border-radius:999px;background:#5e4a8014}
+.sort-seg button{min-height:30px;padding:0 12px;border:0;border-radius:999px;background:none;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.sort-seg button:hover{color:var(--ink)}
+.sort-seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #5a457322}
+.dir-wide{width:36px;height:36px;border:1px solid #a99ebc4d;border-radius:10px;background:#ffffffb8;color:var(--plum);display:grid;place-items:center;flex:none}
+.dir-wide:hover{background:#fff;border-color:var(--plum)}
+.dir-wide svg{width:17px;height:17px}
+.dir-body{flex:1;overflow-y:auto;padding:18px 20px;scrollbar-width:thin;scrollbar-color:#5e4a8038 transparent}
+.dir-group+.dir-group{margin-top:22px}
+.dir-group h4{margin:0 0 8px;padding:0 6px;font:500 19px/1.25 var(--serif);color:var(--plum);letter-spacing:-.02em}
+.dir-rows{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.dir-rows a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-radius:12px;background:#ffffff8c;border:1px solid #ffffffa6;text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s}
+.dir-rows a:hover{background:#fffffff0;border-color:#a99ebc80}
+.dir-rows a:focus-visible{outline:2.5px solid var(--plum);outline-offset:2px;background:#fff;box-shadow:0 2px 10px #5e4a8026}
+.dir-main{display:flex;align-items:baseline;gap:9px;min-width:0;flex:1}
+.dir-dot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center}
+.dir-name{font-size:15.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dir-meta{font-size:13.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dir-heard{font-size:13.5px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;flex:none}
+.dir-foot{padding:10px 18px;border-top:1px solid var(--line);background:#ffffff66;text-align:center;font-size:13px;color:var(--soft)}
+.dir-foot kbd{display:inline-block;padding:1px 6px;border-radius:6px;background:#ffffffd9;border:1px solid #a99ebc66;color:var(--plum);font:600 12px/1.4 var(--sans)}
 .tools{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .tools button{width:44px;height:44px;border:1px solid #fff;border-radius:12px;background:#fdfbfde0;color:var(--plum);display:grid;place-items:center;box-shadow:0 3px 12px #5a45731f}
 .tools button:hover{background:#fff}
@@ -168,7 +207,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 #tip,.tip{position:absolute;max-width:260px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;pointer-events:none;font-size:14px;line-height:1.4;box-shadow:0 8px 24px #3b2c5650}
 #tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
 .shut,.full .open{display:none}.full .shut{display:inline}
-.full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
+.full{position:fixed!important;inset:0!important;z-index:20;margin:0!important}.full .lead,.full .map-switch{display:none!important}.full .in,.full #soundList{position:relative!important;top:0!important;height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
 
 @media(min-width:1000px){
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
@@ -183,9 +222,8 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   #earth{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(300px,30fr) minmax(0,70fr);margin:16px 0 0}
   body.world footer{grid-column:1/-1!important}
   #earth .in{position:sticky;top:92px;height:calc(100vh - 108px)}
-  body:not(.home) #map .in{position:sticky;top:92px;height:calc(100vh - 108px)}
+  body:not(.home) #map .in,body:not(.home) #soundList{position:sticky;top:92px;height:calc(100vh - 108px)}
   body:not(.home) footer{margin-top:16px}
-  .wide{display:none!important}
 }
 @media(max-width:999px){#now{margin-bottom:16px}main{margin-bottom:0}.frame{order:-1}}
 @media(max-width:480px),(min-width:1000px) and (max-width:1400px){        /* 左栏窄：三个平台的按钮要排在一行 */
@@ -212,6 +250,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
   #map:not(.full) #key span{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
+  .dir-bar{padding:10px 12px}.dir-body{padding:12px}.dir-main{flex-wrap:wrap;gap:2px 8px}.dir-meta{width:100%;padding-left:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--solid)}}
@@ -260,8 +299,16 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 
 <section id="map" data-label="navSound" aria-label="曲风地图">
   <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
-  <div class="in">
-    <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
+  <div class="map-switch">
+    <div class="seg" role="tablist" data-label="viewMode" aria-label="曲风地图视图">
+      <button id="tabMap" type="button" role="tab" aria-selected="true" aria-controls="mapPanel" data-view="map" data-t="viewMap">地图</button>
+      <button id="tabList" type="button" role="tab" aria-selected="false" aria-controls="soundList" data-view="list" data-t="viewList">列表</button>
+    </div>
+  </div>
+  <div id="mapLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="mapPanel" class="in" role="tabpanel" aria-labelledby="tabMap">
+    <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放，Tab 或 n/p 选择乐队，Enter 打开，0 或 Home 重置视角；也可以切换到列表或用搜索框找乐队。"></canvas>
+    <div id="mapTouchHint" class="touch-hint" hidden></div>
     <div class="tools">
       <button id="wide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button id="in" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -276,6 +323,24 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
     </div>
     <div id="tip" hidden><b></b><span></span><span></span></div>
   </div>
+  <div id="soundList" class="glass" role="tabpanel" aria-labelledby="tabList" data-label="dirLabel" aria-label="曲风地图乐队列表" hidden>
+    <div class="dir-bar">
+      <div id="listKey" class="dir-filters" role="group" data-label="filterLabel" aria-label="按曲风筛选">
+        <button type="button" data-f="shoegaze" aria-pressed="false"><i style="background:#c2487f"></i><span data-t="shoegaze">自赏</span></button>
+        <button type="button" data-f="dream_pop" aria-pressed="false"><i style="background:#3f74d6"></i><span data-t="dreamPop">梦幻流行</span></button>
+        <button type="button" data-f="other" aria-pressed="false"><i style="background:#b07a12"></i><span data-t="other">其他曲风</span></button>
+      </div>
+      <div class="dir-ctrl">
+        <div id="listSort" class="sort-seg" role="group" data-label="sortLabel" aria-label="排序方式">
+          <button type="button" data-sort="listeners" aria-pressed="true" data-t="sortListeners">按听众数</button>
+          <button type="button" data-sort="alpha" aria-pressed="false" data-t="sortAlpha">A–Z</button>
+        </div>
+        <button id="listWide" class="wide dir-wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+    <div id="dirBody" class="dir-body"></div>
+    <div class="dir-foot" data-t="listHint">按 <kbd>Tab</kbd> 或方向键浏览乐队，<kbd>Enter</kbd> 打开</div>
+  </div>
 </section>
 
 <section id="earth" data-label="navWorld" aria-label="世界地图" hidden>
@@ -284,8 +349,11 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
     <p id="whereNote"></p>
     <div id="places"></div>
   </div>
-  <div class="frame" id="globeBox"><div class="in">
-    <canvas id="globe" tabindex="0" role="img" data-label="worldHelp" aria-label="世界地图"></canvas>
+  <div class="frame" id="globeBox">
+    <div id="globeLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="in">
+    <canvas id="globe" tabindex="0" role="img" data-label="worldHelp" aria-label="世界地图：按城市标出乐队。方向键移动，加减号缩放，Tab 或 n/p 切换城市，Enter 打开，0 或 Home 重置视角；旁边的列表有同样的内容。"></canvas>
+    <div id="globeTouchHint" class="touch-hint" hidden></div>
     <div class="tools">
       <button id="gwide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button id="gin" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>

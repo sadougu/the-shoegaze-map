@@ -1,6 +1,6 @@
 // 乐队地图：一块可以拖动、缩放的画布。位置在 build_map.py 里算好，这里只负责画；镜头和点选在 view.js。
 // createMap(...) -> { focus(艺人, 相关艺人), hint(艺人或 -1), filter(曲风), zoom(倍数), whole() }
-function createMap({ box, canvas, tip, legend, artists, regions, regionName, describe, onPick }) {
+function createMap({ box, canvas, tip, legend, live, touchHint, artists, regions, regionName, describe, onPick }) {
   const COLOR = { shoegaze: '#c2487f', dream_pop: '#3f74d6', other: '#b07a12', '': '#8b8496' };
   const PLUM = '#5e4a80';
   const top = Math.log10(Math.max(...artists.map(a => a.heard)) + 10);
@@ -51,11 +51,17 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
     for (const i of new Set([centre, hinted, v.hover])) if (i >= 0) {
       ctx.beginPath(); ctx.arc(px(i), py(i), radius(i) + 4, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 2.5; ctx.stroke();
     }
+    if (v.focused >= 0) {
+      const fx = px(v.focused), fy = py(v.focused), fr = radius(v.focused) + 5;
+      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, 7); ctx.strokeStyle = '#ffffffeb'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 3; ctx.stroke();
+    }
 
     const label = (i, size, weight, must) => v.label({ text: artists[i].name, x: px(i), y: py(i), r: radius(i), i, size, weight, must, faint: !lit(i) });
     if (centre >= 0) label(centre, 19, 700, true);
-    if (hinted >= 0 && hinted !== centre) label(hinted, 16, 700, true);
-    for (const i of related) if (i !== hinted) label(i, 15, 600, false);
+    if (v.focused >= 0 && v.focused !== centre) label(v.focused, 16, 700, true);
+    if (hinted >= 0 && hinted !== centre && hinted !== v.focused) label(hinted, 16, 700, true);
+    for (const i of related) if (i !== hinted && i !== v.focused) label(i, 15, 600, false);
     if (v.zoomed() < 2.4) {                                  // 看全图时写分区名，放大后让位给乐队
       ctx.font = `600 ${W < 500 ? 15 : 19}px Georgia,Gelasio,"Songti SC","Hiragino Mincho ProN",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const [zh, x, y] of regions) {
@@ -69,7 +75,7 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
       }
       ctx.textAlign = 'start';
     }
-    for (const i of order) if (i !== centre && i !== hinted && !related.has(i)) label(i, 13 + Math.round(3 * fame[i]), 400, false);
+    for (const i of order) if (i !== centre && i !== hinted && i !== v.focused && !related.has(i)) label(i, 13 + Math.round(3 * fame[i]), 400, false);
   }
 
   function hit(x, y) {
@@ -79,9 +85,19 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
     artists.forEach((_, i) => { const d = Math.hypot(px(i) - x, py(i) - y); if (d < near) { near = d; best = i; } });
     return best;
   }
+  const visible = i => { const x = px(i), y = py(i); return x >= 0 && x <= v.W && y >= 0 && y <= v.H - v.keep && (!only || artists[i].family === only); };
+  const nodes = () => {
+    const top = [];
+    if (centre >= 0 && visible(centre)) top.push(centre);
+    for (const i of related) if (i !== centre && visible(i)) top.push(i);
+    const seen = new Set(top);
+    for (const i of order) if (!seen.has(i) && visible(i)) top.push(i);
+    return top;
+  };
+  const pos = i => [px(i), py(i)];
   const aim = () => centre < 0 ? v.whole() : v.fit(points([centre, ...related]), 3);
   const v = createView({
-    box, canvas, tip, legend, describe, onPick, draw, hit, aim, deepest: 9,
+    box, canvas, tip, legend, live, touchHint, describe, onPick, draw, hit, aim, nodes, pos, deepest: 9,
     area: { x0: 0, y0: 0, x1: 1, y1: 1 }, home: (W, H, keep) => Math.min(W - 24, H - 24 - keep)
   });
 
@@ -93,6 +109,6 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
     },
     hint(i) { if (hinted !== i) { hinted = i; v.redraw(); } },
     filter(name) { only = name; v.redraw(); },
-    zoom: v.zoom, whole() { v.goTo(v.whole); }
+    redraw: v.redraw, zoom: v.zoom, whole() { v.goTo(v.whole); }
   };
 }

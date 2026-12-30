@@ -63,15 +63,84 @@
     const albumLinks = (r, who, title) => links('album', `${who} ${bare(releases[r][0])}`, releases[r][3], title);
 
     const map = createMap({
-      box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), artists, regions, regionName: I18N.region,
+      box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), live: $('mapLive'), touchHint: $('mapTouchHint'), artists, regions, regionName: I18N.region,
       describe: i => [artists[i].name, about(artists[i], 3), heard(artists[i]).replace(/<[^>]+>/g, '')],
       onPick: i => { widen(false); go(artists[i].id); }
+    });
+
+    // ── 曲风地图列表视图 ──
+    const FAMILY_COLOR = { shoegaze: '#c2487f', dream_pop: '#3f74d6', other: '#b07a12', '': '#8b8496' };
+    const FAMILY_KEY = { shoegaze: 'shoegaze', dream_pop: 'dreamPop', other: 'other' };
+    const artistRegion = artists.map(a => {
+      let best = 0, bestD = Infinity;
+      regions.forEach((r, k) => { const d = Math.hypot(a.xy[0] - r[1], a.xy[1] - r[2]); if (d < bestD) { bestD = d; best = k; } });
+      return best;
+    });
+    let mapView = 'map', genreFilter = '', listSort = 'listeners';
+    const renderSoundList = () => {
+      const buckets = regions.map((_, k) => ({ k, bands: [] }));
+      artists.forEach((a, i) => { if (!genreFilter || a.family === genreFilter) buckets[artistRegion[i]].bands.push(i); });
+      const cmpBand = listSort === 'alpha'
+        ? (x, y) => artists[x].name.localeCompare(artists[y].name, I18N.locale, { sensitivity: 'base' })
+        : (x, y) => artists[y].heard - artists[x].heard || artists[x].name.localeCompare(artists[y].name, I18N.locale, { sensitivity: 'base' });
+      const groups = buckets.filter(g => g.bands.length);
+      groups.forEach(g => g.bands.sort(cmpBand));
+      if (listSort === 'alpha') groups.sort((a, b) => I18N.region(regions[a.k][0]).localeCompare(I18N.region(regions[b.k][0]), I18N.locale));
+      else groups.sort((a, b) => artists[b.bands[0]].heard - artists[a.bands[0]].heard);
+      $('dirBody').innerHTML = groups.map(g => `<div class="dir-group"><h4>${esc(I18N.region(regions[g.k][0]))}</h4><ul class="dir-rows">${g.bands.map(i => {
+        const a = artists[i], fam = FAMILY_KEY[a.family] ? t(FAMILY_KEY[a.family]) : t('list', a.tags.slice(0, 2).map(tag));
+        const meta = [latin(a), place(a), fam].filter(Boolean).join(' · ');
+        return `<li><a href="#${a.id}" data-band="${i}"${langOf(i)}><span class="dir-main"><i class="dir-dot" style="background:${FAMILY_COLOR[a.family] || '#8b8496'}" aria-hidden="true"></i><span class="dir-name">${esc(a.name)}</span>${meta ? `<span class="dir-meta">${esc(meta)}</span>` : ''}</span><span class="dir-heard">${a.heard ? a.heard.toLocaleString('en') : '—'}</span></a></li>`;
+      }).join('')}</ul></div>`).join('');
+    };
+    const setMapView = next => {
+      mapView = next;
+      const isList = mapView === 'list';
+      $('mapPanel').hidden = isList;
+      $('soundList').hidden = !isList;
+      $('tabMap').setAttribute('aria-selected', !isList);
+      $('tabList').setAttribute('aria-selected', isList);
+      if (isList) renderSoundList();
+      else map.redraw();
+    };
+    const setGenreFilter = f => {
+      genreFilter = genreFilter === f ? '' : f;
+      for (const id of ['key', 'listKey']) {
+        $(id).querySelectorAll('button[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === genreFilter));
+      }
+      map.filter(genreFilter);
+      if (genreFilter && mapView === 'map') map.whole();
+      if (mapView === 'list') renderSoundList();
+    };
+    $('tabMap').onclick = () => setMapView('map');
+    $('tabList').onclick = () => setMapView('list');
+    document.querySelector('.map-switch .seg').addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const next = mapView === 'map' ? 'list' : 'map';
+      setMapView(next);
+      $(next === 'list' ? 'tabList' : 'tabMap').focus();
+    });
+    $('listSort').addEventListener('click', e => {
+      const b = e.target.closest('button[data-sort]');
+      if (!b || b.dataset.sort === listSort) return;
+      listSort = b.dataset.sort;
+      $('listSort').querySelectorAll('button[data-sort]').forEach(x => x.setAttribute('aria-pressed', x.dataset.sort === listSort));
+      renderSoundList();
+    });
+    $('dirBody').addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const links = [...$('dirBody').querySelectorAll('a')];
+      const idx = links.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      links[(idx + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
     });
 
     // ── 世界地图页 ──
     const placeNo = new Map(places.map((p, i) => ['place-' + p.id, i]));
     const globe = createGlobe({
-      box: $('globeBox'), canvas: $('globe'), tip: $('gtip'), legend: $('gkey'), world: WORLD, relief: RELIEF, places, name: placeName,
+      box: $('globeBox'), canvas: $('globe'), tip: $('gtip'), legend: $('gkey'), live: $('globeLive'), touchHint: $('globeTouchHint'), world: WORLD, relief: RELIEF, places, name: placeName,
       describe: (list, title) => {
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
         return [`${title} · ${t('bands', all.length)}`, few + (all.length > 6 ? ' ' + t('more', all.length) : '')];
@@ -234,7 +303,7 @@
       if (to === 'q') q.focus();
       else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
       else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
-      else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
+      else { if ($('map').classList.contains('full')) widen(false); go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album); }
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
       $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
@@ -247,27 +316,28 @@
 
     // ── 地图上的按钮 ──
     const widen = (on, box = $('map')) => {
-      for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) {
+      for (const [frame, buttons] of [[$('map'), [$('wide'), $('listWide')]], [$('globeBox'), [$('gwide')]]]) {
         const full = on && frame === box;
-        frame.classList.toggle('full', full); button.title = t(full ? 'narrow' : 'widen'); button.setAttribute('aria-label', button.title);
+        frame.classList.toggle('full', full);
+        const label = t(full ? 'narrow' : 'widen');
+        buttons.forEach(button => { button.title = label; button.setAttribute('aria-label', label); });
       }
       document.body.style.overflow = on ? 'hidden' : '';
     };
-    for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
+    for (const [frame, button] of [[$('map'), $('wide')], [$('map'), $('listWide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
     addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe.zoom(1.9); $('gout').onclick = () => globe.zoom(1 / 1.9); $('gwhole').onclick = () => globe.whole();
-    $('key').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      $('key').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
-      map.filter(on ? b.dataset.f : ''); if (on) map.whole();
-    });
+    for (const id of ['key', 'listKey']) {
+      $(id).addEventListener('click', e => {
+        const b = e.target.closest('button[data-f]');
+        if (b) setGenreFilter(b.dataset.f);
+      });
+    }
 
     try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}
     fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });
-    I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
+    I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); if (mapView === 'list') renderSoundList(); widen(!!box, box || undefined); };
     route();
     if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
     setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
