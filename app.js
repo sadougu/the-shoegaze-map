@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const { t, tag } = I18N;
   const country = (code, locale = I18N.locale) => new Intl.DisplayNames([locale], { type: 'region' }).of(code);
-  const q = $('q'), hits = $('hits'), fresh = $('fresh');
+  const q = $('q'), hits = $('hits'), hitsEmpty = $('hits-empty'), searchStatus = $('search-status'), fresh = $('fresh');
   const main = document.querySelector('main');
 
   const fail = (text, retry) => {
@@ -102,7 +102,10 @@
     // ── 搜索 ──
     let found = [], active = 0;
     const options = () => [...hits.querySelectorAll('[role=option]')];
-    const close = () => { hits.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
+    const close = () => {
+      hits.hidden = true; hitsEmpty.hidden = true; searchStatus.textContent = '';
+      q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
+    };
     const mark = i => {
       active = i;
       options().forEach((el, k) => { el.setAttribute('aria-selected', k === i); if (k === i) { el.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', el.id); } });
@@ -111,12 +114,22 @@
       if (!q.value.trim()) return close();
       const people = searchArtists(q.value), list = search(q.value);
       found = [...people.map(p => artists[p.artist].id), ...list.map(n => songs[n][0])];
+      if (!found.length) {
+        const emptyText = t('none', artists.length, songs.length);
+        hits.hidden = true; hits.innerHTML = '';
+        q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant');
+        hitsEmpty.textContent = emptyText; hitsEmpty.hidden = false;
+        searchStatus.textContent = emptyText;
+        return;
+      }
+      hitsEmpty.hidden = true; searchStatus.textContent = '';
       const bands = people.map((p, i) => `<div id="hit${i}" role="option" data-i="${i}"${langOf(p.artist)}>${esc(artists[p.artist].name)}</div>`).join('');
-      hits.innerHTML = (bands && `<div class="bands">${bands}</div>`) + list.map((n, k) => { const s = songs[n], i = k + people.length;
+      const songOpts = list.map((n, k) => { const s = songs[n], i = k + people.length;
         return `<div id="hit${i}" role="option" data-i="${i}"><b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small></div>`;
-      }).join('') || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
+      }).join('');
+      hits.innerHTML = (bands && `<div class="bands" role="group" aria-label="${esc(t('artists'))}">${bands}</div>`)
+        + (songOpts && `<div role="group" aria-label="${esc(t('songs'))}">${songOpts}</div>`);
       hits.hidden = false; hits.scrollTop = 0; q.setAttribute('aria-expanded', 'true');
-      if (!found.length) return;
       // 默认选第一首歌；输入的就是乐队名、或者像乐队名而没有同名的歌时，选乐队
       const typed = fold(q.value), first = people[0], title = list.length && fold(songs[list[0]][1]);
       const wantsBand = first && (fold(artists[first.artist].name) === typed || first.likely && title !== typed);
