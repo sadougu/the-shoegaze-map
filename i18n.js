@@ -19,7 +19,8 @@ const I18N = (() => {
       worldNote: (c, p, x) => `${c} 支乐队的地点，其中 ${p} 支精确到城市。点圆或下面的城市，看当地有哪些乐队。${x ? `另有 ${x} 支地点不明。` : ''}`,
       keyCity: '城市', keyRough: '只知道国家或州省', keySize: '圆越大，乐队越多', bands: n => `${n} 支乐队`, all: '看所有城市',
       rough: '（具体城市不详）', basis: { based: '所在地', formed: '成立地', born: '出生地' }, more: n => `等 ${n} 支`,
-      ask: '输入歌名或艺人', matches: '匹配的艺人和歌', loading: '载入中',
+      ask: '搜索歌曲、艺人、专辑、城市或流派', matches: '匹配的艺人、专辑、城市和歌曲', loading: '载入中',
+      secArtists: '艺人', secAlbums: '专辑', secCities: '城市', secSongs: '歌曲',
       mapHelp: '曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。',
       widen: '全屏看地图', narrow: '退出全屏', zoomIn: '放大', zoomOut: '缩小', whole: '看全图',
       shoegaze: '自赏', dreamPop: '梦幻流行', other: '其他曲风', scale: '越近越相似，点越大听众越多',
@@ -48,7 +49,8 @@ const I18N = (() => {
       worldNote: (c, p, x) => `Where ${c} bands come from; ${p} are placed to the city. Click a circle, or a city below, to see its bands.${x ? ` The location of ${x} more is unknown.` : ''}`,
       keyCity: 'City', keyRough: 'Only country or region known', keySize: 'Bigger = more bands', bands: n => plural(n, 'band'), all: 'Show all cities',
       rough: ' (city unknown)', basis: { based: 'based here', formed: 'formed here', born: 'born here' }, more: n => `and more, ${n} in all`,
-      ask: 'Song or artist', matches: 'Matching artists and songs', loading: 'Loading',
+      ask: 'Search songs, artists, albums, cities, or genres', matches: 'Matching artists, albums, cities, and songs', loading: 'Loading',
+      secArtists: 'Artists', secAlbums: 'Albums', secCities: 'Cities', secSongs: 'Songs',
       mapHelp: 'Sound map: bands that sound alike sit together. Arrow keys move, plus and minus zoom. You can also find a band with the search box.',
       widen: 'Open the map full screen', narrow: 'Close full screen', zoomIn: 'Zoom in', zoomOut: 'Zoom out', whole: 'Show the whole map',
       shoegaze: 'Shoegaze', dreamPop: 'Dream pop', other: 'Other genres', scale: 'Closer = more alike, bigger = more listeners',
@@ -77,7 +79,8 @@ const I18N = (() => {
       worldNote: (c, p, x) => `${c}組の場所を表示しています。そのうち${p}組は都市までわかっています。円か下の都市を押すと、地元のバンドが見られます。${x ? `ほかに${x}組は場所が不明です。` : ''}`,
       keyCity: '都市', keyRough: '国や州だけ判明', keySize: '円が大きいほどバンドが多い', bands: n => `${n}組`, all: 'すべての都市を見る',
       rough: '（都市は不明）', basis: { based: '拠点', formed: '結成地', born: '出身地' }, more: n => `ほか、計${n}組`,
-      ask: '曲名・アーティスト名を入力', matches: '一致するアーティストと曲', loading: '読み込み中',
+      ask: '曲名・アーティスト・アルバム・都市・ジャンルを検索', matches: '一致するアーティスト・アルバム・都市・曲', loading: '読み込み中',
+      secArtists: 'アーティスト', secAlbums: 'アルバム', secCities: '都市', secSongs: '曲',
       mapHelp: '音の地図：曲調の近いバンドが集まっています。矢印キーで移動、プラスとマイナスで拡大・縮小。検索欄からもバンドを探せます。',
       widen: 'マップを全画面で見る', narrow: '全画面を閉じる', zoomIn: '拡大', zoomOut: '縮小', whole: '全体を表示',
       shoegaze: 'シューゲイザー', dreamPop: 'ドリームポップ', other: 'その他', scale: '近いほど似ていて、点が大きいほどリスナーが多い',
@@ -134,6 +137,7 @@ const I18N = (() => {
     get locale() { return TAG[lang]; },
     t: (key, ...values) => { const v = UI[lang][key]; return typeof v === 'function' ? v(...values) : v; },
     tag: zh => words.get(zh)?.[column()] ?? zh,                 // 没有译文时显示原文，不留空
+    tagTerms: zh => words.get(zh) || [zh],
     region: zh => areas.get(zh)?.[column()] ?? zh,
     reason: zh => {
       if (lang === 'zh') return zh;

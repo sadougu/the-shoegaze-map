@@ -26,6 +26,7 @@
     places.forEach(p => p.bands.sort((x, y) => artists[y].heard - artists[x].heard));
     const songNo = new Map(songs.map((s, i) => [s[0], i])), artistNo = new Map(artists.map((a, i) => [a.id, i]));
     const search = createSearch(songs, credits), searchArtists = createArtistSearch(artists);
+    const searchAlbums = createAlbumSearch(releases, artists), searchPlaces = createPlaceSearch(places, artists);
     const by = s => credits[s[2]][0], names = s => by(s).map(i => artists[i].name).join(' / ');
     const langOf = i => artists[i].lang ? ` lang="${artists[i].lang}"` : '', lang = s => langOf(by(s)[0]);
     const kind = s => s[6] ? t('brackets', t('version')[s[6]]) : '';
@@ -109,20 +110,52 @@
     };
     const suggest = () => {
       if (!q.value.trim()) return close();
-      const people = searchArtists(q.value), list = search(q.value);
-      found = [...people.map(p => artists[p.artist].id), ...list.map(n => songs[n][0])];
-      const bands = people.map((p, i) => `<div id="hit${i}" role="option" data-i="${i}"${langOf(p.artist)}>${esc(artists[p.artist].name)}</div>`).join('');
-      hits.innerHTML = (bands && `<div class="bands">${bands}</div>`) + list.map((n, k) => { const s = songs[n], i = k + people.length;
-        return `<div id="hit${i}" role="option" data-i="${i}"><b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small></div>`;
-      }).join('') || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
+      const people = searchArtists(q.value), albumHits = searchAlbums(q.value), placeHits = searchPlaces(q.value), list = search(q.value);
+      found = [];
+      const sections = [];
+      if (people.length) {
+        const items = people.map(p => {
+          const i = found.push({ id: artists[p.artist].id }) - 1;
+          return `<div id="hit${i}" role="option" data-i="${i}"${langOf(p.artist)}>${esc(artists[p.artist].name)}</div>`;
+        }).join('');
+        sections.push(`<div class="sec"><div class="cat">${esc(t('secArtists'))}</div><div class="bands">${items}</div></div>`);
+      }
+      if (albumHits.length) {
+        const items = albumHits.map(a => {
+          const i = found.push({ id: artists[a.artist].id, album: a.release }) - 1;
+          const [title, year, type] = releases[a.release];
+          const meta = [artists[a.artist].name, year || t('noYear'), t('kind')[type] || type].filter(Boolean).join(' · ');
+          return `<div id="hit${i}" role="option" data-i="${i}"><b${langOf(a.artist)}>${esc(bare(title))}</b><small${langOf(a.artist)}>${esc(meta)}</small></div>`;
+        }).join('');
+        sections.push(`<div class="sec"><div class="cat">${esc(t('secAlbums'))}</div>${items}</div>`);
+      }
+      if (placeHits.length) {
+        const items = placeHits.map(p => {
+          const i = found.push({ id: 'place-' + places[p].id }) - 1;
+          const meta = [places[p].level === 'country' ? '' : country(places[p].iso), t('bands', places[p].bands.length)].filter(Boolean).join(' · ');
+          return `<div id="hit${i}" role="option" data-i="${i}"><b>${esc(placeName(p))}</b><small>${esc(meta)}</small></div>`;
+        }).join('');
+        sections.push(`<div class="sec"><div class="cat">${esc(t('secCities'))}</div>${items}</div>`);
+      }
+      if (list.length) {
+        const items = list.map(n => {
+          const s = songs[n], i = found.push({ id: s[0] }) - 1;
+          return `<div id="hit${i}" role="option" data-i="${i}"><b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small></div>`;
+        }).join('');
+        sections.push(`<div class="sec"><div class="cat">${esc(t('secSongs'))}</div>${items}</div>`);
+      }
+      hits.innerHTML = sections.join('') || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
       hits.hidden = false; hits.scrollTop = 0; q.setAttribute('aria-expanded', 'true');
       if (!found.length) return;
-      // 默认选第一首歌；输入的就是乐队名、或者像乐队名而没有同名的歌时，选乐队
+      // 默认选第一首歌；输入的就是乐队名、或者像乐队名而没有同名的歌时，选乐队；精确匹配专辑或城市时优先选中对应项
       const typed = fold(q.value), first = people[0], title = list.length && fold(songs[list[0]][1]);
       const wantsBand = first && (fold(artists[first.artist].name) === typed || first.likely && title !== typed);
-      mark(wantsBand || !list.length ? 0 : people.length);
+      const exactAlbum = albumHits.length && fold(bare(releases[albumHits[0].release][0])) === typed && title !== typed;
+      const exactPlace = placeHits.length && places[placeHits[0]].name.some(n => n && fold(n) === typed) && title !== typed;
+      const songsOffset = people.length + albumHits.length + placeHits.length;
+      mark(wantsBand ? 0 : exactAlbum ? people.length : exactPlace ? people.length + albumHits.length : list.length ? songsOffset : 0);
     };
-    const pick = i => { if (i in found) { close(); q.blur(); go(found[i]); } };
+    const pick = i => { if (i in found) { close(); q.blur(); go(found[i].id, found[i].album); } };
     q.addEventListener('input', suggest);
     q.addEventListener('focus', () => { q.select(); suggest(); });
     q.addEventListener('blur', close);
@@ -254,7 +287,19 @@
       document.body.style.overflow = on ? 'hidden' : '';
     };
     for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
-    addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
+    const isEditable = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape') { widen(false); return; }
+      const cmdK = (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k';
+      const slash = e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isEditable(document.activeElement) && !isEditable(e.target);
+      if (cmdK || slash) {
+        e.preventDefault();
+        widen(false);
+        q.focus();
+        q.select();
+      }
+    });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe.zoom(1.9); $('gout').onclick = () => globe.zoom(1 / 1.9); $('gwhole').onclick = () => globe.whole();
     $('key').addEventListener('click', e => {
