@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;1,400&family=Hanken+Grotesk:wght@400;600;700&display=swap">
 <style>
 /* 与 The Shoegaze Library 同一套气质：云、湖、野花，毛玻璃面板，Georgia 标题，紫色斜体。只有浅色一种，和它一致 */
-:root{--ink:#373247;--soft:#5f586f;--plum:#5e4a80;--deep:#6d5490;--rose:#a34a78;--line:#a99ebc59;--glass:#fbf8fbcc;--solid:#fdfbfd;--wash:#e7dcf0a8;
+:root{--ink:#373247;--soft:#5f586f;--plum:#5e4a80;--deep:#6d5490;--rose:#a34a78;--line:#a99ebc59;--glass:#fbf8fbcc;--solid:#fdfbfd;--wash:#e7dcf0a8;--header-h:76px;--header-gap:16px;
   --serif:Georgia,Gelasio,"Songti SC","Noto Serif CJK SC",serif;--sans:"Hanken Grotesk","PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif}
 html{color-scheme:light;background:#dfdcec}
 *{box-sizing:border-box;min-width:0}
@@ -171,19 +171,20 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 .full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
 
 @media(min-width:1000px){
+  html.subpage{scroll-padding-top:calc(var(--header-h, 76px) + var(--header-gap, 16px))}
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
   body:not(.home) :is(#now,main,footer,#map){margin-inline:0}
   body:not(.home) header{grid-column:1/-1;padding-inline:0;position:sticky;top:0}
   body:not(.home) header::before{content:"";position:absolute;inset:0 calc(-1*max(16px,3vw));z-index:-1;background:#efeaf5c9;border-bottom:1px solid #fffc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   body:not(.home) :is(#now,#map){margin-top:16px}
-  #albums li{scroll-margin-top:92px}
+  #albums li{scroll-margin-top:calc(var(--header-h, 76px) + var(--header-gap, 16px))}
   body:not(.home) :is(#now,main,footer){grid-column:1}
   body:not(.home) #now{margin-bottom:16px}
   body:not(.home) #map{grid-column:2;grid-row:2/5}
   #earth{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(300px,30fr) minmax(0,70fr);margin:16px 0 0}
   body.world footer{grid-column:1/-1!important}
-  #earth .in{position:sticky;top:92px;height:calc(100vh - 108px)}
-  body:not(.home) #map .in{position:sticky;top:92px;height:calc(100vh - 108px)}
+  #earth .in{position:sticky;top:calc(var(--header-h, 76px) + var(--header-gap, 16px));height:calc(100vh - var(--header-h, 76px) - var(--header-gap, 16px) * 2)}
+  body:not(.home) #map .in{position:sticky;top:calc(var(--header-h, 76px) + var(--header-gap, 16px));height:calc(100vh - var(--header-h, 76px) - var(--header-gap, 16px) * 2)}
   body:not(.home) footer{margin-top:16px}
   .wide{display:none!important}
 }

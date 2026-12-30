@@ -7,7 +7,7 @@
   const { t, tag } = I18N;
   const country = (code, locale = I18N.locale) => new Intl.DisplayNames([locale], { type: 'region' }).of(code);
   const q = $('q'), hits = $('hits'), fresh = $('fresh');
-  const main = document.querySelector('main');
+  const main = document.querySelector('main'), header = document.querySelector('header');
 
   const fail = (text, retry) => {
     $('msg').hidden = false; $('list').innerHTML = '';
@@ -209,12 +209,23 @@
       map.focus(i, a.near);
     };
 
+    const syncHeader = () => {
+      if (!header) return;
+      if (!current) { document.documentElement.style.removeProperty('--header-h'); return; }
+      const h = Math.ceil(header.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--header-h', `${h}px`);
+    };
+    if (header && typeof ResizeObserver === 'function') new ResizeObserver(syncHeader).observe(header, { box: 'border-box' });
+    document.fonts?.ready.then(syncHeader);
+
     const render = () => {
       const world = current === 'world' || placeNo.has(current);
+      document.documentElement.classList.toggle('subpage', !!current);
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
       $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
       world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
+      syncHeader();
     };
     const show = id => { if (id !== current) { current = id; render(); } };
     const go = (id, album) => {
