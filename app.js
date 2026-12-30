@@ -236,24 +236,26 @@
       else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
       else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
     });
-    for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
-      $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
-      $('list').addEventListener(off, () => map.hint(-1));
-      $('places').addEventListener(on, e => { const a = e.target.closest('[data-p]'); if (a) globe.hint(+a.dataset.p); });
-      $('places').addEventListener(off, () => globe.hint(-1));
-      $('near').addEventListener(on, e => { const a = e.target.closest('a'); if (a) map.hint(artistNo.get(a.hash.slice(1))); });
-      $('near').addEventListener(off, () => map.hint(-1));
-    }
+    const bindHint = (el, sel, id, view) => {                // 指着列表里的歌，地图上亮出那支乐队
+      for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {
+        el.addEventListener(on, e => { const hit = e.target.closest(sel); if (hit) view.hint(id(hit)); });
+        el.addEventListener(off, () => view.hint(-1));
+      }
+    };
+    bindHint($('list'), 'li', li => +li.dataset.a, map);
+    bindHint($('places'), '[data-p]', a => +a.dataset.p, globe);
+    bindHint($('near'), 'a', a => artistNo.get(a.hash.slice(1)), map);
 
     // ── 地图上的按钮 ──
+    const frames = [[$('map'), $('wide')], [$('globeBox'), $('gwide')]];
     const widen = (on, box = $('map')) => {
-      for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) {
+      for (const [frame, button] of frames) {
         const full = on && frame === box;
         frame.classList.toggle('full', full); button.title = t(full ? 'narrow' : 'widen'); button.setAttribute('aria-label', button.title);
       }
       document.body.style.overflow = on ? 'hidden' : '';
     };
-    for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
+    for (const [frame, button] of frames) button.onclick = () => widen(!frame.classList.contains('full'), frame);
     addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe.zoom(1.9); $('gout').onclick = () => globe.zoom(1 / 1.9); $('gwhole').onclick = () => globe.whole();
