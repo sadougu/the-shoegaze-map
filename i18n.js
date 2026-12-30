@@ -5,8 +5,7 @@ const I18N = (() => {
   const LANGS = ['zh', 'en', 'ja'], TAG = { zh: 'zh-CN', en: 'en', ja: 'ja' };
   const licence = '<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>';
   const geonames = '<a href="https://www.geonames.org/">GeoNames</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）';
-  const github = '<a href="https://github.com/sadougu/the-shoegaze-map">GitHub</a>';
-  const notes = (lang, text) => `<a href="https://github.com/sadougu/the-shoegaze-map/blob/main/RELEASE_NOTES${lang}.md">${text}</a>`;
+  const repo = (path, text) => `<a href="https://github.com/sadougu/the-shoegaze-map${path}">${text}</a>`;
   const plural = (n, one) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`;
 
   const UI = {
@@ -43,7 +42,8 @@ const I18N = (() => {
       foot1: '实心按钮和玫红色链接直达该平台的页面；其余打开该平台的搜索结果。',
       foot2: '相似度综合声音、流派、年代、场景和共同人员算出：0 分是随便挑两首歌的水平，100 分是各项完全一致。一半多的歌有声音数据，其余多数用同一支乐队的其他歌估计。每支乐队只列最像的一首，同一支乐队的歌另列一栏。',
       foot3: `声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 ${licence}）；听众数：ListenBrainz；城市坐标：Wikidata、${geonames}；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成，场景页的画作和照片属于公有领域，出处见各页。`,
-      project: `项目在 ${github} 上，欢迎提 PR 改进`, notes: notes('.zh-CN', '更新记录'),
+      issues: `推荐乐队、发现错误，欢迎提 ${repo('/issues', 'Issue')}`, starFoot: repo('', '在 GitHub 点个星'), notes: repo('/blob/main/RELEASE_NOTES.zh-CN.md', '更新记录'),
+      star: `找到喜欢的歌了？${repo('', '在 GitHub 给这张星图点颗星')}，让更多人看到它。`,
       version: { live: '现场', demo: 'Demo', remix: '混音', acoustic: '不插电', instrumental: '器乐' }, brackets: v => `（${v}）`,
       kind: { album: '专辑', ep: 'EP', mini_album: '迷你专辑', single: '单曲', compilation: '合辑', reissue: '再版', split: '合作唱片', live: '现场专辑', demo: 'Demo' },
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
@@ -81,7 +81,8 @@ const I18N = (() => {
       foot1: 'Solid buttons and rose-coloured links open that service’s own page. The others open its search results.',
       foot2: 'Similarity combines sound, genre, era, scene and shared people: 0 is what two songs picked at random would score, 100 is a match on every count. Just over half the songs have sound data; most of the rest borrow it from the same band’s other songs. Each band appears once with its closest song, and songs by the same band are listed separately.',
       foot3: `Sound: AcousticBrainz. Songs: the-shoegaze-library, MusicBrainz (genre tags ${licence}). Listeners: ListenBrainz. City coordinates: Wikidata, ${geonames}. Terrain and borders: Natural Earth; borders are only for orientation. Background images: made with Gemini; the pictures on scene pages are in the public domain and credited there.`,
-      project: `This project is on ${github}. Pull requests are welcome`, notes: notes('', 'Release notes'),
+      issues: `Suggest a band or report a mistake: ${repo('/issues', 'open an issue')}`, starFoot: repo('', 'Star it on GitHub'), notes: repo('/blob/main/RELEASE_NOTES.md', 'Release notes'),
+      star: `Found something you like? ${repo('', 'Give this map a star on GitHub')} and help more people find it.`,
       version: { live: 'live', demo: 'demo', remix: 'remix', acoustic: 'acoustic', instrumental: 'instrumental' }, brackets: v => ` (${v})`,
       kind: { album: 'album', ep: 'EP', mini_album: 'mini-album', single: 'single', compilation: 'compilation', reissue: 'reissue', split: 'split', live: 'live album', demo: 'demo' },
       list: words => words.join(', '), place: (country, city) => [city, country].filter(Boolean).join(', '),
@@ -119,7 +120,8 @@ const I18N = (() => {
       foot1: '塗りつぶしのボタンとローズ色のリンクは、各サービスの該当ページを直接開きます。それ以外は検索結果を開きます。',
       foot2: '類似度は、音、ジャンル、年代、シーン、共通する人物から計算しています。0点は無作為に選んだ2曲の水準、100点はすべての項目が一致した場合です。音のデータがあるのは半分強の曲で、残りの多くは同じバンドのほかの曲から推定しています。1組につき最も近い1曲だけを載せ、同じバンドの曲は別の欄にまとめています。',
       foot3: `音：AcousticBrainz／曲：the-shoegaze-library、MusicBrainz（ジャンルタグは ${licence}）／リスナー数：ListenBrainz／都市の座標：Wikidata、${geonames}／地形と国境：Natural Earth（国境は目安です）／背景画像：Gemini で生成。シーンのページの絵と写真はパブリックドメインで、出典は各ページにあります`,
-      project: `${github} で公開中。改善の PR を歓迎します`, notes: notes('.ja', '更新履歴'),
+      issues: `バンドの推薦やまちがいの報告は ${repo('/issues', 'Issue')} へどうぞ`, starFoot: repo('', 'GitHub で星をつける'), notes: repo('/blob/main/RELEASE_NOTES.ja.md', '更新履歴'),
+      star: `好きな曲は見つかりましたか？${repo('', 'GitHub でこの星図に星をつけて')}もらえると、ほかの人にも見つけてもらいやすくなります。`,
       version: { live: 'ライブ', demo: 'デモ', remix: 'リミックス', acoustic: 'アコースティック', instrumental: 'インスト' }, brackets: v => `（${v}）`,
       kind: { album: 'アルバム', ep: 'EP', mini_album: 'ミニアルバム', single: 'シングル', compilation: 'コンピレーション', reissue: '再発盤', split: 'スプリット', live: 'ライブ盤', demo: 'デモ' },
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),

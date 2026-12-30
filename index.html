@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>The Shoegaze Map</title>
-<meta name="description" content="Pick a shoegaze or dream pop song and find the 20 most like it, with the reasons why. 423 bands on a sound map and a world map. 中文 / English / 日本語">
+<meta name="description" content="Find your next shoegaze or dream pop song. Start from one you love and get 20 more, each by a different band. 中文 / English / 日本語">
 <link rel="canonical" href="https://sadougu.github.io/the-shoegaze-map/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Shoegaze Map">
-<meta property="og:description" content="Pick a shoegaze or dream pop song and find the 20 most like it, with the reasons why. 423 bands on a sound map and a world map. 中文 / English / 日本語">
+<meta property="og:description" content="Find your next shoegaze or dream pop song. Start from one you love and get 20 more, each by a different band. 中文 / English / 日本語">
 <meta property="og:url" content="https://sadougu.github.io/the-shoegaze-map/">
 <meta property="og:image" content="https://sadougu.github.io/the-shoegaze-map/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -156,6 +156,7 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 :is(#list,#own) .keep{position:absolute;right:0;top:6px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#8f7cab}
 :is(#list,#own) .keep svg{width:19px;height:19px;stroke-width:1.7}:is(#list,#own) .keep:hover{background:#fff9;color:var(--plum)}:is(#list,#own) .keep[aria-pressed=true]{color:var(--rose)}
 #saveAll{margin:14px auto 4px;display:flex}
+#star{display:flex;justify-content:center;gap:9px;margin:26px 0 4px;color:var(--soft);font-size:15px;line-height:1.6}#star[hidden]{display:none}#star svg{width:18px;height:18px;margin-top:3px;stroke-width:1.6;color:var(--plum)}#star a{color:var(--plum)}
 #list li.loading{display:block;padding:0 0 10px;border-top:0;font-size:14px;color:var(--soft)}
 #list li.loading+li.sk{border-top:0}
 #list li.sk{padding-bottom:14px;animation:sk-pulse 1.6s ease-in-out infinite}
@@ -191,8 +192,8 @@ main .go a.direct{color:var(--rose);font-weight:600}
 #albums p a:not(:last-child)::after{content:"";display:inline-block;width:14px}
 #msg{padding:8px 0 24px}
 #msg button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
-footer{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline;margin:26px max(16px,3vw) 26px;padding:12px 22px;color:var(--soft);font-size:14px}
-footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}footer p{max-width:70em;margin:8px 0 0}footer span{padding:5px 0}
+footer{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;margin:26px max(16px,3vw) 26px;padding:12px 22px;color:var(--soft);font-size:14px}
+footer details{margin-right:auto}footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}footer p{max-width:70em;margin:8px 0 0}footer span{padding:5px 0}
 
 /* 分区页 */
 #scenery{position:absolute;inset:-30px;background:50%/cover;opacity:0;filter:blur(7px) saturate(1.1);transition:opacity 1.2s}body.scene #scenery{opacity:.8}body.scene #haze{opacity:.34}
@@ -437,6 +438,7 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
     <ol id="list"></ol>
     <button id="saveAll" class="pill" type="button" hidden></button>
     <div id="kin" hidden><div class="bar"><h3 data-t="kin">同一支乐队里最像的</h3></div><ol id="own"></ol></div>
+    <p id="star" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"/></svg><span data-t="star">找到喜欢的歌了？<a href="https://github.com/sadougu/the-shoegaze-map">在 GitHub 给这张星图点颗星</a>，让更多人看到它。</span></p>
   </section>
   <section id="band" hidden>
     <div class="bar"><h3 data-t="near">相近的乐队</h3></div>
@@ -518,7 +520,8 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
     <p data-t="foot2">相似度综合声音、流派、年代、场景和共同人员算出：0 分是随便挑两首歌的水平，100 分是各项完全一致。一半多的歌有声音数据，其余多数用同一支乐队的其他歌估计。每支乐队只列最像的一首，同一支乐队的歌另列一栏。</p>
     <p data-t="foot3">声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 CC BY-NC-SA 3.0）；听众数：ListenBrainz；城市坐标：Wikidata、GeoNames（CC BY 4.0）；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成，场景页的画作和照片属于公有领域，出处见各页。</p>
   </details>
-  <span data-t="project">项目在 <a href="https://github.com/sadougu/the-shoegaze-map">GitHub</a> 上，欢迎提 PR 改进</span>
+  <span data-t="issues">推荐乐队、发现错误，欢迎提 <a href="https://github.com/sadougu/the-shoegaze-map/issues">Issue</a></span>
+  <span data-t="starFoot"><a href="https://github.com/sadougu/the-shoegaze-map">在 GitHub 点个星</a></span>
   <span data-t="notes"><a href="https://github.com/sadougu/the-shoegaze-map/blob/main/RELEASE_NOTES.zh-CN.md">更新记录</a></span>
 </footer>
 

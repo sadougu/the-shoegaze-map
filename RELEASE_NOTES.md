@@ -4,6 +4,10 @@
 
 Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
 
+## 31 December 2026: Suggest a band or report a mistake
+
+- You can suggest a band or report a mistake by [opening an issue](https://github.com/sadougu/the-shoegaze-map/issues). The link is at the bottom of the site.
+
 ## 31 December 2026: More Apple Music links
 
 - 587 more songs open directly in Apple Music, 18,635 in all, and 19 more bands have a direct link, such as Tokyo Shoegazer, Dear Eloise, Fleeting Joys and The Sugarcubes. The old links for some bands had expired, and songs listed under a different language's title were missed. Both are now found by the band's English name and other names, and by matching the lengths of a record's tracks.

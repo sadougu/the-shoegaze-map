@@ -6,7 +6,11 @@
 
 **https://sadougu.github.io/the-shoegaze-map/**
 
-Pick a shoegaze or dream pop song you love, and the site finds the 20 songs most like it and tells you why. The library has 23,512 songs by 423 bands, from the early 1980s to today. It is free and needs no account.
+**Find your next shoegaze or dream pop song.**
+
+Few people listen to this music, so streaming apps tend to suggest the same handful of bands. This site is made for it. Start from a song you love and get 20 more, each by a different band, with the reasons they match.
+
+23,512 songs, 423 bands. Free, no account needed.
 
 ## What you can do
 
@@ -44,9 +48,13 @@ Some limits to know about:
 
 ## Contributing
 
-Pull requests are welcome. This repository holds the finished site, so there is nothing to build: open `index.html` through any local web server, for example `python3 -m http.server`.
+**To suggest a band or report a mistake**, such as a wrong date, a wrong genre or a broken link, [open an issue](https://github.com/sadougu/the-shoegaze-map/issues). One sentence is enough, in English, Chinese or Japanese.
 
-`songs.js`, `artists.js` and everything in `similar/` are generated from a separate database. Changes to those files are lost at the next update, so please describe data mistakes in the pull request instead.
+**To improve the site's code**, send a pull request. This repository holds the finished site, so there is nothing to build: open `index.html` through any local web server, for example `python3 -m http.server`.
+
+`songs.js`, `artists.js` and everything in `similar/` are generated from a separate database. Changes to those files are lost at the next update, so please open an issue instead.
+
+If the site helped you find a song you love, a star on this repository helps more people find it.
 
 See the [release notes](RELEASE_NOTES.md) for what has changed.
 

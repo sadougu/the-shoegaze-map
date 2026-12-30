@@ -4,6 +4,10 @@
 
 最新的在最上面。网站：https://sadougu.github.io/the-shoegaze-map/
 
+## 2026 年 12 月 31 日：可以提 Issue 推荐乐队、报告错误
+
+- 想推荐乐队，或者发现资料有错，可以到 GitHub 上[提 Issue](https://github.com/sadougu/the-shoegaze-map/issues)，网站最下方就有链接。
+
 ## 2026 年 12 月 31 日：更多歌可以直达 Apple Music
 
 - 又有 587 首歌可以直达 Apple Music，现在一共 18,635 首；新增 19 支乐队的直达链接，比如東京酒吐座、亲爱的艾洛伊丝、Fleeting Joys 和 The Sugarcubes。以前有些乐队登记的链接已经失效，歌名写成另一种语言的也对不上。现在会用英文名和别名去找，还会比对整张唱片每首歌的时长。

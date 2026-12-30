@@ -11,7 +11,7 @@
 
   const fail = (text, retry) => {
     $('song').removeAttribute('aria-busy');
-    $('msg').hidden = false; $('list').innerHTML = ''; $('kin').hidden = true;
+    $('msg').hidden = false; $('list').innerHTML = ''; $('kin').hidden = $('star').hidden = true;
     $('msg').innerHTML = `<p>${esc(text)}</p><button type="button">${t('retry')}</button>`;
     $('msg').querySelector('button').onclick = retry;
   };
@@ -325,7 +325,7 @@
       if (!SIMILAR[k]) {
         $('msg').hidden = true;
         $('song').setAttribute('aria-busy', 'true');
-        $('list').innerHTML = loadingRows(); $('saveAll').hidden = $('kin').hidden = true;
+        $('list').innerHTML = loadingRows(); $('saveAll').hidden = $('kin').hidden = $('star').hidden = true;
         const who = by(songs[n])[0]; haze.at(who, artists[who].near);
       }
       let data;
@@ -343,7 +343,7 @@
       } return out; });
       $('msg').hidden = true;
       $('song').removeAttribute('aria-busy');
-      $('list').innerHTML = rows.join(''); $('kin').hidden = !kin.length; $('own').innerHTML = kin.join(''); drawSaved();
+      $('list').innerHTML = rows.join(''); $('kin').hidden = !kin.length; $('star').hidden = false; $('own').innerHTML = kin.join(''); drawSaved();
       focus(by(songs[n])[0], [...new Set(others)].slice(0, 10));      // 每首都来自不同的乐队，全连上星座会太乱
     };
     const name = text => { document.title = text ? `${text} – The Shoegaze Map` : 'The Shoegaze Map'; };
