@@ -11,7 +11,8 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
 
   // gap 是保留的点之间至少隔多远；看全图时用粗略的一份，画得快
   const trace = (lines, close, gap) => {
-    const path = new Path2D();
+    const full = new Path2D(), list = [];
+    let gx0 = world.scale, gy0 = world.scale, gx1 = 0, gy1 = 0;
     for (const line of lines) {
       let x = line[0], y = line[1], px = x, py = y;
       const kept = [[x, y]];
@@ -20,10 +21,20 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
         if (Math.abs(x - px) + Math.abs(y - py) >= gap || !close && i === line.length - 2) kept.push([px = x, py = y]);
       }
       if (close && kept.length < 3) continue;
-      kept.forEach(([a, b], i) => i ? path.lineTo(a, b) : path.moveTo(a, b));
+      const path = new Path2D();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      kept.forEach(([a, b], i) => {
+        i ? path.lineTo(a, b) : path.moveTo(a, b);
+        if (a < x0) x0 = a; if (a > x1) x1 = a;
+        if (b < y0) y0 = b; if (b > y1) y1 = b;
+      });
       if (close) path.closePath();
+      full.addPath(path);
+      list.push({ path, x0, y0, x1, y1 });
+      if (x0 < gx0) gx0 = x0; if (x1 > gx1) gx1 = x1;
+      if (y0 < gy0) gy0 = y0; if (y1 > gy1) gy1 = y1;
     }
-    return path;
+    return { full, list, x0: Math.max(0, gx0), y0: Math.max(0, gy0), x1: Math.min(world.scale, gx1), y1: Math.min(world.scale, gy1) };
   };
   const outline = gap => ({ land: trace(world.land, true, gap), borders: trace(world.borders, false, gap) });
   const rough = outline(6), exact = outline(0);
@@ -86,18 +97,41 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
     still.now = false;
     ctx.drawImage(back.canvas, x, y, (W + 2 * EDGE) * r, (H + 2 * EDGE) * r);
   }
+  const visible = (group, x0, y0, x1, y1) => {
+    if (!group.list.length) return null;
+    if (x0 <= group.x0 && y0 <= group.y0 && x1 >= group.x1 && y1 >= group.y1) return group.full;
+    let first = null, out = null;
+    for (const item of group.list) {
+      if (item.x1 < x0 || item.x0 > x1 || item.y1 < y0 || item.y0 > y1) continue;
+      if (!first) first = item.path;
+      else {
+        if (!out) { out = new Path2D(); out.addPath(first); }
+        out.addPath(item.path);
+      }
+    }
+    return out || first;
+  };
   function paint(ctx, d) {
-    const { cam } = v, k = cam.k / world.scale, { land, borders } = cam.k * d < 3600 ? rough : exact;
+    const { W, H, cam } = v, k = cam.k / world.scale, { land, borders } = cam.k * d < 3600 ? rough : exact;
+    const pad = 7 / k, x0 = -(v.sx(0) + EDGE) / k - pad, y0 = -(v.sy(0) + EDGE) / k - pad;
+    const x1 = (W + EDGE - v.sx(0)) / k + pad, y1 = (H + EDGE - v.sy(0)) / k + pad;
+    const seenLand = visible(land, x0, y0, x1, y1), seenBorders = visible(borders, x0, y0, x1, y1);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, back.canvas.width, back.canvas.height);
     ctx.save();
-    ctx.setTransform(d * k, 0, 0, d * k, d * (v.sx(0) + EDGE), d * (v.sy(0) + EDGE));
-    ctx.beginPath(); ctx.rect(0, 0, world.scale, world.scale); ctx.clip();
-    ctx.lineJoin = 'round'; ctx.lineWidth = 7 / k; ctx.strokeStyle = '#ffffff4d'; ctx.stroke(land);          // 近岸的浅水
-    ctx.fillStyle = '#eceae6'; ctx.fill(land, 'evenodd');
-    ctx.save(); ctx.clip(land, 'evenodd'); ctx.setTransform(d, 0, 0, d, 0, 0); terrain(ctx, d); ctx.restore();
-    const far = v.zoomed() < 2.5;                          // 看全图时线画细一点，免得群岛糊成一片
-    ctx.lineWidth = (far ? .5 : .9) / k; ctx.strokeStyle = far ? '#8f82a8' : '#85759f'; ctx.stroke(land);
-    ctx.lineWidth = .8 / k; ctx.strokeStyle = '#7564928c'; ctx.stroke(borders);
+    if (seenLand || seenBorders) {
+      ctx.setTransform(d * k, 0, 0, d * k, d * (v.sx(0) + EDGE), d * (v.sy(0) + EDGE));
+      ctx.beginPath(); ctx.rect(0, 0, world.scale, world.scale); ctx.clip();
+      if (seenLand) {
+        ctx.lineJoin = 'round'; ctx.lineWidth = 7 / k; ctx.strokeStyle = '#ffffff4d'; ctx.stroke(seenLand);          // 近岸的浅水
+        ctx.fillStyle = '#eceae6'; ctx.fill(seenLand, 'evenodd');
+        ctx.save(); ctx.clip(seenLand, 'evenodd'); ctx.setTransform(d, 0, 0, d, 0, 0); terrain(ctx, d); ctx.restore();
+        const far = v.zoomed() < 2.5;                          // 看全图时线画细一点，免得群岛糊成一片
+        ctx.lineWidth = (far ? .5 : .9) / k; ctx.strokeStyle = far ? '#8f82a8' : '#85759f'; ctx.stroke(seenLand);
+      }
+      if (seenBorders) {
+        ctx.lineWidth = .8 / k; ctx.strokeStyle = '#7564928c'; ctx.stroke(seenBorders);
+      }
+    }
     ctx.restore();
   }
   function draw(ctx) {
