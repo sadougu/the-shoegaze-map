@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>The Shoegaze Map</title>
-<meta name="description" content="Pick a shoegaze or dream pop song and find the ones that sound most like it. 419 bands on a sound map and a world map. 中文 / English / 日本語">
+<meta name="description" content="Pick a shoegaze or dream pop song and find the 20 most like it, with the reasons why. 419 bands on a sound map and a world map. 中文 / English / 日本語">
 <link rel="canonical" href="https://sadougu.github.io/the-shoegaze-map/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Shoegaze Map">
-<meta property="og:description" content="Pick a shoegaze or dream pop song and find the ones that sound most like it. 419 bands on a sound map and a world map. 中文 / English / 日本語">
+<meta property="og:description" content="Pick a shoegaze or dream pop song and find the 20 most like it, with the reasons why. 419 bands on a sound map and a world map. 中文 / English / 日本語">
 <meta property="og:url" content="https://sadougu.github.io/the-shoegaze-map/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%235e4a80' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9.5 13 5.5 23 9.500 33 5.500V26.500L23 30.500 13 26.500 3 30.500ZM13 5.500V26.500M23 9.500V30.500'/%3E%3C/svg%3E">
@@ -223,7 +223,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   <a class="brand" href="#" data-label="home" aria-label="回到首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 9.5 13 5.5 23 9.5 33 5.5V26.5L23 30.5 13 26.5 3 30.5ZM13 5.5V26.5M23 9.5V30.5"/><path d="M6.5 20q1.700-4 3.300 0M15.5 18.5q1.200-6 2.5 0t2.5 0M26 17q1.700-4 3.300 0"/></svg><span>The Shoegaze <em>Map</em></span></a>
   <div class="intro">
     <h1>The Shoegaze <em>Map</em></h1>
-    <p data-t="intro">输入一首你喜欢的歌，找到听起来最像的歌。419 支自赏和梦幻流行乐队，按曲风远近排成一张地图。</p>
+    <p data-t="intro">选一首你喜欢的歌，找到和它最像的歌。419 支自赏和梦幻流行乐队，可以按曲风看，也可以按城市看。</p>
   </div>
   <div class="find">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
@@ -233,10 +233,10 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   <div class="start">
     <div class="try"><span data-t="try">试试</span><span id="samples"></span></div>
     <div class="tiles">
-      <a class="glass" href="#" data-to="q"><strong id="nSongs">23,371</strong><b data-t="tile1">相似歌曲</b><span data-t="tile1x">选一首，列出最像的 20 首，并说明为什么像</span></a>
-      <a class="glass" href="#" data-to="map"><strong id="nBands">419</strong><b data-t="navSound">曲风地图</b><span data-t="tile2x">曲风越近，离得越近；点乐队看它的唱片</span></a>
-      <a class="glass" href="#world"><strong id="nPlaces">150</strong><b data-t="navWorld">世界地图</b><span data-t="tile4x">看乐队来自哪些城市；点城市看当地乐队</span></a>
-      <a class="glass" href="#" data-to="sample"><strong id="nDirect">17,690</strong><b data-t="tile3">一键去听</b><span data-t="tile3x">直达 Apple Music，也能打开 YouTube Music 和 Bandcamp</span></a>
+      <a class="glass" href="#" data-to="q"><strong id="nSongs">23,371</strong><b data-t="tile1">相似歌曲</b><span data-t="tile1x">综合声音、流派、年代等，列出最像的 20 首和理由</span></a>
+      <a class="glass" href="#" data-to="map"><strong id="nBands">419</strong><b data-t="navSound">曲风地图</b><span data-t="tile2x">越相似，离得越近；点乐队看它的唱片</span></a>
+      <a class="glass" href="#world"><strong id="nPlaces">197</strong><b data-t="navWorld">世界地图</b><span data-t="tile4x">看乐队来自哪些城市；点城市看当地乐队</span></a>
+      <a class="glass" href="#" data-to="sample"><strong id="nDirect">17,690</strong><b data-t="tile3">可直达 Apple Music</b><span data-t="tile3x">YouTube Music 和 Bandcamp 打开搜索结果</span></a>
     </div>
   </div>
   <nav aria-label="Maps">
@@ -259,7 +259,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 </section>
 
 <section id="map" data-label="navSound" aria-label="曲风地图">
-  <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，曲风越近，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
+  <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
   <div class="in">
     <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
     <div class="tools">
@@ -317,9 +317,9 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 <footer class="glass">
   <details>
     <summary data-t="foot">关于数据和链接</summary>
-    <p data-t="foot1">实心按钮和红色链接直达该平台的页面；其余打开该平台的搜索结果。</p>
-    <p data-t="foot2">数字是相似度，满分 100。</p>
-    <p data-t="foot3">声音数据来自 AcousticBrainz。</p>
+    <p data-t="foot1">实心按钮和玫红色链接直达该平台的页面；其余打开该平台的搜索结果。</p>
+    <p data-t="foot2">相似度满分 100，综合声音、流派、年代、场景和共同人员算出；一半多的歌有声音数据，其余只看后几项。每位艺人最多出现两首。</p>
+    <p data-t="foot3">声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 CC BY-NC-SA 3.0）；听众数：ListenBrainz；城市坐标：Wikidata、GeoNames（CC BY 4.0）；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成。</p>
   </details>
 </footer>
 
