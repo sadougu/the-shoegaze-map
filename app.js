@@ -244,7 +244,9 @@
     };
     // 除了乐队和歌，还能搜曲风、城市、国家、唱片。只列名字对得上的，不做容错，免得乱
     const albumList = artists.flatMap((a, i) => a.albums.map(r => ({ i, r })));
-    const searchAlbums = createNameSearch(albumList.map(({ i, r }) => { const a = artists[i], title = bare(releases[r][0]); return { keys: [title, `${a.name} ${title}`, `${title} ${a.name}`], weight: a.heard + (releases[r][2] === 'album' ? 1e7 : 0) }; }), .7);
+    // “消失在水中 Disappearing Into The Water”这样两种文字并排的，只写一半也能找到
+    const halves = title => /^([\u3041-\u30ff\u3400-\u9fff\uac00-\ud7a3]{2,}) +([A-Za-z][\w ,.'’&!?-]{5,})$/.exec(title)?.slice(1) || [];
+    const searchAlbums = createNameSearch(albumList.map(({ i, r }) => { const a = artists[i], title = bare(releases[r][0]); return { keys: [title, ...halves(title), `${a.name} ${title}`, `${title} ${a.name}`], weight: a.heard + (releases[r][2] === 'album' ? 1e7 : 0) }; }), .7);
     const spots = [...nations.map(iso => ({ iso, keys: nationNames(iso), n: crowd(places.map((_, i) => i).filter(i => places[i].iso === iso)) })),
       ...places.flatMap((p, i) => p.bands.length && !rough(p) ? [{ i, keys: p.name, n: p.bands.length }] : [])];
     const searchPlaces = createNameSearch(spots.map(x => ({ keys: x.keys, weight: x.n })), .65);
