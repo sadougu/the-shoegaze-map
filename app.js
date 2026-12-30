@@ -24,6 +24,9 @@
     places.forEach(p => { p.bands = []; });
     artists.forEach((a, i) => { if (a.place >= 0) places[a.place].bands.push(i); });
     places.forEach(p => p.bands.sort((x, y) => artists[y].heard - artists[x].heard));
+    const acousticSongs = songs.filter(s => s[7] !== 0);
+    const directAcousticSongs = acousticSongs.filter(s => s[10]);
+    const populatedPlaces = places.filter(p => p.bands.length > 0);
     const songNo = new Map(songs.map((s, i) => [s[0], i])), artistNo = new Map(artists.map((a, i) => [a.id, i]));
     const search = createSearch(songs, credits), searchArtists = createArtistSearch(artists);
     const by = s => credits[s[2]][0], names = s => by(s).map(i => artists[i].name).join(' / ');
@@ -230,11 +233,12 @@
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      const to = a.dataset.to;                                 // 首页的三块说明：去搜索框、去地图、打开一首示例
+      const to = a.dataset.to;                                 // 首页的三块说明：去搜索框、去地图、打开一首随机示例
       if (to === 'q') q.focus();
       else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
       else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
-      else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
+      else if (to === 'sample') randomSong(true);
+      else go(a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
       $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
@@ -244,6 +248,34 @@
       $('near').addEventListener(on, e => { const a = e.target.closest('a'); if (a) map.hint(artistNo.get(a.hash.slice(1))); });
       $('near').addEventListener(off, () => map.hint(-1));
     }
+
+    // ── 随机发现 ──
+    const pickRandom = (pool, getId) => {
+      if (!pool.length) return null;
+      const choices = pool.length > 1 ? pool.filter(x => getId(x) !== current) : pool;
+      const from = choices.length ? choices : pool;
+      return from[Math.floor(Math.random() * from.length)];
+    };
+    const randomSong = (directOnly = false) => {
+      const pool = directOnly && directAcousticSongs.length ? directAcousticSongs : acousticSongs.length ? acousticSongs : songs;
+      const picked = pickRandom(pool, s => s[0]);
+      if (picked) { widen(false); go(picked[0]); }
+    };
+    const randomBand = () => {
+      const active = $('key').querySelector('button[aria-pressed=true]')?.dataset.f || '';
+      const filtered = active ? artists.filter(a => a.family === active) : artists;
+      const picked = pickRandom(filtered.length ? filtered : artists, a => a.id);
+      if (picked) { widen(false); go(picked.id); }
+    };
+    const randomCity = () => {
+      const pool = populatedPlaces.length ? populatedPlaces : places;
+      const picked = pickRandom(pool, p => 'place-' + p.id);
+      if (picked) { widen(false); go('place-' + picked.id); }
+    };
+    $('surpriseNav').onclick = () => randomSong();
+    $('surpriseTry').onclick = () => randomSong();
+    $('randBand').onclick = () => randomBand();
+    $('randCity').onclick = () => randomCity();
 
     // ── 地图上的按钮 ──
     const widen = (on, box = $('map')) => {
