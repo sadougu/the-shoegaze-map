@@ -20,5 +20,6 @@ https://sadougu.github.io/the-shoegaze-map/
 | Listener counts | [ListenBrainz](https://listenbrainz.org) | CC0 |
 | City coordinates | [Wikidata](https://www.wikidata.org), [GeoNames](https://www.geonames.org) | CC0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Terrain and borders | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
+| Pictures on scene pages | [The Met](https://www.metmuseum.org), [Cleveland Museum of Art](https://www.clevelandart.org), [NASA](https://images.nasa.gov); each is credited on its page | Public domain or CC0 |
 
-Genres and similarity results are derived from the MusicBrainz genre tags, so `artists.js`, `songs.js` and `similar/` are shared under CC BY-NC-SA 3.0: credit the source, no commercial use, same licence for derivatives. City names and coordinates were adapted from the sources above. Borders are only for orientation. Background images were made with Gemini.
+Genres and similarity results are derived from the MusicBrainz genre tags, so `artists.js`, `songs.js` and `similar/` are shared under CC BY-NC-SA 3.0: credit the source, no commercial use, same licence for derivatives. City names and coordinates were adapted from the sources above. Borders are only for orientation. The other background images were made with Gemini.

@@ -16,7 +16,7 @@
     $('msg').querySelector('button').onclick = retry;
   };
 
-  if ([typeof LIBRARY, typeof ATLAS, typeof createSearch, typeof createView, typeof createMap, typeof createHaze, typeof createSaved].includes('undefined')) {
+  if ([typeof LIBRARY, typeof ATLAS, typeof createSearch, typeof createView, typeof createMap, typeof createHaze, typeof createSaved, typeof SCENES].includes('undefined')) {
     $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = $('acts').hidden = $('peek').hidden = true;
     $('title').textContent = t('noData');
     fail(t('needFiles'), () => location.reload());
@@ -47,6 +47,7 @@
       return a.keys.split('\n').filter(k => /^[\x20-\x7e\u00c0-\u024f]+$/.test(k)).sort((x, y) => score(y) - score(x) || x.length - y.length)[0] || '';
     };
     const heard = a => a.heard ? t('heard', a.heard) : t('unheard');     // 决定地图上点的大小；0 表示没查到，不是没人听
+    const byCount = list => [...list.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map())].sort((x, y) => y[1] - x[1]).map(x => x[0]);
     const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
     const about = (a, tags = 9) => [latin(a), place(a), a.formed && t('formed', a.formed), t('list', a.tags.slice(0, tags).map(tag))].filter(Boolean).join(' · ');
 
@@ -128,12 +129,35 @@
 
     const map = createMap({
       box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), artists, regions, regionName: I18N.region,
-      describe: i => [artists[i].name, about(artists[i], 3), heard(artists[i]).replace(/<[^>]+>/g, '')],
-      onPick: i => { widen(false); go(artists[i].id); }
+      describe: i => i >= artists.length ? [I18N.region(regions[i - artists.length][0]), t('bands', regions[i - artists.length][3]), t('openScene')] : [artists[i].name, about(artists[i], 3), heard(artists[i]).replace(/<[^>]+>/g, '')],
+      onPick: i => { widen(false); go(i < artists.length ? artists[i].id : sceneId(i - artists.length)); }
     });
 
     const haze = createHaze({ sky: $('haze'), cover: $('cover'), cloud: map.cloud, span: map.span, color: map.color, artists });
     const focus = (i, others) => { map.focus(i, others); haze.at(i, others); };
+
+    // ── 分区页：地图上的 12 个分区，介绍和图片在 scenes.js ──
+    const sceneId = k => 'scene-' + SCENES[regions[k][0]].id;
+    const sceneNo = new Map(regions.map((r, k) => [sceneId(k), k]));
+    const inScene = regions.map((_, k) => artists.map((a, i) => i).filter(i => artists[i].region === k).sort((x, y) => artists[y].heard - artists[x].heard));
+    const nameNo = new Map(artists.map((a, i) => [a.name, i]));
+    const showScene = k => {
+      const [zh, x, y] = regions[k], s = SCENES[zh], mine = inScene[k], stars = s.stars.map(n => nameNo.get(n)).filter(i => i !== undefined), rest = mine.filter(i => !stars.includes(i));
+      const years = mine.map(i => Math.min(...artists[i].albums.map(r => releases[r][1] || 9999))).filter(y => y < 9999).sort((a, b) => a - b), picture = `url("assets/scenes/${s.id}.webp")`;
+      const where = byCount(mine.map(i => artists[i].country).filter(Boolean)).slice(0, 3).map(c => country(c)), [by, title, date, home, link] = s.art;
+      $('scene').classList.toggle('dark', !!s.dark);
+      $('picture').style.backgroundImage = $('scenery').style.backgroundImage = picture; $('picture').style.backgroundPosition = $('scenery').style.backgroundPosition = s.at;
+      $('sceneName').textContent = I18N.region(zh); name(I18N.region(zh));
+      $('sceneFacts').textContent = [t('bands', mine.length), t('sceneFrom', years[0]), t('list', where)].join(' · ');
+      $('sceneAbout').textContent = s.about[I18N.lang];
+      const dot = i => `style="--c:${map.color[artists[i].family]}"`;
+      $('stars').innerHTML = stars.map(i => { const a = artists[i]; return `<li><a href="#${a.id}" data-n="${i}" ${dot(i)}><strong${langOf(i)}>${esc(a.name)}</strong><small>${esc([latin(a), place(a)].filter(Boolean).join(' · '))}</small><small class="styles">${esc(t('list', a.tags.slice(0, 2).map(tag)))}</small></a></li>`; }).join('');
+      $('restName').textContent = t('sceneRest', rest.length);
+      $('rest').innerHTML = rest.map(i => `<a href="#${artists[i].id}" data-n="${i}" ${dot(i)}${langOf(i)}>${esc(artists[i].name)}</a>`).join('');
+      $('others').innerHTML = regions.map((r, n) => n === k ? '' : `<a href="#${sceneId(n)}">${esc(I18N.region(r[0]))}</a>`).join('');
+      $('sceneNote').innerHTML = `<p>${t('sceneNote')}</p><p>${t('sceneArt')}<a href="${esc(link)}" target="_blank" rel="noopener">${esc(by)}, <cite>${esc(title)}</cite></a>, ${esc(date)}. ${esc(home)}. ${t('sceneFree')}</p><p>${t('sceneRead')}${s.from.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>`;
+      map.focus(-1, [], new Set(mine)); haze.at(-1, [], [x, y]);
+    };
     // 换页时，新内容像照片慢慢对上焦
     const develop = (...els) => { if (!calm()) els.forEach((el, n) => el.animate(el.offsetHeight > 1200       // 很长的列表只淡入：整条做模糊太费显卡
       ? [{ opacity: 0 }, { opacity: 1 }]
@@ -226,16 +250,18 @@
     const searchPlaces = createNameSearch(spots.map(x => ({ keys: x.keys, weight: x.n })), .65);
     const tagList = [...new Set(artists.flatMap(a => a.tags))].map(zh => ({ zh, n: artists.filter(a => a.tags.includes(zh)).length }));
     const searchTags = createNameSearch(tagList.map(x => ({ keys: I18N.names(x.zh), weight: x.n })), .65);
+    const searchScenes = createNameSearch(regions.map((r, k) => ({ keys: I18N.scenes(r[0]), weight: r[3] })), .6);
     const suggest = () => {
       cancel();
       if (!q.value.trim()) return close();
-      const people = searchArtists(q.value), list = search(q.value), tags = searchTags(q.value, 2), spot = searchPlaces(q.value), records = searchAlbums(q.value, 2);
+      const people = searchArtists(q.value), list = search(q.value), tags = searchTags(q.value, 2), spot = searchPlaces(q.value), records = searchAlbums(q.value, 2), areas = searchScenes(q.value, 2);
       found = [];
       const option = (hit, attr, html) => `<div id="hit${found.length}" role="option" data-i="${found.push(hit) - 1}"${attr}>${html}</div>`;
       const group = (name, items, chips) => { const cat = `<div class="cat" aria-hidden="true">${name}</div>`; return items.length ? `<div role="group" aria-label="${name}">${chips ? `<div class="bands">${cat}${items.join('')}</div>` : cat + items.join('')}</div>` : ''; };
       const count = n => `<span>${n}</span>`;
       hits.innerHTML = group(t('secBands'), people.map(p => option({ id: artists[p.artist].id }, langOf(p.artist), esc(artists[p.artist].name))), true)
         + group(t('secTags'), tags.map(({ n }) => option({ tag: tagList[n].zh }, '', esc(tag(tagList[n].zh)) + count(tagList[n].n))), true)
+        + group(t('secScenes'), areas.map(({ n }) => option({ id: sceneId(n) }, '', esc(I18N.region(regions[n][0])) + count(regions[n][3]))), true)
         + group(t('secPlaces'), spot.map(({ n }) => { const x = spots[n]; return option(x.iso ? { iso: x.iso } : { id: 'place-' + places[x.i].id }, '', esc(x.iso ? country(x.iso) : placeName(x.i)) + count(x.n)); }), true)
         + group(t('secAlbums'), records.map(({ n }) => { const { i, r } = albumList[n], [title, year, type] = releases[r];
           return option({ id: artists[i].id, album: r }, '', `<b${langOf(i)}>${esc(bare(title))}</b><small${langOf(i)}>${esc([artists[i].name, year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · '))}</small>`); }))
@@ -247,7 +273,7 @@
       // 默认选第一首歌；输入的就是乐队名、或者像乐队名而没有同名的歌时，选乐队
       const typed = fold(q.value), first = people[0], top = list.length && songs[list[0]], title = top && [top[1], top[11] || '', ...top[9]].map(fold).includes(typed) ? typed : '';
       const wantsBand = first && (fold(artists[first.artist].name) === typed || first.likely && title !== typed);
-      const other = title === typed ? -1 : [...tags, ...spot, ...records].findIndex(x => x.exact);          // 输入的正好是曲风、地名或唱片名，又没有同名的歌
+      const other = title === typed ? -1 : [...tags, ...areas, ...spot, ...records].findIndex(x => x.exact);          // 输入的正好是曲风、地名或唱片名，又没有同名的歌
       mark(wantsBand ? 0 : other >= 0 ? people.length + other : list.length ? found.length - list.length : 0);
     };
     const flush = () => { if (timer) suggest(); };
@@ -348,8 +374,9 @@
       $('msg').hidden = true; $('song').hidden = true; $('band').hidden = false; $('note').hidden = true;
       $('title').className = ''; $('title').textContent = a.name; $('title').lang = a.lang; name(a.name); $('save').dataset.save = a.id;
       $('meta').innerHTML = [esc(latin(a)), a.place >= 0 ? `<a href="#place-${places[a.place].id}">${esc(place(a))}</a>` : esc(place(a)), a.formed && t('formed', a.formed)].filter(Boolean).join(' · ');
-      $('tags').hidden = !a.tags.length;
-      $('tags').innerHTML = a.tags.map(zh => `<button type="button" data-tag="${esc(zh)}" title="${esc(t('tagHelp', tag(zh)))}">${esc(tag(zh))}</button>`).join('');
+      $('tags').hidden = false;
+      const scene = regions[a.region] ? `<a class="toScene" href="#${sceneId(a.region)}">${esc(I18N.region(regions[a.region][0]))}</a>` : '';
+      $('tags').innerHTML = scene + a.tags.map(zh => `<button type="button" data-tag="${esc(zh)}" title="${esc(t('tagHelp', tag(zh)))}">${esc(tag(zh))}</button>`).join('');
       $('heard').hidden = false; $('heard').innerHTML = heard(a);
       $('links').innerHTML = links('artist', a.name, a.links, t('artist'));
       $('near').innerHTML = a.near.map(band).join('');
@@ -364,11 +391,12 @@
     };
 
     const render = () => {
-      const at = placesOf(current), world = !!at;
+      const at = placesOf(current), world = !!at, scene = sceneNo.has(current);
+      document.body.classList.toggle('scene', scene); $('scene').hidden = !scene; gather(sceneNo.get(current));
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
-      $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
+      $('now').hidden = main.hidden = !current || world || scene; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
-      if (world) { showWorld(at); name($('where').textContent); } else !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
+      if (world) { showWorld(at); name($('where').textContent); } else if (scene) showScene(sceneNo.get(current)); else !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
     };
     let lastSound = '';                                         // 去世界地图之前看的歌或乐队，点“曲风地图”时回到它
     const show = id => {
@@ -378,7 +406,7 @@
       current = id; album = undefined; $('findPlace').value = '';
       if (!placesOf(id)) lastSound = id;
       render();
-      if (id) develop(...placesOf(id) ? [document.querySelector('.side')] : [$('now'), main]);
+      if (id) develop(...placesOf(id) ? [document.querySelector('.side')] : sceneNo.has(id) ? [$('scene')] : [$('now'), main]);
     };
     const land = r => {                                         // 标出并滚到这张唱片；没有就回到页首
       document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
@@ -388,13 +416,13 @@
     const go = (id, r) => {
       show(id); album = r === undefined ? undefined : +r; location.hash = album === undefined ? id : `${id}/${encodeURIComponent(slug(album))}`; q.value = '';
       land(album);
-      if (id) $($('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
+      if (id) $(sceneNo.has(id) ? 'sceneName' : $('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
     };
     const route = () => {
       let [id, record] = location.hash.slice(1).split('/');
       try { id = decodeURIComponent(id); record = record && decodeURIComponent(record); } catch {}
       const r = record && artistNo.has(id) ? artists[artistNo.get(id)].albums.find(r => slug(r) === record) : undefined, old = current, same = album !== undefined && r !== undefined && slug(album) === slug(r);
-      show(songNo.has(id) || artistNo.has(id) || placesOf(id) ? id : '');
+      show(songNo.has(id) || artistNo.has(id) || sceneNo.has(id) || placesOf(id) ? id : '');
       if (r !== undefined && !(old === current && same)) { album = r; land(r); }
     };
     addEventListener('hashchange', route);
@@ -429,6 +457,8 @@
       $('places').addEventListener(off, () => globe?.hint(-1));
       $('near').addEventListener(on, e => { const a = e.target.closest('a'); if (a) map.hint(artistNo.get(a.hash.slice(1))); });
       $('near').addEventListener(off, () => map.hint(-1));
+      $('scene').addEventListener(on, e => { const a = e.target.closest('[data-n]'); map.hint(a ? +a.dataset.n : -1); });
+      $('scene').addEventListener(off, () => map.hint(-1));
     }
     // 随便来一首：只挑有声音数据、能直达 Apple Music 的，推荐更准，也马上能听；在世界地图上就随便去一座城市
     const lucky = () => {
@@ -467,7 +497,6 @@
     const decades = artists.map(a => new Set(a.albums.map(r => Math.floor((releases[r][1] || 0) / 10) * 10)));
     const firstYear = artists.map(a => Math.min(...a.albums.map(r => releases[r][1] || 9999), 9999));
     const FAMILY = { shoegaze: ['shoegaze', '#c2487f'], dream_pop: ['dreamPop', '#3f74d6'], other: ['other', '#b07a12'], '': ['', '#8b8496'] };
-    const byCount = list => [...list.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map())].sort((x, y) => y[1] - x[1]).map(x => x[0]);
     const FACETS = {
       tags: { all: byCount(artists.flatMap(a => a.tags)), has: (i, v) => artists[i].tags.includes(v), say: tag },
       era: { one: true, all: ERAS.map(String), has: (i, v) => decades[i].has(+v), say: v => t('eraName', v) },
@@ -479,7 +508,14 @@
     const none = () => Object.fromEntries(Object.keys(FACETS).map(k => [k, []]));
     let only = none(), picked = null, listed = false, order = 'heard', wide = false;      // wide：国家全部列出来
     const fits = (i, skip) => Object.entries(FACETS).every(([k, f]) => k === skip || !only[k].length || only[k][f.or ? 'some' : 'every'](v => f.has(i, v)));
-    const everyone = artists.map((_, i) => i);
+    const all = artists.map((_, i) => i);
+    let everyone = all;                                         // 筛选和列表从哪些乐队里挑：场景页只算它的成员
+    const gather = k => {
+      const next = k === undefined ? all : inScene[k];
+      if (next === everyone) return;
+      everyone = next;
+      if (picked) sift({}); else if (listed) drawKey();
+    };
     const drawKey = () => {
       $('key').querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', only.family.includes(b.dataset.f)));
       $('eras').innerHTML = (I18N.lang === 'en' ? '' : `<em aria-hidden="true">${t('era')}</em>`) + ERAS.map(d => `<button type="button" data-d="${d}" aria-pressed="${only.era.includes(String(d))}" title="${t('eraHelp', d)}" aria-label="${t('eraHelp', d)}">${t('eraShort', d)}</button>`).join('');
@@ -493,7 +529,7 @@
 
     // ── 列表和它的筛选面板 ──
     const drawFacets = () => {
-      const chosen = Object.values(only).flat().length, n = picked ? picked.size : artists.length;
+      const chosen = Object.values(only).flat().length, n = picked ? picked.size : everyone.length;
       $('sifter').innerHTML = `${t('sift')}${chosen ? ` <b>${chosen}</b>` : ''}`;
       $('facets').innerHTML = `<div class="tally"><strong role="status">${t('bands', n)}</strong><button type="button" class="wipe"${chosen ? '' : ' hidden'}>${t('wipe')}</button></div>` + Object.entries(FACETS).map(([k, f]) => {
         const pool = everyone.filter(i => fits(i, f.one || f.or ? k : ''));       // 选上它之后会剩几支
@@ -515,12 +551,13 @@
     const sift = change => {
       only = { ...only, ...change };
       picked = Object.values(only).some(l => l.length) ? new Set(everyone.filter(i => fits(i))) : null;
-      map.filter(picked); if (picked) map.whole();
+      map.filter(picked); if (picked && everyone === all) map.whole();
       drawKey(); $('rows').scrollTop = 0;
     };
     const flip = (k, v) => sift({ [k]: only[k].includes(v) ? only[k].filter(x => x !== v) : FACETS[k].one ? [v] : [...only[k], v] });
     const explore = zh => {                                     // 全屏看一种曲风的所有乐队
-      if (placesOf(current)) go(lastSound);
+      const from = placesOf(current) ? lastSound : current;       // 从世界地图或场景页出来，才看得到全部乐队
+      if (from !== current || sceneNo.has(from)) go(sceneNo.has(from) ? '' : from);
       widen(true); sift({ ...none(), tags: [zh] });
     };
     const again = (box, key) => box.querySelector(key)?.focus({ preventScroll: true });      // 重画之后，焦点回到刚才那个按钮

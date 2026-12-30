@@ -8,7 +8,7 @@ function createHaze({ sky, cover, cloud, span, color, artists }) {
   spread();
   sky.addEventListener('contextrestored', spread); cover.addEventListener('contextrestored', () => draw());      // 见 view.js
   cloud.addEventListener('contextrestored', () => { spread(); draw(); });                 // 云自己也会丢，它画好了再画一遍
-  let centre = -1, others = [];
+  let centre = -1, others = [], over = null;
 
   // 离得最近的先连，连成一棵树：像星座，而不是一把放射线
   function strokes(ids) {
@@ -61,12 +61,12 @@ function createHaze({ sky, cover, cloud, span, color, artists }) {
   new ResizeObserver(draw).observe(cover);
 
   return {
-    at(i, related = []) {
+    at(i, related = [], spot = null) {                       // spot：分区页给的位置
       const next = [...new Set(related)].filter(x => x !== i), moved = i !== centre;
-      if (!moved && next.length === others.length && next.every((x, n) => x === others[n])) return;      // 只是换了语言
-      centre = i; others = next;
-      const [x, y] = i < 0 ? [.5, .5] : artists[i].xy;
-      sky.style.transform = `translate(-50%,-50%) scale(${i < 0 ? 1 : 2.3}) translate(${(.5 - x) * 100}vmax,${(.5 - y) * 100}vmax)`;
+      if (!moved && next.length === others.length && next.every((x, n) => x === others[n]) && !spot && !over) return;      // 只是换了语言
+      centre = i; others = next; over = spot;
+      const [x, y] = spot || (i < 0 ? [.5, .5] : artists[i].xy);
+      sky.style.transform = `translate(-50%,-50%) scale(${spot ? 1.7 : i < 0 ? 1 : 2.3}) translate(${(.5 - x) * 100}vmax,${(.5 - y) * 100}vmax)`;
       draw();
       if (moved && i >= 0 && !calm.matches) cover.animate([{ opacity: 0, filter: 'blur(18px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 900, easing: 'ease-out' });
     }

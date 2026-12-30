@@ -194,6 +194,29 @@ main .go a.direct{color:var(--rose);font-weight:600}
 footer{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline;margin:26px max(16px,3vw) 26px;padding:12px 22px;color:var(--soft);font-size:14px}
 footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}footer p{max-width:70em;margin:8px 0 0}footer span{padding:5px 0}
 
+/* 分区页 */
+#scenery{position:absolute;inset:-30px;background:50%/cover;opacity:0;filter:blur(7px) saturate(1.1);transition:opacity 1.2s}body.scene #scenery{opacity:.8}body.scene #haze{opacity:.34}
+#scene{position:relative;isolation:isolate;margin-inline:max(16px,3vw);padding:clamp(20px,2.6vw,32px);overflow:hidden}
+#scene .head{--pad:clamp(20px,2.6vw,32px);position:relative;align-items:end;min-height:clamp(250px,45vh,440px)}#scene .acts{align-self:start}
+#picture{position:absolute;inset:calc(-1*var(--pad)) calc(-1*var(--pad)) -74px;z-index:-1;background-size:cover;-webkit-mask:linear-gradient(#000 calc(100% - 78px),transparent);mask:linear-gradient(#000 calc(100% - 78px),transparent)}
+#picture::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 22%,#f8f3fbb3 62%,#f8f3fbe6)}
+.dark #picture{filter:brightness(1.12)}.dark #picture::after{background:linear-gradient(transparent 24%,#241a36a6 58%,#241a36d9 80%,#241a36cc)}
+.kicker{margin:0 0 4px;font-size:15px;font-weight:600}
+#sceneName{font-size:clamp(36px,4.6vw,60px);line-height:1.04;text-wrap:balance}
+#sceneFacts{margin:12px 0 0;font-size:15px}
+.dark .over{color:#fff;text-shadow:0 1px 14px #1d1430}#scene:not(.dark) .over{text-shadow:0 0 18px #fff,0 0 5px #fff}
+#sceneAbout{margin:92px 0 0;max-width:40em;font-size:17px;line-height:1.75}
+#scene h3{margin:28px 0 10px}
+#stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:10px;margin:0;padding:0;list-style:none}
+#stars a{position:relative;isolation:isolate;display:block;height:100%;padding:14px 16px 13px;overflow:hidden;border:1px solid #ffffffd9;border-radius:14px;background:#fff9;text-decoration:none;transition:background .18s}
+#stars a::before{content:"";position:absolute;right:-34px;top:-40px;z-index:-1;width:130px;height:130px;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.4}
+#stars a:hover{background:#fff}#stars strong{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}#stars small{font-size:13.5px}#stars .styles{color:var(--plum)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips a{display:inline-flex;gap:8px;align-items:center;min-height:38px;padding:0 14px;border:1px solid #a99ebc80;border-radius:19px;background:#fff9;font-size:15px;text-decoration:none}.chips a:hover{background:#fff;border-color:var(--deep)}
+#rest a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+#sceneNote{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--soft);font-size:13.5px}#sceneNote p{margin:0 0 6px}#sceneNote a{overflow-wrap:anywhere}
+#tags .toScene{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:17px;background:var(--deep);color:#fff;font-size:14px;text-decoration:none}#tags .toScene:hover{background:var(--plum)}
+
 /* 世界地图页 */
 #earth{display:grid;gap:16px;margin:0 max(16px,3vw) 16px}
 .side{padding:clamp(18px,2.4vw,28px)}
@@ -311,7 +334,7 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
 
 @media(min-width:1000px){
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
-  body:not(.home) :is(#now,main,footer,#map){margin-inline:0}
+  body:not(.home) :is(#now,main,footer,#map,#scene){margin-inline:0}#scene{grid-column:1;margin-block:16px 0}
   body:not(.home) header{grid-column:1/-1;padding-inline:0;position:sticky;top:0}
   body:not(.home) header::before{content:"";position:absolute;inset:0 calc(-1*max(16px,3vw));z-index:-1;background:#efeaf5c9;border-bottom:1px solid #fffc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   body:not(.home) :is(#now,#map){margin-top:16px}.cover{height:276px}#now>.head{min-height:168px}
@@ -327,7 +350,7 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
   body:not(.home) footer{margin-top:16px}
   #map:not(.full) #key span{display:none}body.home #map #key span{display:revert}
 }
-@media(max-width:999px){#now,main{margin-bottom:16px}.frame{order:-1}#peek{display:inline-flex;margin-top:14px}body:not(.home) #map:not(.full) :is(.seg,#eras){display:none}}
+@media(max-width:999px){body.scene header::before{content:"";position:absolute;inset:0;z-index:-1;background:#f3eef8d9;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}body.scene header{margin-bottom:14px}#now,main,#scene{margin-bottom:16px}.frame{order:-1}#peek{display:inline-flex;margin-top:14px}body:not(.home) #map:not(.full) :is(.seg,#eras){display:none}}
 @media(min-width:1000px) and (max-width:1220px){#links .m{display:none}#links .go{gap:4px}#links .go a{padding:0 8px}html[lang=ja] .go>span{min-width:3.6em;font-size:14px}}
 @media(min-width:701px) and (max-width:999px){body:not(.home) .find{grid-column:1/-1;grid-row:2;margin-top:4px}}
 @media(hover:none){.find kbd{display:none}}
@@ -360,7 +383,7 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
 </style>
 </head>
 <body class="home">
-<div class="sky" aria-hidden="true"><canvas id="haze"></canvas></div>
+<div class="sky" aria-hidden="true"><div id="scenery"></div><canvas id="haze"></canvas></div>
 <header>
   <a class="brand" href="#" data-label="home" aria-label="回到首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 9.5 13 5.5 23 9.5 33 5.5V26.5L23 30.5 13 26.5 3 30.5ZM13 5.5V26.5M23 9.5V30.5"/><path d="M6.5 20q1.700-4 3.300 0M15.5 18.5q1.200-6 2.5 0t2.5 0M26 17q1.700-4 3.300 0"/></svg><span>The Shoegaze <em>Map</em></span></a>
   <div class="intro">
@@ -422,6 +445,18 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
   </section>
 </main>
 
+<article id="scene" class="glass" hidden>
+  <div class="head"><div id="picture" aria-hidden="true"></div><div class="over"><p class="kicker" data-t="scene">场景</p><h2 id="sceneName" tabindex="-1"></h2><p id="sceneFacts"></p></div><div class="acts"><button class="share" type="button" data-label="share" aria-label="分享这一页"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V4M8 7.5 12 3.5l4 4M6.5 11H5v9.5h14V11h-1.5"/></svg></button></div></div>
+  <p id="sceneAbout"></p>
+  <h3 data-t="stars">代表乐队</h3>
+  <ul id="stars"></ul>
+  <h3 id="restName"></h3>
+  <div id="rest" class="chips"></div>
+  <h3 data-t="otherScenes">其他场景</h3>
+  <div id="others" class="chips"></div>
+  <div id="sceneNote"></div>
+</article>
+
 <section id="map" data-label="navSound" aria-label="曲风地图">
   <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
   <div class="in">
@@ -480,7 +515,7 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
     <summary data-t="foot">关于数据和链接</summary>
     <p data-t="foot1">实心按钮和玫红色链接直达该平台的页面；其余打开该平台的搜索结果。</p>
     <p data-t="foot2">相似度满分 100，综合声音、流派、年代、场景和共同人员算出；一半多的歌有声音数据，其余只看后几项。每位艺人最多出现两首。</p>
-    <p data-t="foot3">声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 CC BY-NC-SA 3.0）；听众数：ListenBrainz；城市坐标：Wikidata、GeoNames（CC BY 4.0）；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成。</p>
+    <p data-t="foot3">声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 CC BY-NC-SA 3.0）；听众数：ListenBrainz；城市坐标：Wikidata、GeoNames（CC BY 4.0）；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成，场景页的画作和照片属于公有领域，出处见各页。</p>
   </details>
 </footer>
 
@@ -496,6 +531,7 @@ body.home #map:not(.full) .in.list{height:min(88vh,900px)}
 <script src="view.js"></script>
 <script src="map.js"></script>
 <script src="haze.js"></script>
+<script src="scenes.js"></script>
 <script src="saved.js"></script>
 <script>const SIMILAR = {};</script>
 <script src="songs.js"></script>
