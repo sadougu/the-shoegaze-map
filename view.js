@@ -69,18 +69,28 @@ function createView(options) {
   v.zoom = f => { goal = null; fly(zoom(f)); };
 
   // ── 指针 ──
-  const at = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  let rect = null, tipIdx = -1, tipLang = '', tipW = 0, tipH = 0;
+  const clearRect = () => { rect = null; };
+  addEventListener('scroll', clearRect, { passive: true, capture: true });
+  addEventListener('resize', clearRect, { passive: true });
+  const at = e => { const b = rect ||= canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   function point(i, x = 0, y = 0) {
     if (i !== v.hover) { v.hover = i; canvas.style.cursor = i >= 0 ? 'pointer' : ''; v.redraw(); }
-    tip.hidden = i < 0;
-    if (i < 0) return;
-    options.describe(i).forEach((text, k) => { tip.children[k].textContent = text; });
-    tip.style.left = Math.max(8, Math.min(x + 14, v.W - tip.offsetWidth - 8)) + 'px';
-    tip.style.top = (y + 20 + tip.offsetHeight > v.H ? y - tip.offsetHeight - 12 : y + 20) + 'px';
+    const hide = i < 0;
+    if (tip.hidden !== hide) tip.hidden = hide;
+    if (hide) { tipIdx = -1; return; }
+    const lang = document.documentElement.lang;
+    if (i !== tipIdx || lang !== tipLang || !tipW || !tipH) {
+      options.describe(i).forEach((text, k) => { tip.children[k].textContent = text; });
+      tipIdx = i; tipLang = lang;
+      tipW = tip.offsetWidth; tipH = tip.offsetHeight;
+    }
+    tip.style.left = Math.max(8, Math.min(x + 14, v.W - tipW - 8)) + 'px';
+    tip.style.top = (y + 20 + tipH > v.H ? y - tipH - 12 : y + 20) + 'px';
   }
   const fingers = new Map();
   let travel = 0;
-  canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, at(e)); travel = 0; canvas.setPointerCapture(e.pointerId); cancelAnimationFrame(flight); });
+  canvas.addEventListener('pointerdown', e => { rect = null; fingers.set(e.pointerId, at(e)); travel = 0; canvas.setPointerCapture(e.pointerId); cancelAnimationFrame(flight); });
   canvas.addEventListener('pointermove', e => {
     const now = at(e), was = fingers.get(e.pointerId);
     if (!was) { if (e.pointerType !== 'touch') point(options.hit(...now), ...now); return; }
@@ -92,7 +102,7 @@ function createView(options) {
   });
   const lift = e => { if (!fingers.delete(e.pointerId)) return; if (e.type === 'pointerup' && travel < 6 && !fingers.size) { const i = options.hit(...at(e)); if (i >= 0) { point(-1); options.onPick(i); } } };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
-  canvas.addEventListener('pointerleave', () => point(-1));
+  canvas.addEventListener('pointerleave', () => { rect = null; point(-1); });
   canvas.addEventListener('wheel', e => {                  // 夹在页面中间时不抢滚轮，按住 Ctrl / ⌘ 才缩放
     if (!box.matches('.full') && !(matchMedia('(min-width:1000px)').matches && !document.body.matches('.home')) && !e.ctrlKey && !e.metaKey) return;
     e.preventDefault(); cancelAnimationFrame(flight); goal = null; v.cam = zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), ...at(e)); point(-1); v.redraw();
@@ -103,10 +113,11 @@ function createView(options) {
     else if (e.key === '+' || e.key === '=') v.cam = zoom(1.4);
     else if (e.key === '-') v.cam = zoom(1 / 1.4);
     else return;
-    e.preventDefault(); goal = null; v.redraw();
+    e.preventDefault(); goal = null; point(-1); v.redraw();
   });
 
   const watch = new ResizeObserver(() => {
+    rect = null; tipW = tipH = 0;
     const wide = v.zoomed();
     if (!v.W) goal ||= options.aim;
     v.W = canvas.clientWidth; v.H = canvas.clientHeight;
@@ -120,6 +131,6 @@ function createView(options) {
     frame();
   });
   watch.observe(canvas); watch.observe(legend);
-  document.fonts?.ready.then(v.redraw);
+  document.fonts?.ready.then(() => { tipW = tipH = 0; v.redraw(); });
   return v;
 }

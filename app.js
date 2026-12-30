@@ -5,7 +5,12 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const { t, tag } = I18N;
-  const country = (code, locale = I18N.locale) => new Intl.DisplayNames([locale], { type: 'region' }).of(code);
+  const regionNames = new Map();
+  const country = (code, locale = I18N.locale) => {
+    let names = regionNames.get(locale);
+    if (!names) regionNames.set(locale, names = new Intl.DisplayNames([locale], { type: 'region' }));
+    return names.of(code);
+  };
   const q = $('q'), hits = $('hits'), fresh = $('fresh');
   const main = document.querySelector('main');
 
