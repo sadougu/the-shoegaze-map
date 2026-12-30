@@ -1,7 +1,12 @@
 // 页面逻辑：搜索、歌曲页、艺人页、外部链接。数据在 songs.js、artists.js、similar/，都由 build_web.py 生成。
 {
   // 首页的示例：Slowdive、my bloody valentine、Mazzy Star、羊文学
-  const SAMPLES = ['song-80448dd90fa0bd54a1', 'song-b1a75770d5780f681b', 'song-mb-e8c153dc2068ca84', 'song-mb-a893cc6dcf93d54b'];
+  const SAMPLES = [
+    { id: 'song-80448dd90fa0bd54a1', title: 'Alison', artistIndex: 128, version: '' },
+    { id: 'song-b1a75770d5780f681b', title: 'only shallow', artistIndex: 97, version: '' },
+    { id: 'song-mb-e8c153dc2068ca84', title: 'Fade Into You', artistIndex: 355, version: '' },
+    { id: 'song-mb-a893cc6dcf93d54b', title: '1999', artistIndex: 364, version: '' },
+  ];
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const { t, tag } = I18N;
@@ -15,17 +20,42 @@
     $('msg').querySelector('button').onclick = retry;
   };
 
-  if ([typeof LIBRARY, typeof ATLAS, typeof WORLD, typeof RELIEF, typeof createSearch, typeof createView, typeof createMap, typeof createGlobe].includes('undefined')) {
+  if ([typeof ATLAS, typeof WORLD, typeof RELIEF, typeof createSearch, typeof createView, typeof createMap, typeof createGlobe].includes('undefined')) {
     $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = true;
     $('title').textContent = t('noData');
     fail(t('needFiles'), () => location.reload());
   } else {
-    const { songs, credits, releases, shards } = LIBRARY, { artists, regions, tracks, places } = ATLAS;
+    const { artists, regions, tracks, places } = ATLAS;
+    let songs, credits, releases, shards, songNo, search, libraryReady = false, libraryPromise = null;
+    const initLibrary = () => {
+      if (libraryReady) return;
+      ({ songs, credits, releases, shards } = LIBRARY);
+      songNo = new Map(songs.map((s, i) => [s[0], i]));
+      search = createSearch(songs, credits);
+      libraryReady = true;
+      const warm = () => search('qzxj');                        // 提前建好容错索引，免得第一次拼错时卡一下
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(warm);
+      else setTimeout(warm, 800);
+    };
+    const loadLibrary = () => {
+      if (libraryReady) return Promise.resolve();
+      if (typeof LIBRARY !== 'undefined') { initLibrary(); return Promise.resolve(); }
+      return libraryPromise ??= new Promise((ok, no) => {
+        const el = document.createElement('script');
+        el.src = 'songs.js';
+        el.onload = () => {
+          if (typeof LIBRARY === 'undefined') { libraryPromise = null; el.remove(); no(); return; }
+          initLibrary(); ok();
+        };
+        el.onerror = () => { libraryPromise = null; el.remove(); no(); };
+        document.head.append(el);
+      });
+    };
     places.forEach(p => { p.bands = []; });
     artists.forEach((a, i) => { if (a.place >= 0) places[a.place].bands.push(i); });
     places.forEach(p => p.bands.sort((x, y) => artists[y].heard - artists[x].heard));
-    const songNo = new Map(songs.map((s, i) => [s[0], i])), artistNo = new Map(artists.map((a, i) => [a.id, i]));
-    const search = createSearch(songs, credits), searchArtists = createArtistSearch(artists);
+    const artistNo = new Map(artists.map((a, i) => [a.id, i]));
+    const searchArtists = createArtistSearch(artists);
     const by = s => credits[s[2]][0], names = s => by(s).map(i => artists[i].name).join(' / ');
     const langOf = i => artists[i].lang ? ` lang="${artists[i].lang}"` : '', lang = s => langOf(by(s)[0]);
     const kind = s => s[6] ? t('brackets', t('version')[s[6]]) : '';
@@ -107,11 +137,34 @@
       active = i;
       options().forEach((el, k) => { el.setAttribute('aria-selected', k === i); if (k === i) { el.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', el.id); } });
     };
+    let suggestPending = false;
     const suggest = () => {
       if (!q.value.trim()) return close();
-      const people = searchArtists(q.value), list = search(q.value);
-      found = [...people.map(p => artists[p.artist].id), ...list.map(n => songs[n][0])];
+      const people = searchArtists(q.value);
       const bands = people.map((p, i) => `<div id="hit${i}" role="option" data-i="${i}"${langOf(p.artist)}>${esc(artists[p.artist].name)}</div>`).join('');
+      if (!libraryReady) {
+        found = people.map(p => artists[p.artist].id);
+        hits.innerHTML = (bands && `<div class="bands">${bands}</div>`) + `<div class="none">${esc(t('loading'))}</div>`;
+        hits.hidden = false; hits.scrollTop = 0; q.setAttribute('aria-expanded', 'true');
+        if (found.length) mark(0); else q.removeAttribute('aria-activedescendant');
+        if (!suggestPending) {
+          suggestPending = true;
+          loadLibrary().then(() => {
+            suggestPending = false;
+            if (q.value.trim() && !hits.hidden) suggest();
+          }, () => {
+            suggestPending = false;
+            if (q.value.trim() && !hits.hidden) {
+              const peopleNow = searchArtists(q.value);
+              const bandsNow = peopleNow.map((p, i) => `<div id="hit${i}" role="option" data-i="${i}"${langOf(p.artist)}>${esc(artists[p.artist].name)}</div>`).join('');
+              hits.innerHTML = (bandsNow && `<div class="bands">${bandsNow}</div>`) + `<div class="none">${esc(t('needFiles'))}</div>`;
+            }
+          });
+        }
+        return;
+      }
+      const list = search(q.value);
+      found = [...people.map(p => artists[p.artist].id), ...list.map(n => songs[n][0])];
       hits.innerHTML = (bands && `<div class="bands">${bands}</div>`) + list.map((n, k) => { const s = songs[n], i = k + people.length;
         return `<div id="hit${i}" role="option" data-i="${i}"><b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small></div>`;
       }).join('') || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
@@ -149,6 +202,7 @@
       document.head.append(el);
     });
     const list = async () => {
+      if (!libraryReady) return;
       const id = current, n = songNo.get(id);
       if (n === undefined) return;
       let data;
@@ -168,8 +222,20 @@
       $('list').innerHTML = rows.join('');
       map.focus(by(songs[n])[0], [...new Set(others)]);
     };
-    const showSong = n => {
+    const showSong = async id => {
+      if (!libraryReady) {
+        $('title').textContent = t('loading'); $('title').lang = '';
+        $('meta').innerHTML = ''; $('heard').hidden = true; $('note').hidden = true; $('links').innerHTML = '';
+        $('song').hidden = false; $('band').hidden = true; $('list').innerHTML = '';
+        $('msg').hidden = false; $('msg').innerHTML = `<p>${esc(t('loading'))}</p>`;
+        try { await loadLibrary(); }
+        catch { if (id === current) fail(t('needFiles'), () => showSong(id)); return; }
+        if (id !== current) return;
+      }
+      const n = songNo.get(id);
+      if (n === undefined) { show(''); return; }
       const s = songs[n], who = by(s)[0];
+      $('msg').hidden = true;
       $('title').textContent = s[1] + kind(s);
       $('title').lang = artists[who].lang;
       $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
@@ -183,16 +249,26 @@
 
     // ── 首页 ──
     const showHome = () => {
-      $('nSongs').textContent = songs.length.toLocaleString('en'); $('nBands').textContent = artists.length;
+      if (libraryReady) {
+        $('nSongs').textContent = songs.length.toLocaleString('en');
+        $('nDirect').textContent = songs.filter(s => s[10]).length.toLocaleString('en');
+      }
+      $('nBands').textContent = artists.length;
       $('nPlaces').textContent = places.filter(p => p.bands.length && !rough(p)).length;
-      $('nDirect').textContent = songs.filter(s => s[10]).length.toLocaleString('en');
-      $('samples').innerHTML = SAMPLES.filter(id => songNo.has(id)).map(id => { const s = songs[songNo.get(id)]; return `<a href="#${id}"${lang(s)}>${esc(s[1])}<span class="who"> – ${esc(names(s))}</span></a>`; }).join('');
+      $('samples').innerHTML = SAMPLES.filter(s => artists[s.artistIndex]).map(s => `<a href="#${s.id}"${langOf(s.artistIndex)}>${esc(s.title)}${s.version ? t('brackets', t('version')[s.version]) : ''}<span class="who"> – ${esc(artists[s.artistIndex].name)}</span></a>`).join('');
       map.focus(-1, []);
     };
 
     // ── 艺人页 ──
-    const showArtist = i => {
-      const a = artists[i], total = new Set(a.albums.flatMap(r => tracks[r])).size;
+    let pendingAlbum;
+    const markAlbum = album => {
+      const target = album !== undefined && $(`r${album}`);
+      document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
+      if (target) { target.classList.add('mark'); target.scrollIntoView(); return true; }
+      return false;
+    };
+    const showArtist = async i => {
+      const id = current, a = artists[i], total = new Set(a.albums.flatMap(r => tracks[r])).size;
       $('msg').hidden = true; $('song').hidden = true; $('band').hidden = false; $('note').hidden = true;
       $('title').textContent = a.name; $('title').lang = a.lang;
       $('meta').innerHTML = esc(about(a)) + (a.place >= 0 ? ` · <a href="#place-${places[a.place].id}">${t('navWorld')}</a>` : '');
@@ -200,13 +276,22 @@
       $('links').innerHTML = links('artist', a.name, a.links, t('artist'));
       $('near').innerHTML = a.near.map(band).join('');
       $('count').textContent = t('count', a.albums.length, total);
+      map.focus(i, a.near);
+      if (!libraryReady) {
+        $('albums').innerHTML = '';
+        $('msg').hidden = false; $('msg').innerHTML = `<p>${esc(t('loading'))}</p>`;
+        try { await loadLibrary(); }
+        catch { if (id === current) fail(t('needFiles'), () => showArtist(i)); return; }
+        if (id !== current) return;
+      }
+      $('msg').hidden = true;
       const plain = a.albums.map(r => bare(releases[r][0]));
       $('albums').innerHTML = a.albums.map((r, k) => { const [title, year, type] = releases[r];
         const twice = plain.indexOf(plain[k]) !== plain.lastIndexOf(plain[k]);       // 同名的两个版本，保留版次说明好区分
         return `<li id="r${r}"><h4${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h4>${albumLinks(r, a.name)}
           <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a>`).join('')}</p></li>`;
       }).join('');
-      map.focus(i, a.near);
+      if (pendingAlbum !== undefined) { markAlbum(pendingAlbum); pendingAlbum = undefined; }
     };
 
     const render = () => {
@@ -214,17 +299,25 @@
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
       $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
-      world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
+      world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(current);
     };
     const show = id => { if (id !== current) { current = id; render(); } };
     const go = (id, album) => {
+      pendingAlbum = album;
       show(id); location.hash = id; q.value = '';
-      const target = album !== undefined && $(`r${album}`);
-      document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
-      if (target) { target.classList.add('mark'); target.scrollIntoView(); } else scrollTo(0, 0);
+      if (album !== undefined) {
+        if (pendingAlbum !== undefined) {
+          if (markAlbum(pendingAlbum)) pendingAlbum = undefined;
+          else scrollTo(0, 0);
+        }
+      } else {
+        document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
+        scrollTo(0, 0);
+      }
       if (id) $($('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
     };
-    const route = () => { const id = location.hash.slice(1); show(songNo.has(id) || artistNo.has(id) || placeNo.has(id) || id === 'world' ? id : ''); };
+    const isSongId = id => libraryReady ? songNo.has(id) : id.startsWith('song-');
+    const route = () => { const id = location.hash.slice(1); show(isSongId(id) || artistNo.has(id) || placeNo.has(id) || id === 'world' ? id : ''); };
     addEventListener('hashchange', route);
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href^="#"]');
@@ -234,7 +327,7 @@
       if (to === 'q') q.focus();
       else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
       else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
-      else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
+      else go(to ? SAMPLES[0].id : a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
       $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
@@ -270,7 +363,6 @@
     I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
     route();
     if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
-    setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
 
     // 网页更新时保留正在输入的文字
     window.claude?.hot?.snapshot(() => ({ q: q.value }));
