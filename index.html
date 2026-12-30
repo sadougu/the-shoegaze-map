@@ -113,14 +113,14 @@ main .go a.direct{color:var(--rose);font-weight:600}
 #near{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 26px}
 #near a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #a99ebc99;border-radius:22px;background:#fff9;text-decoration:none;font-weight:600}
 #near a:hover{background:#fff;border-color:var(--deep)}
-#albums li{padding:16px 8px 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
-#albums li.mark{background:var(--wash)}
+#albums>li{padding:16px 8px 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
+#albums>li.mark{background:var(--wash)}
 #albums h4{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
 #albums h4 span{font-weight:400;font-size:15px;color:var(--soft)}
-#albums p{margin:2px 0 0;line-height:1.95;overflow-wrap:anywhere}
-#albums p a{text-decoration-color:#a99ebc;text-underline-offset:4px}
-#albums p a:hover{color:var(--rose);text-decoration-color:currentColor}
-#albums p a:not(:last-child)::after{content:"";display:inline-block;width:14px}
+#albums .tracks{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:4px 0 0;padding:0}
+#albums .tracks li{max-width:100%}
+#albums .tracks a{display:inline-flex;align-items:center;min-height:28px;min-width:24px;max-width:100%;padding:2px 0;overflow-wrap:anywhere;text-decoration-color:#a99ebc;text-underline-offset:4px}
+#albums .tracks a:hover{color:var(--rose);text-decoration-color:currentColor}
 #msg{padding:8px 0 24px}
 #msg button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
 footer{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline;margin:26px max(16px,3vw) 26px;padding:12px 22px;color:var(--soft);font-size:14px}
@@ -176,7 +176,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   body:not(.home) header{grid-column:1/-1;padding-inline:0;position:sticky;top:0}
   body:not(.home) header::before{content:"";position:absolute;inset:0 calc(-1*max(16px,3vw));z-index:-1;background:#efeaf5c9;border-bottom:1px solid #fffc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   body:not(.home) :is(#now,#map){margin-top:16px}
-  #albums li{scroll-margin-top:92px}
+  #albums>li{scroll-margin-top:92px}
   body:not(.home) :is(#now,main,footer){grid-column:1}
   body:not(.home) #now{margin-bottom:16px}
   body:not(.home) #map{grid-column:2;grid-row:2/5}

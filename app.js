@@ -204,7 +204,7 @@
       $('albums').innerHTML = a.albums.map((r, k) => { const [title, year, type] = releases[r];
         const twice = plain.indexOf(plain[k]) !== plain.lastIndexOf(plain[k]);       // 同名的两个版本，保留版次说明好区分
         return `<li id="r${r}"><h4${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h4>${albumLinks(r, a.name)}
-          <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a>`).join('')}</p></li>`;
+          <ol class="tracks"${langOf(i)}>${tracks[r].map(n => `<li><a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a></li>`).join('')}</ol></li>`;
       }).join('');
       map.focus(i, a.near);
     };
