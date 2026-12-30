@@ -171,7 +171,7 @@
     const scripts = {};
     const loadScript = src => scripts[src] ??= new Promise((ok, no) => {
       const el = document.createElement('script');
-      el.src = src;
+      el.src = src + VERSION;                                  // 公开版由 make_site.py 填上 ?v=…，更新后浏览器不会拿旧文件来凑
       el.onload = ok;
       el.onerror = () => { delete scripts[src]; el.remove(); no(); };
       document.head.append(el);
@@ -307,12 +307,19 @@
 
     // ── 歌曲页 ──
     let current, album;                                         // 歌曲或艺人的 ID，首页是空字符串；album 是艺人页上要标出的唱片
+    // 开着旧网页时网站更新了：歌曲编号可能变了，新的推荐配旧的歌曲表会列错，所以刷新一次；刷新后还对不上就当作没载入
+    const renew = () => {
+      try { if (sessionStorage.getItem('renewed') === LIBRARY.edition) return false; sessionStorage.setItem('renewed', LIBRARY.edition); } catch { return false; }
+      location.reload();
+      return true;
+    };
     const waiting = {};
     const load = k => SIMILAR[k] ? Promise.resolve(SIMILAR[k]) : waiting[k] ??= new Promise((ok, no) => {
       const el = document.createElement('script');
-      el.src = `similar/${String(k).padStart(3, '0')}.js`;
-      el.onload = () => ok(SIMILAR[k]);
-      el.onerror = () => { delete waiting[k]; el.remove(); no(); };
+      const drop = () => { delete waiting[k]; delete SIMILAR[k]; el.remove(); no(); };
+      el.src = `similar/${String(k).padStart(3, '0')}.js${VERSION}`;
+      el.onload = () => SIMILAR[k]?.edition === LIBRARY.edition ? ok(SIMILAR[k]) : renew() || drop();
+      el.onerror = drop;
       document.head.append(el);
     });
     const SKELETONS = [[40, 62, 78, 44], [48, 70, 66, 40], [36, 54, 72, 48], [44, 66, 62, 40], [32, 58, 74, 44]];

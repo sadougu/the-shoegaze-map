@@ -4,6 +4,10 @@
 
 Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
 
+## 31 December 2026: No mix-ups after an update
+
+- For up to ten minutes after an update, the browser could combine old and new files, showing “undefined” or the wrong similar songs. The site now always loads files that belong together.
+
 ## 31 December 2026: Suggest a band or report a mistake
 
 - You can suggest a band or report a mistake by [opening an issue](https://github.com/sadougu/the-shoegaze-map/issues). The link is at the bottom of the site.

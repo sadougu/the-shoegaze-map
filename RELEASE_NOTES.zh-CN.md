@@ -4,6 +4,10 @@
 
 最新的在最上面。网站：https://sadougu.github.io/the-shoegaze-map/
 
+## 2026 年 12 月 31 日：更新后不再新旧混用
+
+- 网站更新后的十分钟内，浏览器可能把新旧文件混在一起用，显示出 “undefined” 或列错相似的歌。现在总会载入配套的文件。
+
 ## 2026 年 12 月 31 日：可以提 Issue 推荐乐队、报告错误
 
 - 想推荐乐队，或者发现资料有错，可以到 GitHub 上[提 Issue](https://github.com/sadougu/the-shoegaze-map/issues)，网站最下方就有链接。
