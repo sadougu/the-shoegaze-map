@@ -7,7 +7,7 @@
   const { t, tag } = I18N;
   const country = (code, locale = I18N.locale) => new Intl.DisplayNames([locale], { type: 'region' }).of(code);
   const q = $('q'), hits = $('hits'), fresh = $('fresh');
-  const main = document.querySelector('main');
+  const results = $('results');
 
   const fail = (text, retry) => {
     $('msg').hidden = false; $('list').innerHTML = '';
@@ -16,9 +16,14 @@
   };
 
   if ([typeof LIBRARY, typeof ATLAS, typeof WORLD, typeof RELIEF, typeof createSearch, typeof createView, typeof createMap, typeof createGlobe].includes('undefined')) {
-    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = true;
-    $('title').textContent = t('noData');
-    fail(t('needFiles'), () => location.reload());
+    const showError = () => {
+      $('now').hidden = results.hidden = false; $('song').hidden = $('map').hidden = true;
+      $('title').textContent = t('noData');
+      document.title = t('titleError');
+      fail(t('needFiles'), () => location.reload());
+    };
+    I18N.onchange = showError;
+    showError();
   } else {
     const { songs, credits, releases, shards } = LIBRARY, { artists, regions, tracks, places } = ATLAS;
     places.forEach(p => { p.bands = []; });
@@ -83,17 +88,19 @@
     // list：选中的地点；空的就按国家列出所有城市
     const showWorld = list => {
       const known = places.reduce((n, p) => n + p.bands.length, 0), exact = places.reduce((n, p) => n + (rough(p) ? 0 : p.bands.length), 0);
-      $('where').textContent = !list.length ? t('navWorld') : list.length === 1 ? placeName(list[0]) : `${placeName(list[0])} +${list.length - 1}`;
+      const heading = !list.length ? t('navWorld') : list.length === 1 ? placeName(list[0]) : `${placeName(list[0])} +${list.length - 1}`;
+      $('where').textContent = heading;
+      document.title = !list.length ? t('titleWorld') : t('titlePlace', heading);
       $('whereNote').innerHTML = !list.length ? t('worldNote', known, exact, artists.length - known)
         : `${t('bands', list.reduce((n, i) => n + places[i].bands.length, 0))} · <a href="#world" data-to="world">${t('all')}</a>`;
       const town = i => `<a href="#place-${places[i].id}" data-p="${i}"${rough(places[i]) ? ' class="rough"' : ''}>${esc(placeName(i))}${places[i].bands.length > 1 ? ` <b>${places[i].bands.length}</b>` : ''}</a>`;
       if (list.length) {
-        $('places').innerHTML = list.map(i => `<div class="land">${list.length > 1 ? `<h3>${esc(placeName(i))} <span>${places[i].bands.length}</span></h3>` : ''}<ul class="locals">${places[i].bands.map(local).join('')}</ul></div>`).join('');
+        $('places').innerHTML = list.map(i => `<div class="land">${list.length > 1 ? `<h2>${esc(placeName(i))} <span>${places[i].bands.length}</span></h2>` : ''}<ul class="locals">${places[i].bands.map(local).join('')}</ul></div>`).join('');
       } else {
         const lands = new Map();
         places.forEach((p, i) => { if (p.bands.length) lands.set(p.iso, [...(lands.get(p.iso) || []), i]); });
         const count = l => l.reduce((n, i) => n + places[i].bands.length, 0);
-        $('places').innerHTML = [...lands].sort((a, b) => count(b[1]) - count(a[1])).map(([iso, l]) => `<div class="land"><h3>${esc(country(iso))} <span>${count(l)}</span></h3>
+        $('places').innerHTML = [...lands].sort((a, b) => count(b[1]) - count(a[1])).map(([iso, l]) => `<div class="land"><h2>${esc(country(iso))} <span>${count(l)}</span></h2>
           <div class="towns">${l.sort((a, b) => rough(places[a]) - rough(places[b]) || places[b].bands.length - places[a].bands.length).map(town).join('')}</div></div>`).join('');
       }
       globe.show(list);
@@ -170,8 +177,10 @@
     };
     const showSong = n => {
       const s = songs[n], who = by(s)[0];
-      $('title').textContent = s[1] + kind(s);
+      const songTitle = s[1] + kind(s);
+      $('title').textContent = songTitle;
       $('title').lang = artists[who].lang;
+      document.title = t('titleSong', songTitle, names(s));
       $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
       $('heard').hidden = true;
       $('note').hidden = !!s[7];
@@ -183,6 +192,7 @@
 
     // ── 首页 ──
     const showHome = () => {
+      document.title = t('titleHome');
       $('nSongs').textContent = songs.length.toLocaleString('en'); $('nBands').textContent = artists.length;
       $('nPlaces').textContent = places.filter(p => p.bands.length && !rough(p)).length;
       $('nDirect').textContent = songs.filter(s => s[10]).length.toLocaleString('en');
@@ -195,6 +205,7 @@
       const a = artists[i], total = new Set(a.albums.flatMap(r => tracks[r])).size;
       $('msg').hidden = true; $('song').hidden = true; $('band').hidden = false; $('note').hidden = true;
       $('title').textContent = a.name; $('title').lang = a.lang;
+      document.title = t('titleArtist', a.name);
       $('meta').innerHTML = esc(about(a)) + (a.place >= 0 ? ` · <a href="#place-${places[a.place].id}">${t('navWorld')}</a>` : '');
       $('heard').hidden = false; $('heard').innerHTML = heard(a);
       $('links').innerHTML = links('artist', a.name, a.links, t('artist'));
@@ -203,7 +214,7 @@
       const plain = a.albums.map(r => bare(releases[r][0]));
       $('albums').innerHTML = a.albums.map((r, k) => { const [title, year, type] = releases[r];
         const twice = plain.indexOf(plain[k]) !== plain.lastIndexOf(plain[k]);       // 同名的两个版本，保留版次说明好区分
-        return `<li id="r${r}"><h4${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h4>${albumLinks(r, a.name)}
+        return `<li id="r${r}"><h3${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h3>${albumLinks(r, a.name)}
           <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a>`).join('')}</p></li>`;
       }).join('');
       map.focus(i, a.near);
@@ -212,7 +223,7 @@
     const render = () => {
       const world = current === 'world' || placeNo.has(current);
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
-      $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
+      $('now').hidden = results.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
       world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
     };
@@ -222,7 +233,8 @@
       const target = album !== undefined && $(`r${album}`);
       document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
       if (target) { target.classList.add('mark'); target.scrollIntoView(); } else scrollTo(0, 0);
-      if (id) $($('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
+      const heading = id ? $($('earth').hidden ? 'title' : 'where') : $('homeTitle');
+      heading.focus({ preventScroll: true });
     };
     const route = () => { const id = location.hash.slice(1); show(songNo.has(id) || artistNo.has(id) || placeNo.has(id) || id === 'world' ? id : ''); };
     addEventListener('hashchange', route);
@@ -230,6 +242,7 @@
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
+      if (a.getAttribute('href') === '#main-content') { $('main-content').focus(); return; }
       const to = a.dataset.to;                                 // 首页的三块说明：去搜索框、去地图、打开一首示例
       if (to === 'q') q.focus();
       else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
@@ -269,7 +282,6 @@
     fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });
     I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
     route();
-    if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
     setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
 
     // 网页更新时保留正在输入的文字
