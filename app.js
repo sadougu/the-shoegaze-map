@@ -127,7 +127,7 @@
     q.addEventListener('focus', () => { q.select(); suggest(); });
     q.addEventListener('blur', close);
     q.addEventListener('keydown', e => {
-      if (e.isComposing || e.keyCode === 229) return;          // 输入法选字时的回车不算
+      if (e.isComposing || e.key === 'Process') return;        // 输入法选字时的回车不算
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (step && hits.hidden) { e.preventDefault(); suggest(); }
       else if (step && found.length) { e.preventDefault(); mark((active + step + found.length) % found.length); }
