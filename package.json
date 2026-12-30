@@ -1,0 +1,12 @@
+{
+  "name": "the-shoegaze-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency Node.js checks for The Shoegaze Map static site.",
+  "scripts": {
+    "check:syntax": "node --check app.js && node --check globe.js && node --check i18n.js && node --check map.js && node --check search.js && node --check view.js",
+    "test": "node --test test/*.test.js",
+    "check:assets": "node scripts/check-assets.js",
+    "ci": "npm run check:syntax && npm test && npm run check:assets"
+  }
+}
