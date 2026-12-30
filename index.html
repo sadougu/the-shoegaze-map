@@ -32,10 +32,13 @@ header{position:relative;z-index:10;display:grid;grid-template-columns:auto minm
 .brand{display:flex;gap:11px;align-items:center;min-height:48px;text-decoration:none;font:400 21px/1 var(--serif);letter-spacing:-.035em;white-space:nowrap}
 .brand svg{width:32px;height:32px;fill:none;stroke:var(--plum);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
 .brand em,h1 em{color:var(--plum)}
-nav{display:flex;gap:4px;justify-content:end}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;white-space:nowrap;font-size:15px}
-nav a:hover{background:#fff9;color:var(--plum)}
+nav{display:flex;gap:4px;justify-content:end;align-items:center}
+nav a,nav .nav-saved{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;white-space:nowrap;font-size:15px}
+nav .nav-saved{gap:6px;border:0;background:none;color:var(--plum);font-weight:600}
+nav a:hover,nav .nav-saved:hover{background:#fff9;color:var(--plum)}
 nav a[aria-current]{color:var(--plum);font-weight:700}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--plum);color:#fff;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.badge.empty{background:#5e4a801f;color:var(--plum)}
 .langs{display:flex;justify-content:end}
 .langs button{min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;font-size:15px;color:var(--soft)}
 .langs button:hover{color:var(--plum)}
@@ -79,6 +82,13 @@ body:not(.home) :is(.intro,.start){display:none}
 
 /* 结果页 */
 #now,main{margin-inline:max(16px,3vw);padding:clamp(18px,2.6vw,30px)}
+.now-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.save-pill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:22px;border:1.5px solid #8f7cab;background:#fff9;color:var(--plum);font-size:14px;font-weight:600;white-space:nowrap;flex:none;margin-top:4px}
+.save-pill:hover{background:#efe5f6}
+.save-pill[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.save-pill[aria-pressed=true]:hover{background:var(--deep);border-color:var(--deep)}
+.save-pill svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.save-pill[aria-pressed=true] svg{fill:currentColor}
 h2{margin:0;font:400 clamp(32px,4.4vw,52px)/1.1 var(--serif);letter-spacing:-.035em;overflow-wrap:anywhere;outline:0}
 #now p{margin:9px 0 0;font-size:17px;overflow-wrap:anywhere}
 #now p a{font-weight:600;color:var(--plum);text-underline-offset:3px;text-decoration-thickness:1px}
@@ -93,12 +103,24 @@ html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
 #links .go a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid #8f7cab;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;color:var(--plum)}
 #links .go a.direct{background:var(--deep);border-color:var(--deep);color:#fff}
 #links .go a:hover{background:#efe5f6}#links .go a.direct:hover{background:var(--plum)}
-.bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;padding-bottom:6px}
+.bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.export-wrap{position:relative}
+.export-btn{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px;border-radius:18px;border:1.5px solid #8f7cab;background:#fff9;color:var(--plum);font-size:14px;font-weight:600;white-space:nowrap}
+.export-btn:hover,.export-btn[aria-expanded=true]{background:#efe5f6;border-color:var(--plum)}
+.export-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:15;min-width:170px;padding:6px;border-radius:14px;background:var(--solid);border:1px solid var(--line);box-shadow:0 14px 36px #3b2c5633;display:grid;gap:2px}
+.export-menu button{display:flex;align-items:center;width:100%;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:none;text-align:start;font-size:14px;color:var(--ink);white-space:nowrap}
+.export-menu button:hover,.export-menu button:focus-visible{background:var(--wash);color:var(--plum)}
 h3{margin:0;font:400 25px/1.25 var(--serif);letter-spacing:-.025em}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 #list,#albums{margin:0;padding:0;list-style:none}
-#list li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
+#list li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
+.bm-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:0;border-radius:10px;background:none;color:#5e4a8099;flex:none;align-self:start}
+.bm-btn:hover{background:#5e4a8014;color:var(--plum)}
+.bm-btn[aria-pressed=true]{color:var(--plum)}
+.bm-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bm-btn[aria-pressed=true] svg{fill:currentColor}
 #list li:hover{background:var(--wash)}
 #list .t{display:block;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;text-decoration:none}
 #list .t:hover,small a:hover{text-decoration:underline}
@@ -111,8 +133,10 @@ main .go a{display:inline-flex;align-items:center;gap:5px;min-height:40px;paddin
 main .go a:hover{color:var(--rose);text-decoration:underline}
 main .go a.direct{color:var(--rose);font-weight:600}
 #near{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 26px}
-#near a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #a99ebc99;border-radius:22px;background:#fff9;text-decoration:none;font-weight:600}
-#near a:hover{background:#fff;border-color:var(--deep)}
+.near-chip{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 5px 0 16px;border:1px solid #a99ebc99;border-radius:22px;background:#fff9}
+.near-chip:hover{background:#fff;border-color:var(--deep)}
+.near-chip a{display:inline-flex;align-items:center;min-height:42px;text-decoration:none;font-weight:600}
+.near-chip .bm-btn{width:34px;height:34px;border-radius:50%;align-self:center}
 #albums li{padding:16px 8px 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
 #albums li.mark{background:var(--wash)}
 #albums h4{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
@@ -140,8 +164,10 @@ footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}f
 .towns a b{color:var(--rose);font-variant-numeric:tabular-nums}
 .towns a.rough{border-style:dashed}
 .locals{margin:0;padding:0;list-style:none}
-.locals li{padding:11px 8px;border-top:1px solid var(--line)}.land:first-child,.land>.locals:first-child>li:first-child{border-top:0}
+.locals li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 8px;border-top:1px solid var(--line)}.land:first-child,.land>.locals:first-child>li:first-child{border-top:0}
 .locals li:hover{background:var(--wash)}
+.locals .local-info{min-width:0;flex:1}
+.locals .bm-btn{align-self:center}
 .locals a{font-size:17px;font-weight:600;text-decoration:none}.locals a:hover{text-decoration:underline}
 #earth .in{height:min(420px,56vh)}
 
@@ -170,6 +196,42 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 .shut,.full .open{display:none}.full .shut{display:inline}
 .full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
 
+/* 收藏抽屉与提示 */
+#savedBackdrop{position:fixed;inset:0;z-index:35;background:#2d22351a}
+#savedDrawer{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(360px,100vw);display:flex;flex-direction:column;background:#faf7fdeb;-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);border-left:1.5px solid #ffffffeb;box-shadow:-12px 0 40px #482d5924}
+.drawer-top{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drawer-head h2{margin:0;font:400 26px/1.1 var(--serif);letter-spacing:-.025em}
+.drawer-head-actions{display:flex;align-items:center;gap:4px}
+.drawer-clear{min-height:34px;padding:0 10px;border:0;border-radius:16px;background:none;color:var(--soft);font-size:13.5px}
+.drawer-clear:hover{background:#5e4a8014;color:var(--rose)}
+.drawer-close{width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--soft);font-size:22px;line-height:1;display:grid;place-items:center}
+.drawer-close:hover{background:#5e4a8014;color:var(--plum)}
+.drawer-tabs{display:flex;gap:8px;margin-top:14px}
+.drawer-tabs button{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#5e4a801a;color:var(--ink);font-size:13.5px;font-weight:600}
+.drawer-tabs button[aria-selected=true]{background:var(--plum);color:#fff}
+.drawer-tabs button:not([aria-selected=true]):hover{background:#5e4a8029}
+#savedItems{flex:1;overflow-y:auto;padding:4px 20px 16px}
+.saved-list{margin:0;padding:0;list-style:none}
+.saved-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.saved-list li:last-child{border-bottom:0}
+.saved-link{display:block;min-width:0;flex:1;text-decoration:none}
+.saved-link strong{display:block;font-size:15px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-link:hover strong{color:var(--plum);text-decoration:underline}
+.saved-link small{font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-rm{width:32px;height:32px;flex:none;border:0;border-radius:8px;background:none;color:var(--soft);font-size:18px;line-height:1;display:grid;place-items:center}
+.saved-rm:hover{background:#5e4a8014;color:var(--plum)}
+.saved-empty{margin:24px 0;color:var(--soft);font-size:14.5px;line-height:1.55}
+.drawer-foot{padding:14px 20px;border-top:1px solid var(--line);background:#ffffff7a}
+.drawer-export{display:flex;flex-wrap:wrap;gap:8px}
+.drawer-export button{min-height:36px;padding:0 13px;border-radius:18px;border:1.5px solid #8f7cab;background:#fffc;color:var(--plum);font-size:13px;font-weight:600}
+.drawer-export button.primary{background:var(--plum);border-color:var(--plum);color:#fff}
+.drawer-export button.primary:hover:not(:disabled){background:var(--deep);border-color:var(--deep)}
+.drawer-export button:not(.primary):hover:not(:disabled){background:#efe5f6}
+.drawer-export button:disabled{opacity:.45;cursor:not-allowed}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:50;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 28px #2d223540;pointer-events:none;text-align:center}
+#savedDrawer:not([hidden])~#toast{bottom:80px}
+
 @media(min-width:1000px){
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
   body:not(.home) :is(#now,main,footer,#map){margin-inline:0}
@@ -195,7 +257,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 @media(max-width:700px){
   header{gap:0 10px;grid-template-columns:auto minmax(0,1fr) auto}.langs button{padding:0 7px;min-width:40px}
   .langs,body.home .langs{grid-area:1/3}
-  nav,body.home nav{grid-area:3/1/4/-1;justify-content:center}body.home nav{display:none}
+  nav,body.home nav{grid-area:3/1/4/-1;justify-content:center}body.home nav{grid-area:1/2;justify-content:end}body.home nav a{display:none}
   body:not(.home) .find{grid-column:1/-1;grid-row:2}
   .tiles{grid-template-columns:minmax(0,1fr);gap:8px}
   .tiles>*{display:grid;grid-template-columns:6.2rem minmax(0,1fr);column-gap:12px;align-items:center;padding:11px 16px}
@@ -211,10 +273,11 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
   .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
   #map:not(.full) #key span{display:none}
-  #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
+  #list li{grid-template-columns:48px minmax(0,1fr) auto;gap:12px;padding-inline:0}
+  nav .nav-saved{padding:0 8px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(prefers-reduced-transparency:reduce){.glass{background:var(--solid)}}
+@media(prefers-reduced-transparency:reduce){.glass,#savedDrawer{background:var(--solid)}}
 </style>
 </head>
 <body class="home">
@@ -242,6 +305,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   <nav aria-label="Maps">
     <a href="#" data-to="map" id="toSound" data-t="navSound">曲风地图</a>
     <a href="#world" id="toWorld" data-t="navWorld">世界地图</a>
+    <button type="button" id="savedBtn" class="nav-saved" aria-expanded="false" aria-controls="savedDrawer"><span data-t="saved">收藏</span><span id="savedCount" class="badge empty">0</span></button>
   </nav>
   <div class="langs" role="group" aria-label="Language / 语言 / 言語">
     <button type="button" data-lang="zh" lang="zh-CN" aria-label="中文">中<span class="l">文</span></button>
@@ -251,7 +315,10 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 </header>
 
 <section id="now" class="glass" aria-live="polite" hidden>
-  <h2 id="title" tabindex="-1"></h2>
+  <div class="now-head">
+    <h2 id="title" tabindex="-1"></h2>
+    <button type="button" id="nowSave" class="save-pill" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12a2 2 0 0 1 2 2v18l-8-4.5L4 22V4a2 2 0 0 1 2-2z"/></svg><span></span></button>
+  </div>
   <p id="meta"></p>
   <p id="heard" hidden></p>
   <p id="note" class="note" hidden></p>
@@ -304,7 +371,21 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 <main class="glass" hidden>
   <div id="msg" hidden></div>
   <section id="song">
-    <div class="bar"><h3 data-t="similar">最相似的歌</h3><label for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label></div>
+    <div class="bar">
+      <h3 data-t="similar">最相似的歌</h3>
+      <div class="bar-actions">
+        <label for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label>
+        <div class="export-wrap">
+          <button type="button" id="exportBtn" class="export-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu"><span data-t="export">导出</span><span aria-hidden="true">▾</span></button>
+          <div id="exportMenu" class="export-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-export="copy" data-export-src="similar" data-t="copyList">复制歌单</button>
+            <button type="button" role="menuitem" data-export="csv" data-export-src="similar" data-t="exportCsv">下载 CSV</button>
+            <button type="button" role="menuitem" data-export="txt" data-export-src="similar" data-t="exportTxt">下载 TXT</button>
+            <button type="button" role="menuitem" data-export="m3u" data-export-src="similar" data-t="exportM3U">下载 M3U</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <ol id="list"></ol>
   </section>
   <section id="band" hidden>
@@ -323,7 +404,35 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   </details>
 </footer>
 
+<div id="savedBackdrop" hidden></div>
+<aside id="savedDrawer" role="dialog" aria-modal="true" aria-labelledby="savedHeading" hidden>
+  <div class="drawer-top">
+    <div class="drawer-head">
+      <h2 id="savedHeading" data-t="saved">收藏</h2>
+      <div class="drawer-head-actions">
+        <button type="button" id="clearSavedBtn" class="drawer-clear" data-t="clearList" hidden>清空</button>
+        <button type="button" id="closeDrawerBtn" class="drawer-close" data-label="closeDrawer" aria-label="关闭收藏列表">×</button>
+      </div>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" id="tabSongs" role="tab" aria-selected="true" aria-controls="savedItems" data-tab="songs"></button>
+      <button type="button" id="tabBands" role="tab" aria-selected="false" aria-controls="savedItems" data-tab="bands"></button>
+    </div>
+  </div>
+  <div id="savedItems" role="tabpanel" aria-labelledby="tabSongs"></div>
+  <div class="drawer-foot" id="drawerFoot">
+    <div class="drawer-export">
+      <button type="button" class="primary" data-export="copy" data-export-src="saved" data-t="copyList">复制歌单</button>
+      <button type="button" data-export="csv" data-export-src="saved">CSV</button>
+      <button type="button" data-export="txt" data-export-src="saved">TXT</button>
+      <button type="button" data-export="m3u" data-export-src="saved">M3U</button>
+    </div>
+  </div>
+</aside>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="i18n.js"></script>
+<script src="saved.js"></script>
 <script src="search.js"></script>
 <script src="view.js"></script>
 <script src="map.js"></script>
