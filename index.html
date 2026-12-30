@@ -99,7 +99,18 @@ label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 #list,#albums{margin:0;padding:0;list-style:none}
 #list li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
-#list li:hover{background:var(--wash)}
+#list li:not(.sk,.loading):hover{background:var(--wash)}
+#list li.loading{display:block;padding:0 0 10px;border-top:0;font-size:14px;color:var(--soft)}
+#list li.loading+li.sk{border-top:0}
+#list li.sk{padding-bottom:14px;animation:sk-pulse 1.6s ease-in-out infinite}
+#list li.sk span{display:block;border-radius:6px}
+#list li.sk .sk-n{height:28px;width:44px;background:#dcd3e6}
+#list li.sk .sk-b{height:5px;width:48px;max-width:100%;margin-top:8px;border-radius:3px;background:#d0c4dc}
+#list li.sk .sk-t{height:16px;background:#dcd3e6}
+#list li.sk .sk-m{height:12px;margin-top:8px;background:#e4dced}
+#list li.sk .sk-m+.sk-m{margin-top:6px}
+#list li.sk .sk-l{height:10px;margin-top:12px;background:#ebe5f2}
+@keyframes sk-pulse{50%{opacity:.45}}
 #list .t{display:block;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;text-decoration:none}
 #list .t:hover,small a:hover{text-decoration:underline}
 small a{text-decoration-color:#a99ebc;text-underline-offset:3px}
@@ -213,7 +224,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   #map:not(.full) #key span{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--solid)}}
 </style>
 </head>

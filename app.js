@@ -10,6 +10,7 @@
   const main = document.querySelector('main');
 
   const fail = (text, retry) => {
+    $('song').removeAttribute('aria-busy');
     $('msg').hidden = false; $('list').innerHTML = '';
     $('msg').innerHTML = `<p>${esc(text)}</p><button type="button">${t('retry')}</button>`;
     $('msg').querySelector('button').onclick = retry;
@@ -148,11 +149,20 @@
       el.onerror = () => { delete waiting[k]; el.remove(); no(); };
       document.head.append(el);
     });
+    const SKELETONS = [[40, 62, 78, 44], [48, 70, 66, 40], [36, 54, 72, 48], [44, 66, 62, 40], [32, 58, 74, 44]];
+    const loadingRows = () => `<li class="loading" role="status" aria-live="polite">${esc(t('loading'))}</li>` +
+      SKELETONS.map(([a, b, c, d]) => `<li class="sk" aria-hidden="true"><div class="pt"><span class="sk-n"></span><span class="sk-b"></span></div><div><span class="sk-t" style="width:${a}%"></span><span class="sk-m" style="width:${b}%"></span><span class="sk-m" style="width:${c}%"></span><span class="sk-l" style="width:${d}%"></span></div></li>`).join('');
     const list = async () => {
       const id = current, n = songNo.get(id);
       if (n === undefined) return;
+      const k = n % shards;
+      if (!SIMILAR[k]) {
+        $('msg').hidden = true;
+        $('song').setAttribute('aria-busy', 'true');
+        $('list').innerHTML = loadingRows();
+      }
       let data;
-      try { data = await load(n % shards); }
+      try { data = await load(k); }
       catch { if (id === current) fail(t('noList'), list); return; }
       if (id !== current) return;                              // 等待时又选了别的歌
       const flat = data.rows[n][+fresh.checked], rows = [], others = [];
@@ -165,6 +175,7 @@
           <small class="why">${esc(I18N.reason(data.reasons[flat[i + 2]]))}</small>${songLinks(s)}</div></li>`);
       }
       $('msg').hidden = true;
+      $('song').removeAttribute('aria-busy');
       $('list').innerHTML = rows.join('');
       map.focus(by(songs[n])[0], [...new Set(others)]);
     };
@@ -237,7 +248,7 @@
       else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
-      $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
+      $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li?.dataset.a !== undefined) map.hint(+li.dataset.a); });
       $('list').addEventListener(off, () => map.hint(-1));
       $('places').addEventListener(on, e => { const a = e.target.closest('[data-p]'); if (a) globe.hint(+a.dataset.p); });
       $('places').addEventListener(off, () => globe.hint(-1));
