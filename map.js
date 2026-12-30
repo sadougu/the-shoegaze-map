@@ -12,16 +12,38 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
   const cloud = document.createElement('canvas'), SPAN = 1.3, R = 170;
   cloud.width = cloud.height = R;
   {
-    const c = cloud.getContext('2d'), image = c.createImageData(R, R), reach = .045 / SPAN * R;
+    const c = cloud.getContext('2d'), image = c.createImageData(R, R), data = image.data;
+    const reach = .045 / SPAN * R, invReach2 = 1 / (reach * reach), maxDist = 3 * reach, maxDist2 = 9 * reach * reach;
+    const size = R * R, sum = new Float64Array(size), red = new Float64Array(size), green = new Float64Array(size), blue = new Float64Array(size);
+    const ex = new Float64Array(Math.ceil(maxDist * 2) + 2);
     const spots = artists.map(a => [...a.xy.map(v => (v + (SPAN - 1) / 2) / SPAN * R), ...[1, 3, 5].map(k => parseInt(COLOR[a.family].slice(k, k + 2), 16))]);
-    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
-      let sum = 0, r = 0, g = 0, b = 0;
-      for (const [ax, ay, ar, ag, ab] of spots) {
-        const d = ((ax - x) ** 2 + (ay - y) ** 2) / (reach * reach);
-        if (d > 9) continue;
-        const w = Math.exp(-d); sum += w; r += w * ar; g += w * ag; b += w * ab;
+    for (let s = 0; s < spots.length; s++) {
+      const sp = spots[s], ax = sp[0], ay = sp[1], ar = sp[2], ag = sp[3], ab = sp[4];
+      const y0 = Math.max(0, Math.ceil(ay - maxDist)), y1 = Math.min(R - 1, Math.floor(ay + maxDist));
+      const xMin = Math.max(0, Math.ceil(ax - maxDist)), xMax = Math.min(R - 1, Math.floor(ax + maxDist));
+      const nx = xMax - xMin + 1;
+      for (let i = 0; i < nx; i++) {
+        const dx = ax - (xMin + i);
+        ex[i] = Math.exp(-dx * dx * invReach2);
       }
-      if (sum) image.data.set([r / sum, g / sum, b / sum, 135 * (1 - Math.exp(-sum * .55))], (y * R + x) * 4);
+      for (let y = y0; y <= y1; y++) {
+        const dy = ay - y, dy2 = dy * dy;
+        if (dy2 > maxDist2) continue;
+        const spanX = Math.sqrt(maxDist2 - dy2);
+        const x0 = Math.max(xMin, Math.ceil(ax - spanX)), x1 = Math.min(xMax, Math.floor(ax + spanX));
+        const ey = Math.exp(-dy2 * invReach2), row = y * R;
+        for (let x = x0; x <= x1; x++) {
+          const w = ey * ex[x - xMin], idx = row + x;
+          sum[idx] += w; red[idx] += w * ar; green[idx] += w * ag; blue[idx] += w * ab;
+        }
+      }
+    }
+    for (let idx = 0; idx < size; idx++) {
+      const s = sum[idx];
+      if (!s) continue;
+      const p = idx * 4;
+      data[p] = red[idx] / s; data[p + 1] = green[idx] / s; data[p + 2] = blue[idx] / s;
+      data[p + 3] = 135 * (1 - Math.exp(-s * .55));
     }
     c.putImageData(image, 0, 0);
   }

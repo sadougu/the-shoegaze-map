@@ -26,7 +26,8 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
     return path;
   };
   const outline = gap => ({ land: trace(world.land, true, gap), borders: trace(world.borders, false, gap) });
-  const rough = outline(6), exact = outline(0);
+  const rough = outline(6);
+  let exact;
 
   // ── 地形：先铺全图，放大后再盖上载入好的细图 ──
   const pictures = new Map();
@@ -87,7 +88,7 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
     ctx.drawImage(back.canvas, x, y, (W + 2 * EDGE) * r, (H + 2 * EDGE) * r);
   }
   function paint(ctx, d) {
-    const { cam } = v, k = cam.k / world.scale, { land, borders } = cam.k * d < 3600 ? rough : exact;
+    const { cam } = v, k = cam.k / world.scale, { land, borders } = cam.k * d < 3600 ? rough : (exact ||= outline(0));
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, back.canvas.width, back.canvas.height);
     ctx.save();
     ctx.setTransform(d * k, 0, 0, d * k, d * (v.sx(0) + EDGE), d * (v.sy(0) + EDGE));

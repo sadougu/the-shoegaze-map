@@ -18,6 +18,7 @@ function createView(options) {
     && v.placed.every(p => x > p.x + p.w + 5 || x + w + 5 < p.x || y > p.y + p.h || y + h < p.y);
   // 在圆点的右、左、上、下找空位写名字；must 表示没有空位也要写
   v.label = ({ text, x, y, r, i, size, weight, must, faint }) => {
+    if (!must && (x < -40 || y < -40 || x > v.W + 40 || y > v.H + 40)) return;
     ctx.font = `${weight} ${size}px "Hanken Grotesk","Hiragino Sans","PingFang SC",sans-serif`;
     const w = ctx.measureText(text).width, h = size * 1.25, gap = r + 5;
     let spot = [[x + gap, y - h / 2], [x - gap - w, y - h / 2], [x - w / 2, y - gap - h], [x - w / 2, y + gap]].find(([a, b]) => v.free(a, b, w, h));
@@ -31,6 +32,7 @@ function createView(options) {
   };
   function frame() {
     pending = 0;
+    if (!v.W || !v.H) return;
     const d = devicePixelRatio || 1;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, v.W, v.H);                         // 底图是 CSS 里的水面
@@ -116,6 +118,7 @@ function createView(options) {
     canvas.width = Math.round(v.W * d); canvas.height = Math.round(v.H * d);
     v.home = options.home(v.W, v.H, v.keep);
     cancelAnimationFrame(flight);
+    if (pending) { cancelAnimationFrame(pending); pending = 0; }
     v.cam = goal ? goal() : { ...v.cam, k: v.home * wide };
     frame();
   });

@@ -167,6 +167,10 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 #key span,.key span{padding:4px 11px;border-radius:14px;background:#fdfbfdd0;pointer-events:none}
 #tip,.tip{position:absolute;max-width:260px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;pointer-events:none;font-size:14px;line-height:1.4;box-shadow:0 8px 24px #3b2c5650}
 #tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
+.status{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:20px;text-align:center;background:#eef0fbd9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.status .card{max-width:340px;padding:18px 22px;border:1px solid #ffffffd9;border-radius:16px;background:var(--glass);box-shadow:0 10px 30px #5a45731a}
+.status p{margin:0;color:var(--ink)}
+.status button{margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
 .shut,.full .open{display:none}.full .shut{display:inline}
 .full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
 
@@ -298,6 +302,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
       <span data-t="keySize">圆越大，乐队越多</span>
     </div>
     <div class="tip" id="gtip" hidden><b></b><span></span></div>
+    <div class="status" id="gstatus" role="status" aria-live="polite" hidden></div>
   </div></div>
 </section>
 
@@ -327,12 +332,9 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 <script src="search.js"></script>
 <script src="view.js"></script>
 <script src="map.js"></script>
-<script src="globe.js"></script>
 <script>const SIMILAR = {};</script>
 <script src="songs.js"></script>
 <script src="artists.js"></script>
-<script src="world.js"></script>
-<script src="relief.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
