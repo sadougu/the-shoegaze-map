@@ -1,6 +1,6 @@
 // 界面语言：中文、英文、日文。加一种语言 = 在 UI 里加一份，并在 WORDS、REGIONS 的每行末尾加一列。
 //   I18N.t(键, ...参数)   界面文字          I18N.tag / region / reason(中文)   数据里的中文 -> 当前语言
-// 数据（曲风、推荐理由、地图分区）存的是中文，显示时才翻译，所以换语言不用重新生成。歌名、乐队名保持原文。
+// 数据（曲风、推荐理由、地图分区）存的是中文，显示时才翻译，所以换语言不用重新生成。乐队名保持原文；日文歌在英文界面里显示乐队自己的英文名，见 app.js 的 titled。
 const I18N = (() => {
   const LANGS = ['zh', 'en', 'ja'], TAG = { zh: 'zh-CN', en: 'en', ja: 'ja' };
   const licence = '<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>';
@@ -12,7 +12,8 @@ const I18N = (() => {
       surprise: '随便来一首', surpriseCity: '随便去一座城市', saved: '收藏', save: w => `收藏：${w}`, unsave: w => `取消收藏：${w}`, share: '分享这一页', copied: '链接已复制', notCopied: '没能复制，请从地址栏复制',
       savedSongs: '歌曲', savedBands: '乐队', savedEmpty: '还没有收藏。点歌名旁的书签，就会出现在这里。', savedWhere: '收藏只存在这台设备的浏览器里，不会上传。',
       copyList: '复制歌单', listCopied: '已复制', csv: '下载 CSV', clearSaved: '清空', cleared: '已清空。', undo: '撤销', shut: '关闭', saveAll: n => `收藏这 ${n} 首`, allSaved: '这些都收藏了',
-      viewMode: '地图或列表', viewMap: '地图', viewList: '列表', onMap: '在曲风地图上看', byHeard: '按听众数', byName: '按名字', order: '排序',
+      viewMode: '地图或列表', viewMap: '地图', viewList: '列表', onMap: '在曲风地图上看', order: '排序', orders: { heard: '按听众数', name: '按名字', year: '发片先后' }, sift: '筛选', wipe: '清除筛选', wider: '更多…', fewer: '收起', showBands: n => `看这 ${n} 支乐队`, nobody: '没有同时符合这些条件的乐队。', noPlaceYet: '地点不明',
+      facet: { tags: '曲风', era: '年代', family: '大类', lands: '国家', fame: '听众', shops: '能直达' }, fame: ['10 万以上', '1 万到 10 万', '1 千到 1 万', '1 千以下'],
       era: '年代', eraName: d => `${d} 年代`, eraShort: d => String(d).slice(2), eraHelp: d => `${d} 年代发过唱片的乐队`, unfilter: n => `${n} 支乐队，取消筛选`, tagHelp: w => `看所有${w}乐队`,
       secBands: '乐队', secTags: '曲风', secPlaces: '地点', secAlbums: '唱片', secSongs: '歌曲', findPlace: '找城市或国家', noPlace: '没有找到这个地点。', score: v => `相似度 ${v}，满分 100`,
       home: '回到首页', intro: '选一首你喜欢的歌，找到和它最像的歌。<br>419 支自赏和梦幻流行乐队，可以按曲风看，也可以按城市看。', try: '试试',
@@ -47,7 +48,8 @@ const I18N = (() => {
       surprise: 'Surprise me', surpriseCity: 'Take me to a random city', saved: 'Saved', save: w => `Save: ${w}`, unsave: w => `Remove from saved: ${w}`, share: 'Share this page', copied: 'Link copied', notCopied: 'Couldn’t copy. Please copy it from the address bar',
       savedSongs: 'Songs', savedBands: 'Bands', savedEmpty: 'Nothing saved yet. Click the bookmark beside a song and it will show up here.', savedWhere: 'Saved only in this browser on this device. Nothing is uploaded.',
       copyList: 'Copy list', listCopied: 'Copied', csv: 'Download CSV', clearSaved: 'Clear', cleared: 'Cleared.', undo: 'Undo', shut: 'Close', saveAll: n => `Save ${n === 1 ? 'this song' : `these ${n} songs`}`, allSaved: 'All saved',
-      viewMode: 'Map or list', viewMap: 'Map', viewList: 'List', onMap: 'See it on the sound map', byHeard: 'Most listeners', byName: 'A–Z', order: 'Order',
+      viewMode: 'Map or list', viewMap: 'Map', viewList: 'List', onMap: 'See it on the sound map', order: 'Order', orders: { heard: 'Most heard', name: 'A–Z', year: 'Oldest first' }, sift: 'Filter', wipe: 'Clear all', wider: 'More…', fewer: 'Fewer', showBands: n => `Show ${plural(n, 'band')}`, nobody: 'No band matches all of these.', noPlaceYet: 'Place unknown',
+      facet: { tags: 'Style', era: 'Era', family: 'Family', lands: 'Country', fame: 'Listeners', shops: 'Direct links' }, fame: ['100,000 or more', '10,000 to 100,000', '1,000 to 10,000', 'Under 1,000'],
       era: 'Era', eraName: d => `${d}s`, eraShort: d => `${String(d).slice(2)}s`, eraHelp: d => `Bands with a record from the ${d}s`, unfilter: n => `${plural(n, 'band')}, clear the filter`, tagHelp: w => `See every ${w} band`,
       secBands: 'Bands', secTags: 'Genres', secPlaces: 'Places', secAlbums: 'Records', secSongs: 'Songs', findPlace: 'Find a city or country', noPlace: 'No such place on the map.', score: v => `Similarity ${v} out of 100`,
       home: 'Back to the start page', intro: 'Pick a song you love and find the ones most like it.<br>419 shoegaze and dream pop bands, on a map by similarity and a map by city.', try: 'Try',
@@ -82,7 +84,8 @@ const I18N = (() => {
       surprise: 'おまかせで1曲', surpriseCity: 'おまかせで都市へ', saved: '保存リスト', save: w => `保存：${w}`, unsave: w => `保存を取り消す：${w}`, share: 'このページを共有', copied: 'リンクをコピーしました', notCopied: 'コピーできませんでした。アドレス欄からコピーしてください',
       savedSongs: '曲', savedBands: 'バンド', savedEmpty: 'まだ何も保存していません。曲名の横のしおりを押すと、ここに並びます。', savedWhere: '保存先はこの端末のブラウザだけです。アップロードはしません。',
       copyList: 'リストをコピー', listCopied: 'コピーしました', csv: 'CSV を保存', clearSaved: 'すべて消す', cleared: 'すべて消しました。', undo: '元に戻す', shut: '閉じる', saveAll: n => `この${n}曲を保存`, allSaved: 'すべて保存済み',
-      viewMode: 'マップかリスト', viewMap: 'マップ', viewList: 'リスト', onMap: '音の地図で見る', byHeard: 'リスナー数順', byName: '名前順', order: '並べ替え',
+      viewMode: 'マップかリスト', viewMap: 'マップ', viewList: 'リスト', onMap: '音の地図で見る', order: '並べ替え', orders: { heard: '人気順', name: '名前順', year: '古い順' }, sift: '絞込', wipe: 'すべて解除', wider: 'もっと見る', fewer: '閉じる', showBands: n => `${n}組を見る`, nobody: '条件をすべて満たすバンドはありません。', noPlaceYet: '場所は不明',
+      facet: { tags: 'ジャンル', era: '年代', family: '大きな分類', lands: '国', fame: 'リスナー数', shops: '直接リンク' }, fame: ['10万人以上', '1万〜10万人', '1千〜1万人', '1千人未満'],
       era: '年代', eraName: d => `${d}年代`, eraShort: d => String(d).slice(2), eraHelp: d => `${d}年代に作品を出したバンド`, unfilter: n => `${n}組、絞り込みを解除`, tagHelp: w => `${w}のバンドをすべて見る`,
       secBands: 'バンド', secTags: 'ジャンル', secPlaces: '場所', secAlbums: '作品', secSongs: '曲', findPlace: '都市や国を探す', noPlace: 'その場所は見つかりませんでした。', score: v => `類似度 ${v}点（100点満点）`,
       home: 'トップに戻る', intro: '好きな曲を選ぶと、いちばん似ている曲が見つかります。<br>シューゲイザーとドリームポップの419組を、2種類の地図で見られます。', try: '例',

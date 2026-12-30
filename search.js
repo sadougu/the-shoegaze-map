@@ -53,7 +53,7 @@ function createSearch(songs, credits) {
   const words = s => ' ' + s.normalize('NFKC').toLowerCase();
   const artistKeys = credits.map(c => [...new Set(c[1].split('\n').map(fold))]);
   const items = songs.map(s => {
-    const titles = [s[1], ...s[9]];
+    const titles = [s[1], ...s[9], ...s[11] ? [s[11]] : []];                  // 原名、其他写法、英文名
     return { titles: titles.map(fold), words: titles.map(words), artist: s[2], studio: !s[6], releases: s[8], year: s[4] || 9999 };
   });
   let index;                                  // 只在需要容错时才建

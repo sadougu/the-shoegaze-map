@@ -6,7 +6,7 @@
 function createView(options) {
   const { box, canvas, tip, legend, area, deepest } = options;
   const ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const v = { W: 0, H: 0, keep: 56, home: 500, cam: { x: .5, y: .5, k: 500 }, hover: -1, placed: [] };
+  const v = { W: 0, H: 0, keep: 56, home: 500, cam: { x: .5, y: .5, k: 500 }, hover: -1, placed: [], font: '"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif' };
   let pending = 0, flight = 0, goal = null;
 
   v.sx = x => (x - v.cam.x) * v.cam.k + v.W / 2;
@@ -19,7 +19,7 @@ function createView(options) {
     && v.placed.every(p => x > p.x + p.w + 5 || x + w + 5 < p.x || y > p.y + p.h || y + h < p.y);
   // 在圆点的右、左、上、下找空位写名字；must 表示没有空位也要写
   v.label = ({ text, x, y, r, i, size, weight, must, faint }) => {
-    ctx.font = `${weight} ${size}px "Hanken Grotesk","Hiragino Sans","PingFang SC",sans-serif`;
+    ctx.font = `${weight} ${size}px ${v.font}`;
     const w = ctx.measureText(text).width, h = size * 1.25, gap = r + 5;
     let spot = [[x + gap, y - h / 2], [x - gap - w, y - h / 2], [x - w / 2, y - gap - h], [x - w / 2, y + gap]].find(([a, b]) => v.free(a, b, w, h));
     if (!spot && must && x > 0 && y > 0 && x < v.W && y < v.H) spot = [Math.min(Math.max(x + gap, 4), v.W - w - 4), Math.min(Math.max(y - h / 2, 4), v.H - v.keep - h)];
@@ -122,6 +122,7 @@ function createView(options) {
     frame();
   });
   watch.observe(canvas); watch.observe(legend);
+  canvas.addEventListener('contextrestored', v.redraw);      // 显卡忙不过来时，浏览器会丢掉画布里的内容，恢复后要重画
   const redrawWhenVisible = () => { if (v.W && v.H) v.redraw(); };
   document.fonts?.ready.then(redrawWhenVisible);
   document.fonts?.addEventListener?.('loadingdone', redrawWhenVisible);

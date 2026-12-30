@@ -22,12 +22,13 @@
 <style>
 /* 与 The Shoegaze Library 同一套气质：云、湖、野花，毛玻璃面板，Georgia 标题，紫色斜体。只有浅色一种，和它一致 */
 :root{--ink:#373247;--soft:#5f586f;--plum:#5e4a80;--deep:#6d5490;--rose:#a34a78;--line:#a99ebc59;--glass:#fbf8fbcc;--solid:#fdfbfd;--wash:#e7dcf0a8;
-  --serif:Georgia,Gelasio,"Songti SC","Noto Serif CJK SC",serif;--sans:"Hanken Grotesk","PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif}
+  --serif:Georgia,Gelasio,"Songti SC","Noto Serif CJK SC",serif;--sans:"Hanken Grotesk","PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif;
+  --plain:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",sans-serif}      /* 歌名和地图上的字：Helvetica 和黑体 */
 html{color-scheme:light;background:#dfdcec}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;color-scheme:light}
-:lang(ja){--sans:"Hanken Grotesk","Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;--serif:Georgia,Gelasio,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+:lang(ja){--sans:"Hanken Grotesk","Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;--plain:"Helvetica Neue",Helvetica,Arial,"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;--serif:Georgia,Gelasio,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #7d62a8;outline-offset:2px}
 .glass{background:var(--glass);border:1px solid #ffffffd9;border-radius:18px;box-shadow:0 10px 40px #5a457318;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
@@ -114,6 +115,10 @@ body:not(.home) :is(.intro,.start){display:none}
 .cover canvas{display:block;width:100%;height:100%;filter:saturate(1.2)}
 #now>.head{min-height:134px;align-items:end}#now>.head .acts{align-self:start}
 #title{text-shadow:0 0 22px #fff,0 0 6px #ffffffb3}
+.song,#list .t,#albums p a,#samples a{font-family:var(--plain)}
+.origin{margin-left:.55em;font:400 .86em/1.3 var(--plain);color:var(--soft)}.origin.first{display:block;margin:0 0 4px;font-size:18px}
+#hits [aria-selected=true] .origin{color:inherit;opacity:.85}
+#title.song{font-weight:600;font-size:clamp(28px,3.7vw,45px);line-height:1.12;letter-spacing:-.03em}
 #now,main{margin-inline:max(16px,3vw);padding:clamp(18px,2.6vw,30px)}
 h2{margin:0;font:400 clamp(32px,4.4vw,52px)/1.1 var(--serif);letter-spacing:-.035em;overflow-wrap:anywhere;outline:0}
 .head{display:flex;gap:12px;align-items:start;justify-content:space-between}.head h2{flex:1}
@@ -229,23 +234,43 @@ body.home #map:not(.full) .in::before{--edge:linear-gradient(transparent,#000 14
 body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .tools{right:max(16px,3vw)}body.home #map:not(.full) #key{left:max(16px,3vw);right:max(16px,3vw);bottom:22px;justify-content:center}
 .in canvas{position:relative;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
 .in canvas:active{cursor:grabbing}
-#mark{position:absolute;left:22px;top:62px;max-width:calc(100% - 100px);font:400 clamp(58px,9vw,150px)/.9 var(--serif);letter-spacing:-.05em;color:var(--plum);opacity:0;translate:0 14px;transition:opacity .5s,translate .5s;font-variant-numeric:lining-nums;pointer-events:none;overflow-wrap:anywhere}
+#mark{position:absolute;left:22px;top:62px;max-width:calc(100% - 100px);font:700 clamp(52px,8.2vw,136px)/.94 var(--plain);letter-spacing:-.05em;color:var(--plum);opacity:0;translate:0 14px;transition:opacity .5s,translate .5s;font-variant-numeric:lining-nums;pointer-events:none;overflow-wrap:anywhere}
 #mark.on{opacity:.2;translate:0 0}
+#mark.many{font-size:clamp(34px,4.6vw,76px);line-height:1.05}
 .seg{position:absolute;left:10px;top:10px;display:flex;padding:3px;border:1px solid #fff;border-radius:19px;background:#fdfbfde0;box-shadow:0 3px 12px #5a45731f}
 .seg button{min-height:36px;padding:0 15px;border:0;border-radius:16px;background:none;font-size:14px;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff}
-.in.list .tools button:not(.wide),.in.list #key span,#key:has(#unfilter:not([hidden]))>span{display:none!important}
-.in.list #key{left:0;right:0;bottom:0;padding:10px;background:#f8f4fbf5;border-top:1px solid var(--line)}
-#roll{position:absolute;inset:0;display:flex;flex-direction:column;background:#f8f4fbf0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#roll ul{flex:1;overflow-y:auto;align-content:start;padding:8px 16px 170px!important;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:2px 18px;margin:0;padding:0;list-style:none}
-#roll a{display:grid;grid-template-columns:11px minmax(0,1fr) auto;gap:0 11px;align-items:center;min-height:52px;padding:6px 10px;border-radius:12px;text-decoration:none}
+.in.list .tools button:not(.wide),.in.list #key,#key:has(#unfilter:not([hidden]))>span{display:none!important}
+body.home #map:not(.full) .in.list{height:min(88vh,900px)}
+#roll{container-type:inline-size;position:absolute;inset:0;display:flex;flex-direction:column;background:#f8f4fbf0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#roll ul{flex:1;overflow-y:auto;align-content:start;padding:10px 16px 40px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:2px 18px;margin:0;padding:0;list-style:none}
+#roll a{display:grid;grid-template-columns:11px minmax(0,1fr) auto;gap:0 11px;align-items:center;min-height:70px;padding:6px 10px;border-radius:12px;text-decoration:none}
 #roll a:hover{background:#fff}
 #roll i{width:11px;height:11px;border-radius:50%}
 #roll strong{display:block;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #roll small{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #roll b{font:400 17px/1 var(--serif);color:var(--plum);font-variant-numeric:lining-nums tabular-nums}
-#roll .by{display:flex;gap:4px;align-items:center;justify-content:end;flex:none;height:64px;padding-right:66px}
-#roll .by button{min-height:40px;padding:0 12px;border:0;border-radius:12px;background:none;font-size:14px;color:var(--soft)}#roll .by [aria-pressed=true]{color:var(--plum);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+#roll .styles{color:var(--plum);opacity:.85}
+#roll .nobody{grid-column:1/-1;padding:30px 10px;color:var(--soft)}
+#roll .by{display:flex;gap:8px;align-items:center;justify-content:end;flex:none;height:64px;padding-right:66px}
+#sorter,#sifter{min-height:44px;padding:0 15px;border:1px solid #fff;border-radius:22px;background:#fdfbfde0;color:var(--ink);font:inherit;font-size:14px;box-shadow:0 3px 12px #5a45731f;cursor:pointer}
+#sifter b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 5px;border-radius:10px;background:var(--rose);color:#fff;font:700 12px/1 var(--sans)}
+#roll .body{position:relative;flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
+#facets{overflow-y:auto;padding:14px 16px 26px}
+#facets .tally{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:44px}
+#facets .tally strong{font:400 25px/1.1 var(--serif);letter-spacing:-.025em;color:var(--plum);font-variant-numeric:lining-nums}
+#facets .wipe{min-height:36px;padding:0 13px;border:0;border-radius:18px;background:var(--plum);color:#fff;font-size:14px}
+#facets h4{margin:16px 0 8px;font:italic 16px/1.3 var(--serif);color:var(--plum)}
+#facets section>div{display:flex;flex-wrap:wrap;gap:6px}
+#facets section button{display:inline-flex;gap:6px;align-items:center;min-height:34px;padding:0 12px;border:1px solid #a99ebc80;border-radius:17px;background:#fff9;font-size:14px;transition:background .15s}
+#facets section button:not([aria-pressed=true]):hover:enabled{background:#fff;border-color:var(--deep)}
+#facets section button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#facets section button:disabled{opacity:.42;cursor:default}
+#facets section span{font-size:12.5px;opacity:.72;font-variant-numeric:tabular-nums}
+#facets .wider{border-style:dashed!important;color:var(--plum)}
+#facets .done{position:sticky;bottom:12px;display:flex;width:100%;margin:20px 0 12px;box-shadow:0 0 0 14px #f8f4fb}
+@container (min-width:861px){#facets{flex:none;width:316px;border-right:1px solid var(--line)}#facets .done,#sifter{display:none}}
+@container (max-width:860px){#facets{display:none;position:absolute;inset:0;z-index:1;padding-bottom:0;background:#f8f4fb}.open #facets{display:block}}
 .tools{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .tools button{width:44px;height:44px;border:1px solid #fff;border-radius:12px;background:#fdfbfde0;color:var(--plum);display:grid;place-items:center;box-shadow:0 3px 12px #5a45731f}
 .tools button:hover{background:#fff}
@@ -262,6 +287,7 @@ body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .too
 #key span,.key span{padding:4px 11px;border-radius:14px;background:#fdfbfdd0;pointer-events:none}
 #tip,.tip{position:absolute;max-width:260px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;pointer-events:none;font-size:14px;line-height:1.4;box-shadow:0 8px 24px #3b2c5650}
 #tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
+:is(#key,.key,#tip,.tip),:is(#key,.key) button{font-family:var(--plain)}
 .shut,.full .open{display:none}.full .shut{display:inline}
 @keyframes unfold{from{opacity:0;scale:.985}}
 .full{position:fixed;inset:0;z-index:20;margin:0!important;animation:unfold .32s cubic-bezier(.2,.7,.2,1);background:#dfe3f4}.full .lead{display:none}.full .in{position:relative!important;top:0!important;height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
@@ -325,7 +351,7 @@ body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .too
   #now,main{padding:18px 16px}
   .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
   .go>span{width:100%;margin-bottom:-4px}#links .go{gap:5px}#links .go a{padding:0 9px}
-  .try .toSaved.pill:not([hidden]){display:inline-flex}.acts{gap:4px}#key button{padding:0 11px;gap:6px}#roll ul{padding-inline:8px!important}#roll .by button{padding:0 8px}
+  .try .toSaved.pill:not([hidden]){display:inline-flex}.acts{gap:4px}#key button{padding:0 11px;gap:6px}#roll ul{padding-inline:8px!important}#roll .by{gap:5px;padding-right:60px}#sorter,#sifter{padding:0 10px;font-size:13.5px}#sorter{max-width:112px}.seg button{padding:0 10px}#facets section button{min-height:38px}
   #map:not(.full) #key span{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
@@ -354,7 +380,7 @@ body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .too
       <a href="#" data-to="q"><strong id="nSongs">23,371</strong><b data-t="tile1">相似歌曲</b><span data-t="tile1x">综合声音、流派、年代等，列出最像的 20 首和理由</span></a>
       <a href="#" data-to="map"><strong id="nBands">419</strong><b data-t="navSound">曲风地图</b><span data-t="tile2x">越相似，离得越近；还能按年代、曲风看</span></a>
       <a href="#world"><strong id="nPlaces">197</strong><b data-t="navWorld">世界地图</b><span data-t="tile4x">看乐队来自哪些城市；点城市看当地乐队</span></a>
-      <a href="#" data-to="sample"><strong id="nDirect">17,690</strong><b data-t="tile3">可直达 Apple Music</b><span data-t="tile3x">Spotify、YouTube Music 和 Bandcamp 打开搜索结果</span></a>
+      <a href="#" data-to="sample"><strong id="nDirect">17,924</strong><b data-t="tile3">可直达 Apple Music</b><span data-t="tile3x">Spotify、YouTube Music 和 Bandcamp 打开搜索结果</span></a>
     </div>
   </div>
   <nav aria-label="Maps">
@@ -401,7 +427,10 @@ body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .too
   <div class="in">
     <div id="mark" aria-hidden="true"></div>
     <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
-    <div id="roll" hidden></div>
+    <div id="roll" hidden>
+      <div class="by"><button id="sifter" type="button" aria-expanded="false" aria-controls="facets"></button><select id="sorter" data-label="order" aria-label="排序"></select></div>
+      <div class="body"><div id="facets"></div><ul id="rows"></ul></div>
+    </div>
     <div class="seg" role="group" data-label="viewMode" aria-label="地图或列表"><button id="asMap" type="button" aria-pressed="true" data-t="viewMap">地图</button><button id="asList" type="button" aria-pressed="false" data-t="viewList">列表</button></div>
     <div class="tools">
       <button id="wide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>

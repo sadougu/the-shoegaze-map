@@ -69,6 +69,7 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
   }
   // 底图先画在 back 上，四周多画 EDGE 宽。拖动和缩放时直接挪动、拉伸它，停下来再按新的位置重画
   const EDGE = 140, back = { canvas: document.createElement('canvas'), cam: null, stale: true }, still = { timer: 0, now: true };
+  back.canvas.addEventListener('contextrestored', () => { back.stale = true; v.redraw(); });
   function ground(ctx) {
     const { W, H, cam } = v, d = devicePixelRatio || 1, wide = Math.round((W + 2 * EDGE) * d), high = Math.round((H + 2 * EDGE) * d);
     if (back.canvas.width !== wide || back.canvas.height !== high) { back.canvas.width = wide; back.canvas.height = high; back.stale = true; }
@@ -120,7 +121,7 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
       ctx.fillStyle = solid ? ROSE : '#fdfbfde6'; ctx.strokeStyle = solid ? '#fff' : ROSE; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
       if (g.n > 1) {
         ctx.fillStyle = solid ? '#fff' : ROSE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = `700 ${Math.min(17, 9.5 + r * .28)}px "Hanken Grotesk",sans-serif`; ctx.fillText(g.n, g.x, g.y + .5); ctx.textAlign = 'start';
+        ctx.font = `700 ${Math.min(17, 9.5 + r * .28)}px ${v.font}`; ctx.fillText(g.n, g.x, g.y + .5); ctx.textAlign = 'start';
       }
       if (on(g) || g.i === v.hover || g.all.includes(hinted)) { ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(g.x, g.y, r + 4, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 2.5; ctx.stroke(); }
     }

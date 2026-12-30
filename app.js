@@ -29,6 +29,10 @@
     const search = createSearch(songs, credits), searchArtists = createArtistSearch(artists);
     const by = s => credits[s[2]][0], names = s => by(s).map(i => artists[i].name).join(' / ');
     const langOf = i => artists[i].lang ? ` lang="${artists[i].lang}"` : '', lang = s => langOf(by(s)[0]);
+    // 日文歌在英文界面里显示英文名（s[11]，没有就是空的），原名跟在后面
+    const english = s => I18N.lang === 'en' && s[11], titled = s => english(s) || s[1], titleLang = s => english(s) ? ' lang="en"' : lang(s);
+    const origin = s => english(s) ? `<span class="origin"${lang(s)}>${esc(s[1])}</span>` : '';
+    const both = s => s[11] ? `<span class="origin"${english(s) ? lang(s) : ' lang="en"'}>${esc(english(s) ? s[1] : s[11])}</span>` : '';       // 搜索结果里两个名字都写，免得不知道为什么搜到它
     const kind = s => s[6] ? t('brackets', t('version')[s[6]]) : '';
     const detail = s => [bare(releases[s[3]][0]), s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ');
     const band = i => `<a href="#${artists[i].id}"${langOf(i)}>${esc(artists[i].name)}</a>`;
@@ -68,7 +72,8 @@
     // ── 收藏 ──
     const saved = createSaved(id => songNo.has(id) || artistNo.has(id));
     const BOOKMARK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16.2 6.5 20.5Z"/></svg>';
-    const nameOf = id => songNo.has(id) ? songs[songNo.get(id)][1] : artists[artistNo.get(id)].name;
+    const isSong = id => songNo.has(id);
+    const nameOf = id => songNo.has(id) ? titled(songs[songNo.get(id)]) : artists[artistNo.get(id)].name;
     const keep = id => `<button class="keep" type="button" data-save="${id}">${BOOKMARK}</button>`;
     let undo = null;                                            // 清空之后，关掉收藏夹之前都能撤销
     const drawSaved = () => {
@@ -84,9 +89,9 @@
       const shown = [...$('list').querySelectorAll('[data-save]')].map(b => b.dataset.save), left = shown.filter(id => !saved.has(id)).length;
       $('saveAll').hidden = !shown.length; $('saveAll').disabled = !left; $('saveAll').innerHTML = BOOKMARK + (left ? t('saveAll', left) : t('allSaved'));
       if (!$('shelf').open) return;
-      const row = (id, attr, title, small) => `<li><div><a href="#${id}"${attr}>${esc(title)}</a><small>${esc(small)}</small></div>${keep(id)}</li>`;
+      const row = (id, attr, title, small) => `<li><div><a${isSong(id) ? ' class="song"' : ''} href="#${id}"${attr}>${esc(title)}</a><small>${esc(small)}</small></div>${keep(id)}</li>`;
       const part = (name, rows) => rows.length ? `<h3>${name} <span>${rows.length}</span></h3><ul>${rows.join('')}</ul>` : '';
-      $('shelfList').innerHTML = part(t('savedSongs'), some.map(id => { const s = songs[songNo.get(id)]; return row(id, lang(s), s[1] + (s[6] ? t('brackets', t('version')[s[6]]) : ''), `${names(s)} · ${detail(s)}`); }))
+      $('shelfList').innerHTML = part(t('savedSongs'), some.map(id => { const s = songs[songNo.get(id)]; return row(id, titleLang(s), titled(s) + (s[6] ? t('brackets', t('version')[s[6]]) : ''), `${names(s)} · ${detail(s)}`); }))
         + part(t('savedBands'), bands.map(id => { const i = artistNo.get(id); return row(id, langOf(i), artists[i].name, about(artists[i], 2)); }))
         || `<p>${undo ? `${t('cleared')} <button type="button" class="pill" id="undo">${t('undo')}</button>` : t('savedEmpty')}</p>`;
       $('shelfList').querySelectorAll('[data-save]').forEach(b => { b.setAttribute('aria-pressed', true); b.title = t('unsave', nameOf(b.dataset.save)); b.setAttribute('aria-label', b.title); });
@@ -107,9 +112,9 @@
       $('copyList').textContent = t(ok ? 'listCopied' : 'notCopied'); setTimeout(() => { $('copyList').textContent = t('copyList'); }, 1800);
     };
     $('csv').onclick = () => {
-      const rows = saved.songs().map(id => { const s = songs[songNo.get(id)]; return [s[1], names(s), bare(releases[s[3]][0]), s[4] || '', appleSong(s)?.apple || '']; });
+      const rows = saved.songs().map(id => { const s = songs[songNo.get(id)]; return [s[1], s[11] || '', names(s), bare(releases[s[3]][0]), s[4] || '', appleSong(s)?.apple || '']; });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([toCSV([['Title', 'Artist', 'Album', 'Year', 'Apple Music'], ...rows])], { type: 'text/csv' })); a.download = 'the-shoegaze-map.csv';
+      a.href = URL.createObjectURL(new Blob([toCSV([['Title', 'English title', 'Artist', 'Album', 'Year', 'Apple Music'], ...rows])], { type: 'text/csv' })); a.download = 'the-shoegaze-map.csv';
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     $('clearSaved').onclick = () => { undo = saved.clear(); drawSaved(); $('undo').focus(); };
@@ -234,13 +239,13 @@
         + group(t('secPlaces'), spot.map(({ n }) => { const x = spots[n]; return option(x.iso ? { iso: x.iso } : { id: 'place-' + places[x.i].id }, '', esc(x.iso ? country(x.iso) : placeName(x.i)) + count(x.n)); }), true)
         + group(t('secAlbums'), records.map(({ n }) => { const { i, r } = albumList[n], [title, year, type] = releases[r];
           return option({ id: artists[i].id, album: r }, '', `<b${langOf(i)}>${esc(bare(title))}</b><small${langOf(i)}>${esc([artists[i].name, year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · '))}</small>`); }))
-        + group(t('secSongs'), list.map(n => { const s = songs[n]; return option({ id: s[0] }, '', `<b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small>`); }))
+        + group(t('secSongs'), list.map(n => { const s = songs[n]; return option({ id: s[0] }, '', `<b class="song"${titleLang(s)}>${esc(titled(s))}</b>${kind(s)}${both(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small>`); }))
         || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
       hits.hidden = false; hits.scrollTop = 0; q.setAttribute('aria-expanded', 'true');
       $('said').textContent = found.length ? '' : hits.textContent;
       if (!found.length) return;
       // 默认选第一首歌；输入的就是乐队名、或者像乐队名而没有同名的歌时，选乐队
-      const typed = fold(q.value), first = people[0], title = list.length && fold(songs[list[0]][1]);
+      const typed = fold(q.value), first = people[0], top = list.length && songs[list[0]], title = top && [top[1], top[11] || '', ...top[9]].map(fold).includes(typed) ? typed : '';
       const wantsBand = first && (fold(artists[first.artist].name) === typed || first.likely && title !== typed);
       const other = title === typed ? -1 : [...tags, ...spot, ...records].findIndex(x => x.exact);          // 输入的正好是曲风、地名或唱片名，又没有同名的歌
       mark(wantsBand ? 0 : other >= 0 ? people.length + other : list.length ? found.length - list.length : 0);
@@ -304,7 +309,7 @@
         const s = songs[flat[i]], v = flat[i + 1];
         others.push(...by(s));
         rows.push(`<li data-a="${by(s)[0]}"><div class="pt" role="img" aria-label="${t('score', v)}" style="--v:${v};--c:${map.color[artists[by(s)[0]].family]}">${v}<i></i></div><div>
-          <a class="t" href="#${s[0]}"${lang(s)}>${esc(s[1])}${kind(s)}</a>
+          <a class="t" href="#${s[0]}"${titleLang(s)}>${esc(titled(s))}${kind(s)}${origin(s)}</a>
           <small>${by(s).map(band).join(' / ')} · <span${lang(s)}>${esc(detail(s))}</span></small>
           <small class="why">${esc(I18N.reason(data.reasons[flat[i + 2]]))}</small>${songLinks(s)}</div>${keep(s[0])}</li>`);
       }
@@ -317,9 +322,9 @@
     const slug = r => fold(bare(releases[r][0]));               // 唱片在网址里的写法；编号会随曲库更新变，名字不会
     const showSong = n => {
       const s = songs[n], who = by(s)[0];
-      $('title').textContent = s[1] + kind(s); name(`${s[1]}${kind(s)} · ${names(s)}`);
-      $('title').lang = artists[who].lang;
-      $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}/${encodeURIComponent(slug(s[3]))}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
+      $('title').className = 'song'; $('title').textContent = titled(s) + kind(s); name(`${titled(s)}${kind(s)} · ${names(s)}`);
+      $('title').lang = english(s) ? 'en' : artists[who].lang;
+      $('meta').innerHTML = `${english(s) ? `<span class="origin first"${lang(s)}>${esc(s[1])}</span>` : ''}${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}/${encodeURIComponent(slug(s[3]))}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
       $('heard').hidden = $('tags').hidden = true; $('save').dataset.save = s[0];
       $('note').hidden = !!s[7];
       $('note').textContent = t('note');
@@ -333,7 +338,7 @@
       $('nSongs').textContent = songs.length.toLocaleString('en'); $('nBands').textContent = artists.length;
       $('nPlaces').textContent = places.filter(p => p.bands.length && !rough(p)).length;
       $('nDirect').textContent = songs.filter(s => s[10]).length.toLocaleString('en');
-      $('samples').innerHTML = SAMPLES.filter(id => songNo.has(id)).map(id => { const s = songs[songNo.get(id)]; return `<a href="#${id}"${lang(s)}>${esc(s[1])}<span class="who"> – ${esc(names(s))}</span></a>`; }).join('');
+      $('samples').innerHTML = SAMPLES.filter(id => songNo.has(id)).map(id => { const s = songs[songNo.get(id)]; return `<a href="#${id}"${titleLang(s)}>${esc(titled(s))}<span class="who"> – ${esc(names(s))}</span></a>`; }).join('');
       name(''); focus(-1, []);
     };
 
@@ -341,7 +346,7 @@
     const showArtist = i => {
       const a = artists[i], total = new Set(a.albums.flatMap(r => tracks[r])).size;
       $('msg').hidden = true; $('song').hidden = true; $('band').hidden = false; $('note').hidden = true;
-      $('title').textContent = a.name; $('title').lang = a.lang; name(a.name); $('save').dataset.save = a.id;
+      $('title').className = ''; $('title').textContent = a.name; $('title').lang = a.lang; name(a.name); $('save').dataset.save = a.id;
       $('meta').innerHTML = [esc(latin(a)), a.place >= 0 ? `<a href="#place-${places[a.place].id}">${esc(place(a))}</a>` : esc(place(a)), a.formed && t('formed', a.formed)].filter(Boolean).join(' · ');
       $('tags').hidden = !a.tags.length;
       $('tags').innerHTML = a.tags.map(zh => `<button type="button" data-tag="${esc(zh)}" title="${esc(t('tagHelp', tag(zh)))}">${esc(tag(zh))}</button>`).join('');
@@ -353,7 +358,7 @@
       $('albums').innerHTML = a.albums.map((r, k) => { const [title, year, type] = releases[r];
         const twice = plain.indexOf(plain[k]) !== plain.lastIndexOf(plain[k]);       // 同名的两个版本，保留版次说明好区分
         return `<li id="r${r}"><div class="yr">${year || '—'}</div><div><h4${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[!year && t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h4>${albumLinks(r, a.name)}
-          <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a>`).join('')}</p></div></li>`;
+          <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}"${english(songs[n]) ? ` lang="en" title="${esc(songs[n][1])}"` : ''}>${esc(titled(songs[n]))}${kind(songs[n])}</a>`).join('')}</p></div></li>`;
       }).join('');
       focus(i, a.near); drawSaved();
     };
@@ -456,48 +461,88 @@
     });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe?.zoom(1.9); $('gout').onclick = () => globe?.zoom(1 / 1.9); $('gwhole').onclick = () => globe?.whole();
-    // 筛选：大类、年代、曲风可以叠加。年代看的是发过唱片的年代，不是成立年份，后者有四成乐队不知道
-    const only = { family: '', era: 0, tag: '' }, ERAS = [1980, 1990, 2000, 2010, 2020];
+    // 筛选：各项可以叠加，地图和列表共用。年代看的是发过唱片的年代，不是成立年份，后者有四成乐队不知道。
+    //   one 只能选一个；or 选几个就是“任意一个符合”；其余是“全都符合”
+    const ERAS = [1980, 1990, 2000, 2010, 2020], FAME = [[1e5, 1e9], [1e4, 1e5], [1e3, 1e4], [1, 1e3]];
     const decades = artists.map(a => new Set(a.albums.map(r => Math.floor((releases[r][1] || 0) / 10) * 10)));
-    let picked = null, listed = false, byName = false;
+    const firstYear = artists.map(a => Math.min(...a.albums.map(r => releases[r][1] || 9999), 9999));
     const FAMILY = { shoegaze: ['shoegaze', '#c2487f'], dream_pop: ['dreamPop', '#3f74d6'], other: ['other', '#b07a12'], '': ['', '#8b8496'] };
+    const byCount = list => [...list.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map())].sort((x, y) => y[1] - x[1]).map(x => x[0]);
+    const FACETS = {
+      tags: { all: byCount(artists.flatMap(a => a.tags)), has: (i, v) => artists[i].tags.includes(v), say: tag },
+      era: { one: true, all: ERAS.map(String), has: (i, v) => decades[i].has(+v), say: v => t('eraName', v) },
+      family: { one: true, all: ['shoegaze', 'dream_pop', 'other'], has: (i, v) => artists[i].family === v, say: v => t(FAMILY[v][0]) },
+      lands: { or: true, all: byCount(artists.map(a => a.country).filter(Boolean)), has: (i, v) => artists[i].country === v, say: v => country(v), few: 10 },
+      fame: { one: true, all: ['0', '1', '2', '3'], has: (i, v) => artists[i].heard >= FAME[v][0] && artists[i].heard < FAME[v][1], say: v => t('fame')[v] },
+      shops: { all: ['apple', 'bandcamp', 'youtube'], has: (i, v) => !!artists[i].links?.[v], say: v => SERVICES.find(x => x[0] === v)[1] },
+    };
+    const none = () => Object.fromEntries(Object.keys(FACETS).map(k => [k, []]));
+    let only = none(), picked = null, listed = false, order = 'heard', wide = false;      // wide：国家全部列出来
+    const fits = (i, skip) => Object.entries(FACETS).every(([k, f]) => k === skip || !only[k].length || only[k][f.or ? 'some' : 'every'](v => f.has(i, v)));
+    const everyone = artists.map((_, i) => i);
     const drawKey = () => {
-      $('key').querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === only.family));
-      $('eras').innerHTML = (I18N.lang === 'en' ? '' : `<em aria-hidden="true">${t('era')}</em>`) + ERAS.map(d => `<button type="button" data-d="${d}" aria-pressed="${d === only.era}" title="${t('eraHelp', d)}" aria-label="${t('eraHelp', d)}">${t('eraShort', d)}</button>`).join('');
+      $('key').querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', only.family.includes(b.dataset.f)));
+      $('eras').innerHTML = (I18N.lang === 'en' ? '' : `<em aria-hidden="true">${t('era')}</em>`) + ERAS.map(d => `<button type="button" data-d="${d}" aria-pressed="${only.era.includes(String(d))}" title="${t('eraHelp', d)}" aria-label="${t('eraHelp', d)}">${t('eraShort', d)}</button>`).join('');
       $('unfilter').hidden = !picked; if (picked) { $('unfilter').textContent = `${t('bands', picked.size)} ×`; $('unfilter').setAttribute('aria-label', t('unfilter', picked.size)); }
-      const words = [only.tag && tag(only.tag), only.family && !only.tag && t(FAMILY[only.family][0]), only.era && t('eraName', only.era)].filter(Boolean);
+      const words = [...only.tags.map(tag), ...only.tags.length ? [] : only.family.map(FACETS.family.say), ...only.era.map(FACETS.era.say), only.lands.map(FACETS.lands.say).join(' / ')].filter(Boolean);
       if (words.length) $('mark').innerHTML = words.map(esc).join('<br>');       // 地图底下的大字；取消筛选时先淡出，字留着
-      $('mark').classList.toggle('on', !!words.length);
+      $('mark').classList.toggle('on', !!words.length); if (words.length) $('mark').classList.toggle('many', words.join('').length > 12 || words.length > 2);
       $('asMap').setAttribute('aria-pressed', !listed); $('asList').setAttribute('aria-pressed', listed);
       drawRoll();
+    };
+
+    // ── 列表和它的筛选面板 ──
+    const drawFacets = () => {
+      const chosen = Object.values(only).flat().length, n = picked ? picked.size : artists.length;
+      $('sifter').innerHTML = `${t('sift')}${chosen ? ` <b>${chosen}</b>` : ''}`;
+      $('facets').innerHTML = `<div class="tally"><strong role="status">${t('bands', n)}</strong><button type="button" class="wipe"${chosen ? '' : ' hidden'}>${t('wipe')}</button></div>` + Object.entries(FACETS).map(([k, f]) => {
+        const pool = everyone.filter(i => fits(i, f.one || f.or ? k : ''));       // 选上它之后会剩几支
+        const shown = f.few && !wide ? f.all.filter((v, x) => x < f.few || only[k].includes(v)) : f.all;
+        return `<section role="group" aria-label="${t('facet')[k]}"><h4>${t('facet')[k]}</h4><div>${shown.map(v => { const on = only[k].includes(v), left = pool.filter(i => f.has(i, v)).length;
+          return `<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${left || on ? '' : ' disabled'}>${k === 'family' ? `<i style="background:${FAMILY[v][1]}"></i>` : ''}${esc(f.say(v))}<span>${left}</span></button>`; }).join('')}${f.few ? `<button type="button" class="wider">${t(wide ? 'fewer' : 'wider')}</button>` : ''}</div></section>`;
+      }).join('') + `<button type="button" class="pill strong done">${t('showBands', n)}</button>`;
     };
     const drawRoll = () => {
       $('roll').hidden = !listed; $('roll').parentElement.classList.toggle('list', listed); $('sky').inert = listed;
       if (!listed) return;
-      const some = artists.map((_, i) => i).filter(i => !picked || picked.has(i));
-      some.sort(byName ? (a, b) => artists[a].name.localeCompare(artists[b].name, I18N.locale) : (a, b) => artists[b].heard - artists[a].heard);
-      $('roll').innerHTML = `<div class="by" role="group" aria-label="${t('order')}"><button type="button" data-by="" aria-pressed="${!byName}">${t('byHeard')}</button><button type="button" data-by="1" aria-pressed="${byName}">${t('byName')}</button></div><ul>${some.map(i => { const a = artists[i];
-        return `<li><a href="#${a.id}"><i style="background:${FAMILY[a.family][1]}"></i><span><strong${langOf(i)}>${esc(a.name)}</strong><small>${esc([latin(a), place(a)].filter(Boolean).join(' · ') || t('list', a.tags.slice(0, 2).map(tag)))}</small></span>${a.heard ? `<b title="${esc(heard(a).replace(/<[^>]+>/g, ''))}">${a.heard.toLocaleString('en')}</b>` : ''}</a></li>`; }).join('')}</ul>`;
+      $('sorter').innerHTML = ['heard', 'name', 'year'].map(k => `<option value="${k}"${k === order ? ' selected' : ''}>${t('orders')[k]}</option>`).join('');
+      drawFacets();
+      const some = everyone.filter(i => !picked || picked.has(i)), byName = (a, b) => artists[a].name.localeCompare(artists[b].name, I18N.locale), byHeard = (a, b) => artists[b].heard - artists[a].heard;
+      some.sort(order === 'name' ? byName : order === 'year' ? (a, b) => firstYear[a] - firstYear[b] || byHeard(a, b) : byHeard);
+      $('rows').innerHTML = some.map(i => { const a = artists[i], year = firstYear[i] < 9999 ? firstYear[i] : '';
+        return `<li><a href="#${a.id}"><i style="background:${FAMILY[a.family][1]}"></i><span><strong${langOf(i)}>${esc(a.name)}</strong><small>${esc([latin(a), place(a)].filter(Boolean).join(' · ') || t('noPlaceYet'))}</small><small class="styles">${esc(t('list', a.tags.slice(0, 3).map(tag)))}</small></span>${order === 'year' ? `<b>${year}</b>` : a.heard ? `<b title="${esc(heard(a).replace(/<[^>]+>/g, ''))}">${a.heard.toLocaleString('en')}</b>` : ''}</a></li>`; }).join('') || `<li class="nobody">${t('nobody')}</li>`;
     };
     const sift = change => {
-      Object.assign(only, change);
-      picked = only.family || only.era || only.tag ? new Set(artists.map((_, i) => i).filter(i => (!only.family || artists[i].family === only.family) && (!only.era || decades[i].has(only.era)) && (!only.tag || artists[i].tags.includes(only.tag)))) : null;
+      only = { ...only, ...change };
+      picked = Object.values(only).some(l => l.length) ? new Set(everyone.filter(i => fits(i))) : null;
       map.filter(picked); if (picked) map.whole();
-      drawKey(); if (listed) $('roll').scrollTop = 0;
+      drawKey(); $('rows').scrollTop = 0;
     };
+    const flip = (k, v) => sift({ [k]: only[k].includes(v) ? only[k].filter(x => x !== v) : FACETS[k].one ? [v] : [...only[k], v] });
     const explore = zh => {                                     // 全屏看一种曲风的所有乐队
       if (placesOf(current)) go(lastSound);
-      widen(true); sift({ family: '', era: 0, tag: zh });
+      widen(true); sift({ ...none(), tags: [zh] });
     };
+    const again = (box, key) => box.querySelector(key)?.focus({ preventScroll: true });      // 重画之后，焦点回到刚才那个按钮
     $('key').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.id === 'unfilter') { sift({ family: '', era: 0, tag: '' }); $('wide').focus({ preventScroll: true }); }
-      else if (b.dataset.d) { sift({ era: +b.dataset.d === only.era ? 0 : +b.dataset.d }); $('eras').querySelector(`[data-d="${b.dataset.d}"]`).focus({ preventScroll: true }); }
-      else sift({ family: b.dataset.f === only.family ? '' : b.dataset.f });
+      if (b.id === 'unfilter') { sift(none()); $('wide').focus({ preventScroll: true }); }
+      else if (b.dataset.d) { flip('era', b.dataset.d); again($('eras'), `[data-d="${b.dataset.d}"]`); }
+      else flip('family', b.dataset.f);
     });
+    $('facets').addEventListener('click', e => {
+      const b = e.target.closest('button'), top = $('facets').scrollTop;
+      if (!b) return;
+      if (b.matches('.done')) { $('roll').classList.remove('open'); $('sifter').setAttribute('aria-expanded', false); return $('sifter').focus(); }
+      if (b.matches('.wipe')) { sift(none()); again($('facets'), 'button:not([hidden],:disabled)'); }
+      else if (b.matches('.wider')) { wide = !wide; drawFacets(); again($('facets'), '.wider'); }
+      else { flip(b.dataset.k, b.dataset.v); again($('facets'), `[data-k="${b.dataset.k}"][data-v="${CSS.escape(b.dataset.v)}"]`); }
+      $('facets').scrollTop = top;
+    });
+    $('sifter').onclick = () => $('sifter').setAttribute('aria-expanded', $('roll').classList.toggle('open'));
+    $('sorter').onchange = () => { order = $('sorter').value; drawRoll(); $('rows').scrollTop = 0; };
     $('asMap').onclick = () => { listed = false; drawKey(); }; $('asList').onclick = () => { listed = true; drawKey(); };
-    $('roll').addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b) { byName = !!b.dataset.by; drawRoll(); $('roll').querySelector('[aria-pressed=true]').focus(); } });
 
     try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}
     fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });

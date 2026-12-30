@@ -34,6 +34,7 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
       data[o] = rs[p] / sum; data[o + 1] = gs[p] / sum; data[o + 2] = bs[p] / sum; data[o + 3] = 135 * (1 - Math.exp(-sum * .55));
     }
     c.putImageData(image, 0, 0);
+    cloud.addEventListener('contextrestored', () => { c.putImageData(image, 0, 0); v.redraw(); });      // 见 view.js
     return cloud;
   }
   const whole = brew();
@@ -92,7 +93,7 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
     if (hinted >= 0 && hinted !== centre) label(hinted, 16, 700, true);
     for (const i of related) if (i !== hinted && lit(i)) label(i, 15, 600, false);
     if (v.zoomed() < 2.4 && up > 500) {                                  // 看全图时写分区名，放大后让位给乐队
-      ctx.font = `600 ${W < 500 ? 15 : 19}px Georgia,Gelasio,"Songti SC","Hiragino Mincho ProN",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `700 ${W < 500 ? 14 : 17}px ${v.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const [zh, x, y] of regions) {
         if (only && artists.filter((a, i) => only.has(i) && Math.hypot(a.xy[0] - x, a.xy[1] - y) < .09).length < 2) continue;      // 筛选时，附近没有亮着的乐队就不写
         const name = regionName(zh);

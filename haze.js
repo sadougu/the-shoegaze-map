@@ -4,8 +4,10 @@
 function createHaze({ sky, cover, cloud, span, color, artists }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   sky.width = sky.height = 640;                              // 先放大一次，再由 CSS 放大到整页，免得看出格子
-  const above = sky.getContext('2d');
-  above.imageSmoothingQuality = 'high'; above.drawImage(cloud, 0, 0, 640, 640);
+  const spread = () => { const above = sky.getContext('2d'); above.imageSmoothingQuality = 'high'; above.drawImage(cloud, 0, 0, 640, 640); };
+  spread();
+  sky.addEventListener('contextrestored', spread); cover.addEventListener('contextrestored', () => draw());      // 见 view.js
+  cloud.addEventListener('contextrestored', () => { spread(); draw(); });                 // 云自己也会丢，它画好了再画一遍
   let centre = -1, others = [];
 
   // 离得最近的先连，连成一棵树：像星座，而不是一把放射线
