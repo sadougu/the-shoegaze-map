@@ -2,11 +2,11 @@
 
 https://sadougu.github.io/the-shoegaze-map/
 
-收录 419 支自赏和梦幻流行乐队的 23,371 首歌。选一首歌，它会综合声音、流派、年代、场景和共同人员，列出最像的 20 首并说明理由。乐队可以按曲风看，也可以在世界地图上按城市看。17,690 首歌可直达 Apple Music，也能在 YouTube Music 和 Bandcamp 上搜索。有中、英、日三种语言，免费，不用注册。
+收录 419 支自赏和梦幻流行乐队的 23,371 首歌。选一首歌，它会综合声音、流派、年代、场景和共同人员，列出最像的 20 首并说明理由。乐队可以按曲风看，也可以在世界地图上按城市看。17,690 首歌可直达 Apple Music，也能在 Spotify、YouTube Music 和 Bandcamp 上搜索。有中、英、日三种语言，免费，不用注册。
 
-23,371 songs by 419 shoegaze and dream pop bands. Pick a song and it lists the 20 most like it, with the reasons why, from sound, genre, era, scene and shared people. Browse the bands on a map by similarity or on a world map by city. 17,690 songs open directly in Apple Music, and every song can be searched on YouTube Music and Bandcamp. In Chinese, English and Japanese. Free, no account needed.
+23,371 songs by 419 shoegaze and dream pop bands. Pick a song and it lists the 20 most like it, with the reasons why, from sound, genre, era, scene and shared people. Browse the bands on a map by similarity or on a world map by city. 17,690 songs open directly in Apple Music, and every song can be searched on Spotify, YouTube Music and Bandcamp. In Chinese, English and Japanese. Free, no account needed.
 
-シューゲイザーとドリームポップの419組、23,371曲を収録。曲を選ぶと、音、ジャンル、年代、シーン、共通する人物から、いちばん似ている20曲を理由つきで表示します。バンドは、似ているほど近くに並ぶ地図と、都市別の世界地図で見られます。17,690曲は Apple Music へ直行でき、YouTube Music と Bandcamp では検索できます。中国語・英語・日本語に対応。無料、登録不要です。
+シューゲイザーとドリームポップの419組、23,371曲を収録。曲を選ぶと、音、ジャンル、年代、シーン、共通する人物から、いちばん似ている20曲を理由つきで表示します。バンドは、似ているほど近くに並ぶ地図と、都市別の世界地図で見られます。17,690曲は Apple Music へ直行でき、Spotify、YouTube Music、Bandcamp では検索できます。中国語・英語・日本語に対応。無料、登録不要です。
 
 这个仓库只有生成好的网页，没有构建步骤。This repository holds the built site only.
 

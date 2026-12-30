@@ -1,6 +1,7 @@
 // 网页的实时搜索。
 //   createSearch(LIBRARY.songs, LIBRARY.credits) -> search(文字, 条数) -> 歌曲编号，最接近的在前
 //   createArtistSearch(ATLAS.artists)            -> search(文字, 条数) -> [{ artist: 艺人编号, likely: 多半就是想找这支乐队 }]
+//   createNameSearch([{ keys: [名字…], weight }], 最低分) -> search(文字, 条数) -> [{ n: 编号, exact: 完全一致 }]，唱片、城市、曲风用
 
 // 归一：全角、大小写、重音、标点、空格都不计较，片假名按平假名比较
 function fold(text) {
@@ -21,12 +22,30 @@ const artistScore = (keys, q) =>
 
 function createArtistSearch(artists) {
   const keys = artists.map(a => [...new Set([a.name, ...a.keys.split('\n')].map(fold))]);
+  let grams;
   return function search(text, limit = 3) {
     const q = fold(text);
     if (!q) return [];
-    return keys.map((k, n) => [artistScore(k, q), n]).filter(x => x[0] >= (q.length > 2 ? .55 : .6))
-      .sort((x, y) => y[0] - x[0] || artists[y[1]].heard - artists[x[1]].heard)
-      .slice(0, limit).map(([v, n]) => ({ artist: n, likely: v >= .75 }));    // 完全一致，或已输入名字开头的六成
+    const byFame = (x, y) => y[0] - x[0] || artists[y[1]].heard - artists[x[1]].heard;
+    const hits = keys.map((k, n) => [artistScore(k, q), n]).filter(x => x[0] >= (q.length > 2 ? .55 : .6)).sort(byFame);
+    if (hits.length || q.length < 4) return hits.slice(0, limit).map(([v, n]) => ({ artist: n, likely: v >= .75 }));    // 完全一致，或已输入名字开头的六成
+    // 一支都没有：多半打错了，按字母对的重合度找最像的
+    grams ??= keys.map(k => k.map(pairs));
+    const mine = pairs(q), letters = x => [...x].sort().join('');
+    return grams.map((list, n) => [Math.max(...list.map(g => { let same = 0; for (const p of mine) if (g.has(p)) same++; return 2 * same / (mine.size + g.size || 1); })), n])
+      .filter(x => x[0] >= .55).sort(byFame).slice(0, limit).map(([v, n]) => ({ artist: n, likely: !keys[n].some(k => q.includes(k)) && keys[n].some(k => Math.abs(k.length - q.length) < 3 && (v >= .62 || letters(k) === letters(q))) }));      // 已经写对了名字、后面还有字的，是在搜“乐队 歌名”
+  };
+}
+
+function createNameSearch(items, least) {
+  let keys;                                   // 第一次搜索时才算
+  return function search(text, limit = 3) {
+    const q = fold(text);
+    if (!q) return [];
+    keys ??= items.map(x => [...new Set(x.keys.filter(Boolean).map(fold))]);
+    return keys.map((k, n) => [artistScore(k, q), n]).filter(x => x[0] >= least)
+      .sort((x, y) => y[0] - x[0] || items[y[1]].weight - items[x[1]].weight)
+      .slice(0, limit).map(([v, n]) => ({ n, exact: v === 1 }));
   };
 }
 
@@ -390,4 +409,4 @@ function createSearch(songs, credits) {
       .slice(0, limit).map(h => h[1]);
   };
 }
-if (typeof module !== 'undefined') module.exports = { createSearch, createArtistSearch, fold };
+if (typeof module !== 'undefined') module.exports = { createSearch, createArtistSearch, createNameSearch, fold };

@@ -16,8 +16,8 @@
     $('msg').querySelector('button').onclick = retry;
   };
 
-  if ([typeof LIBRARY, typeof ATLAS, typeof createSearch, typeof createView, typeof createMap].includes('undefined')) {
-    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = true;
+  if ([typeof LIBRARY, typeof ATLAS, typeof createSearch, typeof createView, typeof createMap, typeof createHaze, typeof createSaved].includes('undefined')) {
+    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = $('acts').hidden = $('peek').hidden = true;
     $('title').textContent = t('noData');
     fail(t('needFiles'), () => location.reload());
   } else {
@@ -43,11 +43,13 @@
       return a.keys.split('\n').filter(k => /^[\x20-\x7e\u00c0-\u024f]+$/.test(k)).sort((x, y) => score(y) - score(x) || x.length - y.length)[0] || '';
     };
     const heard = a => a.heard ? t('heard', a.heard) : t('unheard');     // 决定地图上点的大小；0 表示没查到，不是没人听
+    const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
     const about = (a, tags = 9) => [latin(a), place(a), a.formed && t('formed', a.formed), t('list', a.tags.slice(0, tags).map(tag))].filter(Boolean).join(' · ');
 
     // ── 外部平台：有登记的直达页就直达，否则打开那个平台的搜索 ──
     const SERVICES = [
       ['apple', 'Apple Music', (t) => `https://music.apple.com/search?term=${t}`],
+      ['spotify', 'Spotify', (t) => `https://open.spotify.com/search/${t}`],
       ['youtube', 'YouTube Music', (t) => `https://music.youtube.com/search?q=${t}`],
       ['bandcamp', 'Bandcamp', (t, what) => `https://bandcamp.com/search?q=${t}&item_type=${{ song: 't', album: 'a', artist: 'b' }[what]}`],
     ];
@@ -63,14 +65,80 @@
     const songLinks = (s, title) => links('song', `${names(s)} ${bare(s[1])}`, appleSong(s), title);
     const albumLinks = (r, who, title) => links('album', `${who} ${bare(releases[r][0])}`, releases[r][3], title);
 
+    // ── 收藏 ──
+    const saved = createSaved(id => songNo.has(id) || artistNo.has(id));
+    const BOOKMARK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16.5L12 16.2 6.5 20.5Z"/></svg>';
+    const nameOf = id => songNo.has(id) ? songs[songNo.get(id)][1] : artists[artistNo.get(id)].name;
+    const keep = id => `<button class="keep" type="button" data-save="${id}">${BOOKMARK}</button>`;
+    let undo = null;                                            // 清空之后，关掉收藏夹之前都能撤销
+    const drawSaved = () => {
+      document.querySelectorAll('[data-save]').forEach(b => {
+        const id = b.dataset.save, on = saved.has(id);
+        b.setAttribute('aria-pressed', on); b.title = t(on ? 'unsave' : 'save', nameOf(id)); b.setAttribute('aria-label', b.title);
+      });
+      const some = saved.songs(), bands = saved.bands(), n = some.length + bands.length;
+      document.querySelectorAll('.toSaved').forEach(b => {
+        b.lastElementChild.textContent = n; b.lastElementChild.hidden = !n;
+        if (b.matches('.pill')) b.hidden = !n; else { b.title = t('saved') + (n ? ` ${n}` : ''); b.setAttribute('aria-label', b.title); }
+      });
+      const shown = [...$('list').querySelectorAll('[data-save]')].map(b => b.dataset.save), left = shown.filter(id => !saved.has(id)).length;
+      $('saveAll').hidden = !shown.length; $('saveAll').disabled = !left; $('saveAll').innerHTML = BOOKMARK + (left ? t('saveAll', left) : t('allSaved'));
+      if (!$('shelf').open) return;
+      const row = (id, attr, title, small) => `<li><div><a href="#${id}"${attr}>${esc(title)}</a><small>${esc(small)}</small></div>${keep(id)}</li>`;
+      const part = (name, rows) => rows.length ? `<h3>${name} <span>${rows.length}</span></h3><ul>${rows.join('')}</ul>` : '';
+      $('shelfList').innerHTML = part(t('savedSongs'), some.map(id => { const s = songs[songNo.get(id)]; return row(id, lang(s), s[1] + (s[6] ? t('brackets', t('version')[s[6]]) : ''), `${names(s)} · ${detail(s)}`); }))
+        + part(t('savedBands'), bands.map(id => { const i = artistNo.get(id); return row(id, langOf(i), artists[i].name, about(artists[i], 2)); }))
+        || `<p>${undo ? `${t('cleared')} <button type="button" class="pill" id="undo">${t('undo')}</button>` : t('savedEmpty')}</p>`;
+      $('shelfList').querySelectorAll('[data-save]').forEach(b => { b.setAttribute('aria-pressed', true); b.title = t('unsave', nameOf(b.dataset.save)); b.setAttribute('aria-label', b.title); });
+      $('copyList').disabled = $('csv').disabled = !some.length; $('clearSaved').disabled = !n;
+    };
+    saved.onchange = drawSaved;
+    let toastTimer = 0;
+    const toast = text => { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2200); };
+    const copy = async text => {
+      try { await navigator.clipboard.writeText(text); return true; } catch {}
+      const box = document.createElement('textarea');           // 不给用剪贴板接口时的老办法；放在收藏夹里，免得被它挡住焦点
+      box.value = text; box.style.cssText = 'position:fixed;opacity:0'; ($('shelf').open ? $('shelf') : document.body).append(box); box.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      box.remove(); return ok;
+    };
+    $('copyList').onclick = async () => {
+      const ok = await copy(saved.songs().map(id => { const s = songs[songNo.get(id)]; return `${names(s)} - ${s[1]}`; }).join('\n'));
+      $('copyList').textContent = t(ok ? 'listCopied' : 'notCopied'); setTimeout(() => { $('copyList').textContent = t('copyList'); }, 1800);
+    };
+    $('csv').onclick = () => {
+      const rows = saved.songs().map(id => { const s = songs[songNo.get(id)]; return [s[1], names(s), bare(releases[s[3]][0]), s[4] || '', appleSong(s)?.apple || '']; });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([toCSV([['Title', 'Artist', 'Album', 'Year', 'Apple Music'], ...rows])], { type: 'text/csv' })); a.download = 'the-shoegaze-map.csv';
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $('clearSaved').onclick = () => { undo = saved.clear(); drawSaved(); $('undo').focus(); };
+    $('shut').onclick = () => $('shelf').close();
+    $('shelf').addEventListener('close', () => { undo = null; document.body.style.overflow = ''; });
+    $('shelf').addEventListener('click', e => {
+      if (e.target === $('shelf') && e.clientX < $('shelf').getBoundingClientRect().left) $('shelf').close();      // 点旁边的空白处关掉
+      if (e.target.closest('#undo')) { const back = undo; undo = null; back(); $('shut').focus(); }
+    });
+    $('saveAll').onclick = () => saved.add([...$('list').querySelectorAll('[data-save]')].map(b => b.dataset.save));
+
     const map = createMap({
       box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), artists, regions, regionName: I18N.region,
       describe: i => [artists[i].name, about(artists[i], 3), heard(artists[i]).replace(/<[^>]+>/g, '')],
       onPick: i => { widen(false); go(artists[i].id); }
     });
 
+    const haze = createHaze({ sky: $('haze'), cover: $('cover'), cloud: map.cloud, span: map.span, color: map.color, artists });
+    const focus = (i, others) => { map.focus(i, others); haze.at(i, others); };
+    // 换页时，新内容像照片慢慢对上焦
+    const develop = (...els) => { if (!calm()) els.forEach((el, n) => el.animate(el.offsetHeight > 1200       // 很长的列表只淡入：整条做模糊太费显卡
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, filter: 'blur(14px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 620, delay: n * 90, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' })); };
+
     // ── 世界地图页 ──
     const placeNo = new Map(places.map((p, i) => ['place-' + p.id, i]));
+    // 网址 -> 选中的地点：world 是空数组，places-Q84,Q90 是一群离得近的城市；不是世界地图的页面返回 null
+    const placesOf = id => id === 'world' ? [] : placeNo.has(id) ? [placeNo.get(id)]
+      : id?.startsWith('places-') ? [...new Set(id.slice(7).split(',').map(x => placeNo.get('place-' + x)))].filter(i => i !== undefined && places[i].bands.length) : null;
     const scripts = {};
     const loadScript = src => scripts[src] ??= new Promise((ok, no) => {
       const el = document.createElement('script');
@@ -86,17 +154,17 @@
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
         return [`${title} · ${t('bands', all.length)}`, few + (all.length > 6 ? ' ' + t('more', all.length) : '')];
       },
-      onPick: list => { widen(false); list.length === 1 ? go('place-' + places[list[0]].id) : showWorld(list); }
+      onPick: list => { widen(false); go(list.length === 1 ? 'place-' + places[list[0]].id : 'places-' + list.map(i => places[i].id).join(',')); }
     })).catch(err => { globeReady = null; throw err; });
     const loadWorld = list => {
       const token = ++worldToken;
       $('gmsg').hidden = true;
       ensureGlobe().then(g => {
-        if (token !== worldToken || !(current === 'world' || placeNo.has(current))) return;
+        if (token !== worldToken || !placesOf(current)) return;
         $('gmsg').hidden = true;
         g.show(list);
       }, () => {
-        if (token !== worldToken || !(current === 'world' || placeNo.has(current))) return;
+        if (token !== worldToken || !placesOf(current)) return;
         $('gmsg').hidden = false;
         $('gmsg').innerHTML = `<p>${esc(t('needFiles'))}</p><button type="button">${esc(t('retry'))}</button>`;
         $('gmsg').querySelector('button').onclick = () => loadWorld(list);
@@ -104,22 +172,35 @@
     };
     const local = i => { const a = artists[i];
       return `<li><a href="#${a.id}"${langOf(i)}>${esc(a.name)}</a><small>${esc([t('basis')[a.basis], a.formed && t('formed', a.formed), t('list', a.tags.slice(0, 3).map(tag))].filter(Boolean).join(' · '))}</small></li>`; };
+    // 地点和国家的三种语言叫法，给筛选和搜索用
+    const nations = [...new Set(places.filter(p => p.bands.length).map(p => p.iso))], nationKeys = new Map();
+    const nationNames = iso => nationKeys.get(iso) || nationKeys.set(iso, ['zh-CN', 'en', 'ja'].map(l => country(iso, l))).get(iso);
+    const crowd = l => l.reduce((n, i) => n + places[i].bands.length, 0);
+    const town = i => `<a href="#place-${places[i].id}" data-p="${i}"${rough(places[i]) ? ' class="rough"' : ''}>${esc(placeName(i))}${places[i].bands.length > 1 ? ` <b>${places[i].bands.length}</b>` : ''}</a>`;
+    const sought = () => {
+      const word = fold($('findPlace').value.trim());
+      return word ? places.map((_, i) => i).filter(i => places[i].bands.length && [...places[i].name, ...nationNames(places[i].iso)].some(k => k && fold(k).includes(word))) : null;
+    };
+    const drawTowns = picked => {
+      const lands = new Map();
+      places.forEach((p, i) => { if (p.bands.length && (!picked || picked.includes(i))) lands.set(p.iso, [...(lands.get(p.iso) || []), i]); });
+      $('places').innerHTML = [...lands].sort((a, b) => crowd(b[1]) - crowd(a[1])).map(([iso, l]) => `<div class="land"><h3><button class="nation" type="button" data-iso="${iso}">${esc(country(iso))} <span>${crowd(l)}</span></button></h3>
+        <div class="towns">${l.sort((a, b) => rough(places[a]) - rough(places[b]) || places[b].bands.length - places[a].bands.length).map(town).join('')}</div></div>`).join('') || `<p>${t('noPlace')}</p>`;
+    };
+    let seekTimer = 0;
+    const seek = () => { const picked = sought(); drawTowns(picked); loadWorld(picked || []); };           // 地图飞到找到的地方
+    $('findPlace').addEventListener('input', () => { clearTimeout(seekTimer); seekTimer = setTimeout(() => { if (current === 'world') seek(); }, 200); });
+    const visit = iso => { const again = $('findPlace').value === country(iso); if (current !== 'world') go('world'); $('findPlace').value = again ? '' : country(iso); seek(); };
+    $('places').addEventListener('click', e => { const b = e.target.closest('.nation'); if (b) { visit(b.dataset.iso); if (matchMedia('(min-width:1000px)').matches) scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } });
     // list：选中的地点；空的就按国家列出所有城市
     const showWorld = list => {
       const known = places.reduce((n, p) => n + p.bands.length, 0), exact = places.reduce((n, p) => n + (rough(p) ? 0 : p.bands.length), 0);
       $('where').textContent = !list.length ? t('navWorld') : list.length === 1 ? placeName(list[0]) : `${placeName(list[0])} +${list.length - 1}`;
       $('whereNote').innerHTML = !list.length ? t('worldNote', known, exact, artists.length - known)
         : `${t('bands', list.reduce((n, i) => n + places[i].bands.length, 0))} · <a href="#world" data-to="world">${t('all')}</a>`;
-      const town = i => `<a href="#place-${places[i].id}" data-p="${i}"${rough(places[i]) ? ' class="rough"' : ''}>${esc(placeName(i))}${places[i].bands.length > 1 ? ` <b>${places[i].bands.length}</b>` : ''}</a>`;
-      if (list.length) {
-        $('places').innerHTML = list.map(i => `<div class="land">${list.length > 1 ? `<h3>${esc(placeName(i))} <span>${places[i].bands.length}</span></h3>` : ''}<ul class="locals">${places[i].bands.map(local).join('')}</ul></div>`).join('');
-      } else {
-        const lands = new Map();
-        places.forEach((p, i) => { if (p.bands.length) lands.set(p.iso, [...(lands.get(p.iso) || []), i]); });
-        const count = l => l.reduce((n, i) => n + places[i].bands.length, 0);
-        $('places').innerHTML = [...lands].sort((a, b) => count(b[1]) - count(a[1])).map(([iso, l]) => `<div class="land"><h3>${esc(country(iso))} <span>${count(l)}</span></h3>
-          <div class="towns">${l.sort((a, b) => rough(places[a]) - rough(places[b]) || places[b].bands.length - places[a].bands.length).map(town).join('')}</div></div>`).join('');
-      }
+      $('findPlace').hidden = !!list.length;
+      if (!list.length) return seek();
+      $('places').innerHTML = (list.length > 1 ? `<div id="chips">${list.map(town).join('')}</div>` : '') + list.map(i => `<div class="land">${list.length > 1 ? `<h3>${esc(placeName(i))} <span>${places[i].bands.length}</span></h3>` : ''}<ul class="locals">${places[i].bands.map(local).join('')}</ul></div>`).join('');
       loadWorld(list);
     };
 
@@ -132,21 +213,37 @@
       active = i;
       options().forEach((el, k) => { el.setAttribute('aria-selected', k === i); if (k === i) { el.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', el.id); } });
     };
+    // 除了乐队和歌，还能搜曲风、城市、国家、唱片。只列名字对得上的，不做容错，免得乱
+    const albumList = artists.flatMap((a, i) => a.albums.map(r => ({ i, r })));
+    const searchAlbums = createNameSearch(albumList.map(({ i, r }) => { const a = artists[i], title = bare(releases[r][0]); return { keys: [title, `${a.name} ${title}`, `${title} ${a.name}`], weight: a.heard + (releases[r][2] === 'album' ? 1e7 : 0) }; }), .7);
+    const spots = [...nations.map(iso => ({ iso, keys: nationNames(iso), n: crowd(places.map((_, i) => i).filter(i => places[i].iso === iso)) })),
+      ...places.flatMap((p, i) => p.bands.length && !rough(p) ? [{ i, keys: p.name, n: p.bands.length }] : [])];
+    const searchPlaces = createNameSearch(spots.map(x => ({ keys: x.keys, weight: x.n })), .65);
+    const tagList = [...new Set(artists.flatMap(a => a.tags))].map(zh => ({ zh, n: artists.filter(a => a.tags.includes(zh)).length }));
+    const searchTags = createNameSearch(tagList.map(x => ({ keys: I18N.names(x.zh), weight: x.n })), .65);
     const suggest = () => {
       cancel();
       if (!q.value.trim()) return close();
-      const people = searchArtists(q.value), list = search(q.value);
-      found = [...people.map(p => artists[p.artist].id), ...list.map(n => songs[n][0])];
-      const bands = people.map((p, i) => `<div id="hit${i}" role="option" data-i="${i}"${langOf(p.artist)}>${esc(artists[p.artist].name)}</div>`).join('');
-      hits.innerHTML = (bands && `<div class="bands">${bands}</div>`) + list.map((n, k) => { const s = songs[n], i = k + people.length;
-        return `<div id="hit${i}" role="option" data-i="${i}"><b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small></div>`;
-      }).join('') || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
+      const people = searchArtists(q.value), list = search(q.value), tags = searchTags(q.value, 2), spot = searchPlaces(q.value), records = searchAlbums(q.value, 2);
+      found = [];
+      const option = (hit, attr, html) => `<div id="hit${found.length}" role="option" data-i="${found.push(hit) - 1}"${attr}>${html}</div>`;
+      const group = (name, items, chips) => { const cat = `<div class="cat" aria-hidden="true">${name}</div>`; return items.length ? `<div role="group" aria-label="${name}">${chips ? `<div class="bands">${cat}${items.join('')}</div>` : cat + items.join('')}</div>` : ''; };
+      const count = n => `<span>${n}</span>`;
+      hits.innerHTML = group(t('secBands'), people.map(p => option({ id: artists[p.artist].id }, langOf(p.artist), esc(artists[p.artist].name))), true)
+        + group(t('secTags'), tags.map(({ n }) => option({ tag: tagList[n].zh }, '', esc(tag(tagList[n].zh)) + count(tagList[n].n))), true)
+        + group(t('secPlaces'), spot.map(({ n }) => { const x = spots[n]; return option(x.iso ? { iso: x.iso } : { id: 'place-' + places[x.i].id }, '', esc(x.iso ? country(x.iso) : placeName(x.i)) + count(x.n)); }), true)
+        + group(t('secAlbums'), records.map(({ n }) => { const { i, r } = albumList[n], [title, year, type] = releases[r];
+          return option({ id: artists[i].id, album: r }, '', `<b${langOf(i)}>${esc(bare(title))}</b><small${langOf(i)}>${esc([artists[i].name, year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · '))}</small>`); }))
+        + group(t('secSongs'), list.map(n => { const s = songs[n]; return option({ id: s[0] }, '', `<b${lang(s)}>${esc(s[1])}</b>${kind(s)}<small${lang(s)}>${esc(names(s))} · ${esc(detail(s))}</small>`); }))
+        || `<div class="none">${t('none', artists.length, songs.length)}</div>`;
       hits.hidden = false; hits.scrollTop = 0; q.setAttribute('aria-expanded', 'true');
+      $('said').textContent = found.length ? '' : hits.textContent;
       if (!found.length) return;
       // 默认选第一首歌；输入的就是乐队名、或者像乐队名而没有同名的歌时，选乐队
       const typed = fold(q.value), first = people[0], title = list.length && fold(songs[list[0]][1]);
       const wantsBand = first && (fold(artists[first.artist].name) === typed || first.likely && title !== typed);
-      mark(wantsBand || !list.length ? 0 : people.length);
+      const other = title === typed ? -1 : [...tags, ...spot, ...records].findIndex(x => x.exact);          // 输入的正好是曲风、地名或唱片名，又没有同名的歌
+      mark(wantsBand ? 0 : other >= 0 ? people.length + other : list.length ? found.length - list.length : 0);
     };
     const flush = () => { if (timer) suggest(); };
     const schedule = () => {
@@ -154,7 +251,12 @@
       if (!q.value.trim()) return close();
       timer = setTimeout(suggest, 120);
     };
-    const pick = i => { if (i in found) { close(); q.blur(); go(found[i]); } };
+    const pick = i => {
+      if (!(i in found)) return;
+      const hit = found[i];
+      close(); q.blur();
+      if (hit.tag) { q.value = ''; explore(hit.tag); } else if (hit.iso) { q.value = ''; $('findPlace').value = ''; visit(hit.iso); scrollTo(0, 0); } else go(hit.id, hit.album);
+    };
     q.addEventListener('input', schedule);
     q.addEventListener('focus', () => { q.select(); suggest(); });
     q.addEventListener('blur', close);
@@ -171,7 +273,7 @@
     hits.addEventListener('click', e => { const el = e.target.closest('[data-i]'); if (el) pick(+el.dataset.i); });
 
     // ── 歌曲页 ──
-    let current;                                                // 歌曲或艺人的 ID；首页是空字符串
+    let current, album;                                         // 歌曲或艺人的 ID，首页是空字符串；album 是艺人页上要标出的唱片
     const waiting = {};
     const load = k => SIMILAR[k] ? Promise.resolve(SIMILAR[k]) : waiting[k] ??= new Promise((ok, no) => {
       const el = document.createElement('script');
@@ -190,7 +292,8 @@
       if (!SIMILAR[k]) {
         $('msg').hidden = true;
         $('song').setAttribute('aria-busy', 'true');
-        $('list').innerHTML = loadingRows();
+        $('list').innerHTML = loadingRows(); $('saveAll').hidden = true;
+        const who = by(songs[n])[0]; haze.at(who, artists[who].near);
       }
       let data;
       try { data = await load(k); }
@@ -200,22 +303,24 @@
       for (let i = 0; i < flat.length; i += 3) {
         const s = songs[flat[i]], v = flat[i + 1];
         others.push(...by(s));
-        rows.push(`<li data-a="${by(s)[0]}"><div class="pt" style="--w:${v}%">${v}<i></i></div><div>
+        rows.push(`<li data-a="${by(s)[0]}"><div class="pt" role="img" aria-label="${t('score', v)}" style="--v:${v};--c:${map.color[artists[by(s)[0]].family]}">${v}<i></i></div><div>
           <a class="t" href="#${s[0]}"${lang(s)}>${esc(s[1])}${kind(s)}</a>
           <small>${by(s).map(band).join(' / ')} · <span${lang(s)}>${esc(detail(s))}</span></small>
-          <small class="why">${esc(I18N.reason(data.reasons[flat[i + 2]]))}</small>${songLinks(s)}</div></li>`);
+          <small class="why">${esc(I18N.reason(data.reasons[flat[i + 2]]))}</small>${songLinks(s)}</div>${keep(s[0])}</li>`);
       }
       $('msg').hidden = true;
       $('song').removeAttribute('aria-busy');
-      $('list').innerHTML = rows.join('');
-      map.focus(by(songs[n])[0], [...new Set(others)]);
+      $('list').innerHTML = rows.join(''); drawSaved();
+      focus(by(songs[n])[0], [...new Set(others)]);
     };
+    const name = text => { document.title = text ? `${text} – The Shoegaze Map` : 'The Shoegaze Map'; };
+    const slug = r => fold(bare(releases[r][0]));               // 唱片在网址里的写法；编号会随曲库更新变，名字不会
     const showSong = n => {
       const s = songs[n], who = by(s)[0];
-      $('title').textContent = s[1] + kind(s);
+      $('title').textContent = s[1] + kind(s); name(`${s[1]}${kind(s)} · ${names(s)}`);
       $('title').lang = artists[who].lang;
-      $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
-      $('heard').hidden = true;
+      $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}/${encodeURIComponent(slug(s[3]))}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
+      $('heard').hidden = $('tags').hidden = true; $('save').dataset.save = s[0];
       $('note').hidden = !!s[7];
       $('note').textContent = t('note');
       $('links').innerHTML = songLinks(s, t('song')) + albumLinks(s[3], names(s), t('album'));
@@ -229,15 +334,17 @@
       $('nPlaces').textContent = places.filter(p => p.bands.length && !rough(p)).length;
       $('nDirect').textContent = songs.filter(s => s[10]).length.toLocaleString('en');
       $('samples').innerHTML = SAMPLES.filter(id => songNo.has(id)).map(id => { const s = songs[songNo.get(id)]; return `<a href="#${id}"${lang(s)}>${esc(s[1])}<span class="who"> – ${esc(names(s))}</span></a>`; }).join('');
-      map.focus(-1, []);
+      name(''); focus(-1, []);
     };
 
     // ── 艺人页 ──
     const showArtist = i => {
       const a = artists[i], total = new Set(a.albums.flatMap(r => tracks[r])).size;
       $('msg').hidden = true; $('song').hidden = true; $('band').hidden = false; $('note').hidden = true;
-      $('title').textContent = a.name; $('title').lang = a.lang;
-      $('meta').innerHTML = esc(about(a)) + (a.place >= 0 ? ` · <a href="#place-${places[a.place].id}">${t('navWorld')}</a>` : '');
+      $('title').textContent = a.name; $('title').lang = a.lang; name(a.name); $('save').dataset.save = a.id;
+      $('meta').innerHTML = [esc(latin(a)), a.place >= 0 ? `<a href="#place-${places[a.place].id}">${esc(place(a))}</a>` : esc(place(a)), a.formed && t('formed', a.formed)].filter(Boolean).join(' · ');
+      $('tags').hidden = !a.tags.length;
+      $('tags').innerHTML = a.tags.map(zh => `<button type="button" data-tag="${esc(zh)}" title="${esc(t('tagHelp', tag(zh)))}">${esc(tag(zh))}</button>`).join('');
       $('heard').hidden = false; $('heard').innerHTML = heard(a);
       $('links').innerHTML = links('artist', a.name, a.links, t('artist'));
       $('near').innerHTML = a.near.map(band).join('');
@@ -245,37 +352,69 @@
       const plain = a.albums.map(r => bare(releases[r][0]));
       $('albums').innerHTML = a.albums.map((r, k) => { const [title, year, type] = releases[r];
         const twice = plain.indexOf(plain[k]) !== plain.lastIndexOf(plain[k]);       // 同名的两个版本，保留版次说明好区分
-        return `<li id="r${r}"><h4${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[year || t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h4>${albumLinks(r, a.name)}
-          <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a>`).join('')}</p></li>`;
+        return `<li id="r${r}"><div class="yr">${year || '—'}</div><div><h4${langOf(i)}>${esc(twice ? title : plain[k])} <span>${[!year && t('noYear'), t('kind')[type]].filter(Boolean).join(' · ')}</span></h4>${albumLinks(r, a.name)}
+          <p${langOf(i)}>${tracks[r].map(n => `<a href="#${songs[n][0]}">${esc(songs[n][1])}${kind(songs[n])}</a>`).join('')}</p></div></li>`;
       }).join('');
-      map.focus(i, a.near);
+      focus(i, a.near); drawSaved();
     };
 
     const render = () => {
-      const world = current === 'world' || placeNo.has(current);
+      const at = placesOf(current), world = !!at;
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
       $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
-      world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
+      if (world) { showWorld(at); name($('where').textContent); } else !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
     };
-    const show = id => { if (id !== current) { current = id; render(); } };
-    const go = (id, album) => {
-      show(id); location.hash = id; q.value = '';
-      const target = album !== undefined && $(`r${album}`);
+    let lastSound = '';                                         // 去世界地图之前看的歌或乐队，点“曲风地图”时回到它
+    const show = id => {
+      if (id === current) return;
+      if (document.querySelector('.full')) widen(false);
+      if ($('shelf').open) $('shelf').close();
+      current = id; album = undefined; $('findPlace').value = '';
+      if (!placesOf(id)) lastSound = id;
+      render();
+      if (id) develop(...placesOf(id) ? [document.querySelector('.side')] : [$('now'), main]);
+    };
+    const land = r => {                                         // 标出并滚到这张唱片；没有就回到页首
       document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
+      const target = r !== undefined && $(`r${r}`);
       if (target) { target.classList.add('mark'); target.scrollIntoView(); } else scrollTo(0, 0);
+    };
+    const go = (id, r) => {
+      show(id); album = r === undefined ? undefined : +r; location.hash = album === undefined ? id : `${id}/${encodeURIComponent(slug(album))}`; q.value = '';
+      land(album);
       if (id) $($('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
     };
-    const route = () => { const id = location.hash.slice(1); show(songNo.has(id) || artistNo.has(id) || placeNo.has(id) || id === 'world' ? id : ''); };
+    const route = () => {
+      let [id, record] = location.hash.slice(1).split('/');
+      try { id = decodeURIComponent(id); record = record && decodeURIComponent(record); } catch {}
+      const r = record && artistNo.has(id) ? artists[artistNo.get(id)].albums.find(r => slug(r) === record) : undefined, old = current, same = album !== undefined && r !== undefined && slug(album) === slug(r);
+      show(songNo.has(id) || artistNo.has(id) || placesOf(id) ? id : '');
+      if (r !== undefined && !(old === current && same)) { album = r; land(r); }
+    };
     addEventListener('hashchange', route);
-    document.addEventListener('click', e => {
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('button');
+      if (b?.dataset.save) return saved.toggle(b.dataset.save);
+      if (b?.dataset.tag) return explore(b.dataset.tag);
+      if (b?.matches('.toSaved')) { $('shelf').showModal(); document.body.style.overflow = 'hidden'; return drawSaved(); }
+      if (b?.matches('.lucky')) return lucky();
+      if (b?.matches('.share')) {
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({ title: document.title, url: location.href }).catch(() => {});
+        return toast(t(await copy(location.href) ? 'copied' : 'notCopied'));
+      }
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
+      if ($('shelf').open) $('shelf').close();
+      if (document.querySelector('.full')) widen(false);
       const to = a.dataset.to;                                 // 首页的三块说明：去搜索框、去地图、打开一首示例
       if (to === 'q') q.focus();
-      else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
-      else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+      else if (to === 'world') go('world');
+      else if (to === 'map') {                                  // 首页往下滚到地图；别的页面全屏打开，关掉还在原来那首歌
+        if (placesOf(current)) go(lastSound);
+        if (current) widen(true); else $('map').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+      }
       else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
@@ -286,31 +425,89 @@
       $('near').addEventListener(on, e => { const a = e.target.closest('a'); if (a) map.hint(artistNo.get(a.hash.slice(1))); });
       $('near').addEventListener(off, () => map.hint(-1));
     }
+    // 随便来一首：只挑有声音数据、能直达 Apple Music 的，推荐更准，也马上能听；在世界地图上就随便去一座城市
+    const lucky = () => {
+      const pool = placesOf(current) ? places.filter(p => p.bands.length && !rough(p)).map(p => 'place-' + p.id) : songs.filter(s => s[7] && s[10] && !s[6]).map(s => s[0]);
+      let id; do id = pool[Math.floor(Math.random() * pool.length)]; while (id === current);
+      go(id);
+    };
 
     // ── 地图上的按钮 ──
+    let opener = null;
     const widen = (on, box = $('map')) => {
+      const was = document.querySelector('.full');
+      document.querySelectorAll('[data-behind]').forEach(el => { el.inert = false; delete el.dataset.behind; });
+      if (on) for (let el = box; el !== document.body; el = el.parentElement) for (const x of el.parentElement.children) if (x !== el && !x.matches('script,dialog,#toast')) { x.inert = true; x.dataset.behind = ''; }      // 全屏时按 Tab 不会跑到后面去
+      if (on && !was) opener = document.activeElement;
       for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) {
         const full = on && frame === box;
         frame.classList.toggle('full', full); button.title = t(full ? 'narrow' : 'widen'); button.setAttribute('aria-label', button.title);
       }
       document.body.style.overflow = on ? 'hidden' : '';
+      if (on && !was) (box === $('map') ? $('wide') : $('gwide')).focus({ preventScroll: true });
+      else if (!on && was) opener?.focus({ preventScroll: true });
     };
+    $('peek').onclick = () => widen(true);
     for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
-    addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.querySelector('.full')) widen(false);
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || $('shelf').open || e.target.closest?.('input,textarea')) return;
+      e.preventDefault(); if (document.querySelector('.full')) widen(false); q.focus();
+    });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe?.zoom(1.9); $('gout').onclick = () => globe?.zoom(1 / 1.9); $('gwhole').onclick = () => globe?.whole();
+    // 筛选：大类、年代、曲风可以叠加。年代看的是发过唱片的年代，不是成立年份，后者有四成乐队不知道
+    const only = { family: '', era: 0, tag: '' }, ERAS = [1980, 1990, 2000, 2010, 2020];
+    const decades = artists.map(a => new Set(a.albums.map(r => Math.floor((releases[r][1] || 0) / 10) * 10)));
+    let picked = null, listed = false, byName = false;
+    const FAMILY = { shoegaze: ['shoegaze', '#c2487f'], dream_pop: ['dreamPop', '#3f74d6'], other: ['other', '#b07a12'], '': ['', '#8b8496'] };
+    const drawKey = () => {
+      $('key').querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === only.family));
+      $('eras').innerHTML = (I18N.lang === 'en' ? '' : `<em aria-hidden="true">${t('era')}</em>`) + ERAS.map(d => `<button type="button" data-d="${d}" aria-pressed="${d === only.era}" title="${t('eraHelp', d)}" aria-label="${t('eraHelp', d)}">${t('eraShort', d)}</button>`).join('');
+      $('unfilter').hidden = !picked; if (picked) { $('unfilter').textContent = `${t('bands', picked.size)} ×`; $('unfilter').setAttribute('aria-label', t('unfilter', picked.size)); }
+      const words = [only.tag && tag(only.tag), only.family && !only.tag && t(FAMILY[only.family][0]), only.era && t('eraName', only.era)].filter(Boolean);
+      if (words.length) $('mark').innerHTML = words.map(esc).join('<br>');       // 地图底下的大字；取消筛选时先淡出，字留着
+      $('mark').classList.toggle('on', !!words.length);
+      $('asMap').setAttribute('aria-pressed', !listed); $('asList').setAttribute('aria-pressed', listed);
+      drawRoll();
+    };
+    const drawRoll = () => {
+      $('roll').hidden = !listed; $('roll').parentElement.classList.toggle('list', listed); $('sky').inert = listed;
+      if (!listed) return;
+      const some = artists.map((_, i) => i).filter(i => !picked || picked.has(i));
+      some.sort(byName ? (a, b) => artists[a].name.localeCompare(artists[b].name, I18N.locale) : (a, b) => artists[b].heard - artists[a].heard);
+      $('roll').innerHTML = `<div class="by" role="group" aria-label="${t('order')}"><button type="button" data-by="" aria-pressed="${!byName}">${t('byHeard')}</button><button type="button" data-by="1" aria-pressed="${byName}">${t('byName')}</button></div><ul>${some.map(i => { const a = artists[i];
+        return `<li><a href="#${a.id}"><i style="background:${FAMILY[a.family][1]}"></i><span><strong${langOf(i)}>${esc(a.name)}</strong><small>${esc([latin(a), place(a)].filter(Boolean).join(' · ') || t('list', a.tags.slice(0, 2).map(tag)))}</small></span>${a.heard ? `<b title="${esc(heard(a).replace(/<[^>]+>/g, ''))}">${a.heard.toLocaleString('en')}</b>` : ''}</a></li>`; }).join('')}</ul>`;
+    };
+    const sift = change => {
+      Object.assign(only, change);
+      picked = only.family || only.era || only.tag ? new Set(artists.map((_, i) => i).filter(i => (!only.family || artists[i].family === only.family) && (!only.era || decades[i].has(only.era)) && (!only.tag || artists[i].tags.includes(only.tag)))) : null;
+      map.filter(picked); if (picked) map.whole();
+      drawKey(); if (listed) $('roll').scrollTop = 0;
+    };
+    const explore = zh => {                                     // 全屏看一种曲风的所有乐队
+      if (placesOf(current)) go(lastSound);
+      widen(true); sift({ family: '', era: 0, tag: zh });
+    };
     $('key').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      $('key').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
-      map.filter(on ? b.dataset.f : ''); if (on) map.whole();
+      if (b.id === 'unfilter') { sift({ family: '', era: 0, tag: '' }); $('wide').focus({ preventScroll: true }); }
+      else if (b.dataset.d) { sift({ era: +b.dataset.d === only.era ? 0 : +b.dataset.d }); $('eras').querySelector(`[data-d="${b.dataset.d}"]`).focus({ preventScroll: true }); }
+      else sift({ family: b.dataset.f === only.family ? '' : b.dataset.f });
     });
+    $('asMap').onclick = () => { listed = false; drawKey(); }; $('asList').onclick = () => { listed = true; drawKey(); };
+    $('roll').addEventListener('click', e => { const b = e.target.closest('[data-by]'); if (b) { byName = !!b.dataset.by; drawRoll(); $('roll').querySelector('[aria-pressed=true]').focus(); } });
 
     try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}
     fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });
-    I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
-    route();
+    I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); drawKey(); drawSaved(); if (box) widen(true, box); };
+    drawKey(); drawSaved(); route();
+    if (!current && !calm() && 'IntersectionObserver' in window) {
+      map.wait();
+      const look = new IntersectionObserver(([e]) => { if (e.isIntersecting) { look.disconnect(); map.dawn(); } }, { threshold: .15 });
+      look.observe($('sky'));
+    }
     if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
 
     // 网页更新时保留正在输入的文字

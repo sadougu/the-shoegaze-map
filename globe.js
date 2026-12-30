@@ -94,7 +94,10 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
     ctx.beginPath(); ctx.rect(0, 0, world.scale, world.scale); ctx.clip();
     ctx.lineJoin = 'round'; ctx.lineWidth = 7 / k; ctx.strokeStyle = '#ffffff4d'; ctx.stroke(land);          // 近岸的浅水
     ctx.fillStyle = '#eceae6'; ctx.fill(land, 'evenodd');
-    ctx.save(); ctx.clip(land, 'evenodd'); ctx.setTransform(d, 0, 0, d, 0, 0); terrain(ctx, d); ctx.restore();
+    ctx.save(); ctx.clip(land, 'evenodd'); ctx.setTransform(d, 0, 0, d, 0, 0); terrain(ctx, d);
+    ctx.setTransform(d * k, 0, 0, d * k, d * (v.sx(0) + EDGE), d * (v.sy(0) + EDGE));      // 把地形的绿和黄往网站的粉紫上靠
+    ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .5; ctx.fillStyle = '#c3a6cf'; ctx.fillRect(0, 0, world.scale, world.scale);
+    ctx.restore();
     const far = v.zoomed() < 2.5;                          // 看全图时线画细一点，免得群岛糊成一片
     ctx.lineWidth = (far ? .5 : .9) / k; ctx.strokeStyle = far ? '#8f82a8' : '#85759f'; ctx.stroke(land);
     ctx.lineWidth = .8 / k; ctx.strokeStyle = '#7564928c'; ctx.stroke(borders);
@@ -106,6 +109,10 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
 
     gather();
     const on = g => g.all.some(i => chosen.has(i)), seen = groups.map((g, i) => ({ ...g, i })).filter(g => g.x > -40 && g.y > -40 && g.x < W + 40 && g.y < H + 40);
+    for (const g of seen) if (places[g.all[0]].level === 'city' && (!chosen.size || on(g))) {      // 城市像夜里的灯，晕开一圈光
+      const r = size(g.n) * 2.6, halo = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, r);
+      halo.addColorStop(0, '#d2558f80'); halo.addColorStop(1, '#d2558f00'); ctx.fillStyle = halo; ctx.fillRect(g.x - r, g.y - r, 2 * r, 2 * r);
+    }
     for (const g of [...seen].reverse()) {
       const r = size(g.n), solid = places[g.all[0]].level === 'city', bright = !chosen.size || on(g);
       ctx.globalAlpha = bright ? 1 : .45;

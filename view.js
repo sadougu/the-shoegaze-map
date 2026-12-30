@@ -2,6 +2,7 @@
 //   options.draw(ctx, view)   画一帧；options.hit(x, y) -> 编号或 -1；options.onPick(编号)
 //   options.area              内容的范围 { x0, y0, x1, y1 }；options.home(W, H) -> 看全图时的比例；options.deepest 最多放大几倍
 //   options.aim() -> 镜头     自动取景；读者自己拖动或缩放后不再自动
+//   options.corner            左上角按钮占的宽度，那里不写字
 function createView(options) {
   const { box, canvas, tip, legend, area, deepest } = options;
   const ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -35,7 +36,7 @@ function createView(options) {
     const d = devicePixelRatio || 1;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, v.W, v.H);                         // 底图是 CSS 里的水面
-    v.placed = [{ x: v.W - 62, y: 0, w: 62, h: 215, i: -1 }, { x: 0, y: v.H - v.keep, w: v.W, h: v.keep, i: -1 }];
+    v.placed = [{ x: v.W - 62, y: 0, w: 62, h: 215, i: -1 }, { x: 0, y: v.H - v.keep, w: v.W, h: v.keep, i: -1 }, { x: 0, y: 0, w: options.corner?.() || 0, h: 52, i: -1 }];
     options.draw(ctx, v);
   }
 
