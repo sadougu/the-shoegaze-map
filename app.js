@@ -100,14 +100,16 @@
     };
 
     // ── 搜索 ──
-    let found = [], active = 0;
+    let found = [], active = 0, timer = 0;
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = 0; } };
     const options = () => [...hits.querySelectorAll('[role=option]')];
-    const close = () => { hits.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
+    const close = () => { cancel(); hits.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
     const mark = i => {
       active = i;
       options().forEach((el, k) => { el.setAttribute('aria-selected', k === i); if (k === i) { el.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', el.id); } });
     };
     const suggest = () => {
+      cancel();
       if (!q.value.trim()) return close();
       const people = searchArtists(q.value), list = search(q.value);
       found = [...people.map(p => artists[p.artist].id), ...list.map(n => songs[n][0])];
@@ -122,16 +124,22 @@
       const wantsBand = first && (fold(artists[first.artist].name) === typed || first.likely && title !== typed);
       mark(wantsBand || !list.length ? 0 : people.length);
     };
+    const flush = () => { if (timer) suggest(); };
+    const schedule = () => {
+      cancel();
+      if (!q.value.trim()) return close();
+      timer = setTimeout(suggest, 120);
+    };
     const pick = i => { if (i in found) { close(); q.blur(); go(found[i]); } };
-    q.addEventListener('input', suggest);
+    q.addEventListener('input', schedule);
     q.addEventListener('focus', () => { q.select(); suggest(); });
     q.addEventListener('blur', close);
     q.addEventListener('keydown', e => {
       if (e.isComposing || e.keyCode === 229) return;          // 输入法选字时的回车不算
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-      if (step && hits.hidden) { e.preventDefault(); suggest(); }
+      if (step && (hits.hidden || timer)) { e.preventDefault(); suggest(); }
       else if (step && found.length) { e.preventDefault(); mark((active + step + found.length) % found.length); }
-      else if (e.key === 'Enter' && !hits.hidden) { e.preventDefault(); pick(active); }
+      else if (e.key === 'Enter') { flush(); if (!hits.hidden) { e.preventDefault(); pick(active); } }
       else if (e.key === 'Escape') close();
     });
     hits.addEventListener('mousedown', e => e.preventDefault());   // 点选时不让输入框先失焦
@@ -270,7 +278,6 @@
     I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
     route();
     if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
-    setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
 
     // 网页更新时保留正在输入的文字
     window.claude?.hot?.snapshot(() => ({ q: q.value }));
