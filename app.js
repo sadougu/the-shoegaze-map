@@ -63,7 +63,7 @@
     const albumLinks = (r, who, title) => links('album', `${who} ${bare(releases[r][0])}`, releases[r][3], title);
 
     const map = createMap({
-      box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), artists, regions, regionName: I18N.region,
+      box: $('map'), canvas: $('sky'), tip: $('tip'), legend: $('key'), status: $('mapStatus'), artists, regions, regionName: I18N.region,
       describe: i => [artists[i].name, about(artists[i], 3), heard(artists[i]).replace(/<[^>]+>/g, '')],
       onPick: i => { widen(false); go(artists[i].id); }
     });
@@ -71,7 +71,7 @@
     // ── 世界地图页 ──
     const placeNo = new Map(places.map((p, i) => ['place-' + p.id, i]));
     const globe = createGlobe({
-      box: $('globeBox'), canvas: $('globe'), tip: $('gtip'), legend: $('gkey'), world: WORLD, relief: RELIEF, places, name: placeName,
+      box: $('globeBox'), canvas: $('globe'), tip: $('gtip'), legend: $('gkey'), status: $('globeStatus'), world: WORLD, relief: RELIEF, places, name: placeName,
       describe: (list, title) => {
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
         return [`${title} · ${t('bands', all.length)}`, few + (all.length > 6 ? ' ' + t('more', all.length) : '')];
@@ -262,7 +262,10 @@
       if (!b) return;
       const on = b.getAttribute('aria-pressed') !== 'true';
       $('key').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
-      map.filter(on ? b.dataset.f : ''); if (on) map.whole();
+      const genre = on ? b.dataset.f : '';
+      map.filter(genre); if (on) map.whole();
+      const count = genre ? artists.filter(a => a.family === genre).length : artists.length;
+      $('mapStatus').textContent = genre ? t('filterOn', b.textContent.trim(), count) : t('filterOff', count);
     });
 
     try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}

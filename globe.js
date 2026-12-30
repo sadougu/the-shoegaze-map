@@ -2,7 +2,7 @@
 // 目录在 relief.js（build_relief.py 生成），城市坐标在 ATLAS.places。
 // 圆越大乐队越多；离得太近、画不下的城市先合成一个圆，放大后自动分开。空心圆表示只知道国家或州省。
 // createGlobe(...) -> { show(地点编号数组), hint(地点编号或 -1), zoom(倍数), whole() }
-function createGlobe({ box, canvas, tip, legend, world, relief, places, name, describe, onPick }) {
+function createGlobe({ box, canvas, tip, legend, status, world, relief, places, name, describe, onPick }) {
   const PLUM = '#5e4a80', ROSE = '#b0467c';
   const size = n => (4 + 2.7 * Math.sqrt(n)) * Math.min(1, Math.max(.72, v.W / 760));      // 窄屏上小一点
   const order = places.map((_, i) => i).filter(i => places[i].bands.length)
@@ -115,9 +115,16 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
         ctx.fillStyle = solid ? '#fff' : ROSE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `700 ${Math.min(17, 9.5 + r * .28)}px "Hanken Grotesk",sans-serif`; ctx.fillText(g.n, g.x, g.y + .5); ctx.textAlign = 'start';
       }
-      if (on(g) || g.i === v.hover || g.all.includes(hinted)) { ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(g.x, g.y, r + 4, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 2.5; ctx.stroke(); }
+      if (on(g) || g.i === v.hover || g.all.includes(hinted)) {
+        ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(g.x, g.y, r + 4, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 2.5; ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
+    if (v.keyboard && v.hover >= 0 && groups[v.hover]) {
+      const g = groups[v.hover], r = size(g.n);
+      ctx.beginPath(); ctx.arc(g.x, g.y, r + 5.5, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(g.x, g.y, r + 5.5, 0, 7); ctx.strokeStyle = '#241936'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
     const taken = g => { const r = size(g.n); v.placed.push({ x: g.x - r, y: g.y - r, w: 2 * r, h: 2 * r, i: -1 }); };        // 名字不压在圆上
     const write = (g, must) => v.label({ text: title(g), x: g.x, y: g.y, r: size(g.n), i: g.i, size: 13 + Math.min(4, Math.sqrt(g.n) * .6), weight: on(g) ? 700 : g.n > 5 ? 600 : 400, must, faint: chosen.size && !on(g) });
     // 选中的和最大的几个先写，可以压到旁边的小圆；其余的等小圆占好位置再写
@@ -132,11 +139,15 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
     if (over >= 0) return over;
     return v.placed.find(p => p.i >= 0 && x >= p.x - 3 && x <= p.x + p.w + 3 && y >= p.y - 4 && y <= p.y + p.h + 4)?.i ?? -1;
   }
+  function nodes() {
+    if (v.W) gather();
+    return groups.map((g, i) => ({ i, x: g.x, y: g.y, wx: places[g.all[0]].x, wy: places[g.all[0]].y }));
+  }
   const points = list => [...list].map(i => [places[i].x, places[i].y]);
   // 选中的地点：放大到看得清周围，但不至于只剩一片空白；太近分不开的一组继续放大
   const aim = () => chosen.size ? v.fit(points(chosen), chosen.size > 1 ? 60 : places[[...chosen][0]].level === 'city' ? 16 : 4) : v.whole();
   const v = createView({
-    box, canvas, tip, legend, draw, hit, aim, deepest: 70,
+    box, canvas, tip, legend, status, draw, hit, nodes, aim, deepest: 70,
     describe: i => describe(groups[i].all, title(groups[i])), onPick: i => onPick([...groups[i].all]),
     area: { x0: 0, y0: world.top, x1: 1, y1: world.bottom }, home: (W, H) => Math.max(W, Math.min(H * 1.15, (W - 44) / .72))      // 窄屏放大一点，但洛杉矶到东京都要看得见
   });

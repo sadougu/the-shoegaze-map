@@ -1,6 +1,6 @@
 // 乐队地图：一块可以拖动、缩放的画布。位置在 build_map.py 里算好，这里只负责画；镜头和点选在 view.js。
 // createMap(...) -> { focus(艺人, 相关艺人), hint(艺人或 -1), filter(曲风), zoom(倍数), whole() }
-function createMap({ box, canvas, tip, legend, artists, regions, regionName, describe, onPick }) {
+function createMap({ box, canvas, tip, legend, status, artists, regions, regionName, describe, onPick }) {
   const COLOR = { shoegaze: '#c2487f', dream_pop: '#3f74d6', other: '#b07a12', '': '#8b8496' };
   const PLUM = '#5e4a80';
   const top = Math.log10(Math.max(...artists.map(a => a.heard)) + 10);
@@ -50,6 +50,10 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
     ctx.globalAlpha = 1;
     for (const i of new Set([centre, hinted, v.hover])) if (i >= 0) {
       ctx.beginPath(); ctx.arc(px(i), py(i), radius(i) + 4, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 2.5; ctx.stroke();
+      if (v.keyboard && i === v.hover) {
+        ctx.beginPath(); ctx.arc(px(i), py(i), radius(i) + 5.5, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(px(i), py(i), radius(i) + 5.5, 0, 7); ctx.strokeStyle = '#241936'; ctx.lineWidth = 2.5; ctx.stroke();
+      }
     }
 
     const label = (i, size, weight, must) => v.label({ text: artists[i].name, x: px(i), y: py(i), r: radius(i), i, size, weight, must, faint: !lit(i) });
@@ -79,9 +83,17 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
     artists.forEach((_, i) => { const d = Math.hypot(px(i) - x, py(i) - y); if (d < near) { near = d; best = i; } });
     return best;
   }
+  function nodes() {
+    const list = [];
+    for (const i of order) {
+      if (only && artists[i].family !== only) continue;
+      list.push({ i, x: px(i), y: py(i), wx: artists[i].xy[0], wy: artists[i].xy[1] });
+    }
+    return list;
+  }
   const aim = () => centre < 0 ? v.whole() : v.fit(points([centre, ...related]), 3);
   const v = createView({
-    box, canvas, tip, legend, describe, onPick, draw, hit, aim, deepest: 9,
+    box, canvas, tip, legend, status, describe, onPick, draw, hit, nodes, aim, deepest: 9,
     area: { x0: 0, y0: 0, x1: 1, y1: 1 }, home: (W, H, keep) => Math.min(W - 24, H - 24 - keep)
   });
 
@@ -92,7 +104,7 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
       centre = i; related = new Set(next); hinted = -1; v.goTo(aim);
     },
     hint(i) { if (hinted !== i) { hinted = i; v.redraw(); } },
-    filter(name) { only = name; v.redraw(); },
+    filter(name) { only = name; v.clear(); v.redraw(); },
     zoom: v.zoom, whole() { v.goTo(v.whole); }
   };
 }

@@ -15,12 +15,14 @@ const I18N = (() => {
       tile3: '可直达 Apple Music', tile3x: 'YouTube Music 和 Bandcamp 打开搜索结果',
       mapLead: '每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。',
       navSound: '曲风地图', navWorld: '世界地图', tile4x: '看乐队来自哪些城市；点城市看当地乐队',
-      worldHelp: '世界地图：按城市标出乐队。方向键移动，加减号缩放；旁边的列表有同样的内容。',
+      mapRole: '交互式曲风地图', worldRole: '交互式世界地图',
+      worldHelp: '世界地图：按城市标出乐队。方向键在城市间移动，回车或空格打开，Shift 加方向键平移，加减号缩放，0 重置视野，Home/End 跳到首尾，Esc 取消选中；旁边的列表有同样的内容。',
       worldNote: (c, p, x) => `${c} 支乐队的地点，其中 ${p} 支精确到城市。点圆或下面的城市，看当地有哪些乐队。${x ? `另有 ${x} 支地点不明。` : ''}`,
       keyCity: '城市', keyRough: '只知道国家或州省', keySize: '圆越大，乐队越多', bands: n => `${n} 支乐队`, all: '看所有城市',
       rough: '（具体城市不详）', basis: { based: '所在地', formed: '成立地', born: '出生地' }, more: n => `等 ${n} 支`,
       ask: '输入歌名或艺人', matches: '匹配的艺人和歌', loading: '载入中',
-      mapHelp: '曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。',
+      mapHelp: '曲风地图：曲风相近的乐队排在一起。方向键在乐队间移动，回车或空格打开，Shift 加方向键平移，加减号缩放，0 重置视野，Home/End 跳到首尾，Esc 取消选中；也可以用搜索框找乐队。',
+      filterOn: (name, n) => `已筛选${name}：${n} 支乐队`, filterOff: n => `已取消筛选：显示全部 ${n} 支乐队`,
       widen: '全屏看地图', narrow: '退出全屏', zoomIn: '放大', zoomOut: '缩小', whole: '看全图',
       shoegaze: '自赏', dreamPop: '梦幻流行', other: '其他曲风', scale: '越近越相似，点越大听众越多',
       similar: '最相似的歌', fresh: '排除同一艺人', near: '相近的乐队',
@@ -44,12 +46,14 @@ const I18N = (() => {
       tile3: 'Direct to Apple Music', tile3x: 'YouTube Music and Bandcamp open their search results',
       mapLead: 'Each dot is a band, and the more alike two bands are, the closer they sit. Drag, zoom, and click a band to see its records and its neighbours.',
       navSound: 'Sound map', navWorld: 'World map', tile4x: 'See which cities bands come from. Click a city for its bands',
-      worldHelp: 'World map with bands placed by city. Arrow keys move, plus and minus zoom. The list beside it has the same content.',
+      mapRole: 'Interactive sound map', worldRole: 'Interactive world map',
+      worldHelp: 'World map with bands placed by city. Arrow keys step between cities, Enter or Space opens a city, Shift+Arrow pans, plus and minus zoom, 0 resets view, Home and End jump to first or last visible city, Escape clears selection. The list beside it has the same content.',
       worldNote: (c, p, x) => `Where ${c} bands come from; ${p} are placed to the city. Click a circle, or a city below, to see its bands.${x ? ` The location of ${x} more is unknown.` : ''}`,
       keyCity: 'City', keyRough: 'Only country or region known', keySize: 'Bigger = more bands', bands: n => plural(n, 'band'), all: 'Show all cities',
       rough: ' (city unknown)', basis: { based: 'based here', formed: 'formed here', born: 'born here' }, more: n => `and more, ${n} in all`,
       ask: 'Song or artist', matches: 'Matching artists and songs', loading: 'Loading',
-      mapHelp: 'Sound map: bands that sound alike sit together. Arrow keys move, plus and minus zoom. You can also find a band with the search box.',
+      mapHelp: 'Sound map: bands that sound alike sit together. Arrow keys step between bands, Enter or Space opens a band, Shift+Arrow pans, plus and minus zoom, 0 resets view, Home and End jump to first or last visible band, Escape clears selection. You can also find a band with the search box.',
+      filterOn: (name, n) => `Filtered to ${name}: ${plural(n, 'band')}`, filterOff: n => `Filter cleared: showing all ${plural(n, 'band')}`,
       widen: 'Open the map full screen', narrow: 'Close full screen', zoomIn: 'Zoom in', zoomOut: 'Zoom out', whole: 'Show the whole map',
       shoegaze: 'Shoegaze', dreamPop: 'Dream pop', other: 'Other genres', scale: 'Closer = more alike, bigger = more listeners',
       similar: 'Most similar songs', fresh: 'Hide same artist', near: 'Similar bands',
@@ -73,12 +77,14 @@ const I18N = (() => {
       tile3: 'Apple Music へ直行', tile3x: 'YouTube Music と Bandcamp は検索結果を開きます',
       mapLead: '点のひとつひとつがバンドです。似ているほど近くに並んでいます。動かして、拡大して、気になるバンドを押すと作品と近いバンドが見られます。',
       navSound: '音の地図', navWorld: '世界地図', tile4x: 'バンドの出身都市がわかります。都市を押すと地元のバンド一覧',
-      worldHelp: '世界地図：バンドを都市ごとに表示しています。矢印キーで移動、プラスとマイナスで拡大・縮小。横の一覧にも同じ内容があります。',
+      mapRole: 'インタラクティブな音の地図', worldRole: 'インタラクティブな世界地図',
+      worldHelp: '世界地図：バンドを都市ごとに表示しています。矢印キーで都市間を移動、EnterまたはSpaceで開く、Shift+矢印キーで移動、プラスとマイナスで拡大・縮小、0で全体表示、Home/Endで最初と最後に移動、Escで選択解除。横の一覧にも同じ内容があります。',
       worldNote: (c, p, x) => `${c}組の場所を表示しています。そのうち${p}組は都市までわかっています。円か下の都市を押すと、地元のバンドが見られます。${x ? `ほかに${x}組は場所が不明です。` : ''}`,
       keyCity: '都市', keyRough: '国や州だけ判明', keySize: '円が大きいほどバンドが多い', bands: n => `${n}組`, all: 'すべての都市を見る',
       rough: '（都市は不明）', basis: { based: '拠点', formed: '結成地', born: '出身地' }, more: n => `ほか、計${n}組`,
       ask: '曲名・アーティスト名を入力', matches: '一致するアーティストと曲', loading: '読み込み中',
-      mapHelp: '音の地図：曲調の近いバンドが集まっています。矢印キーで移動、プラスとマイナスで拡大・縮小。検索欄からもバンドを探せます。',
+      mapHelp: '音の地図：曲調の近いバンドが集まっています。矢印キーでバンド間を移動、EnterまたはSpaceで開く、Shift+矢印キーで移動、プラスとマイナスで拡大・縮小、0で全体表示、Home/Endで最初と最後に移動、Escで選択解除。検索欄からもバンドを探せます。',
+      filterOn: (name, n) => `${name}で絞り込み：${n}組`, filterOff: n => `絞り込みを解除：全${n}組を表示`,
       widen: 'マップを全画面で見る', narrow: '全画面を閉じる', zoomIn: '拡大', zoomOut: '縮小', whole: '全体を表示',
       shoegaze: 'シューゲイザー', dreamPop: 'ドリームポップ', other: 'その他', scale: '近いほど似ていて、点が大きいほどリスナーが多い',
       similar: 'よく似ている曲', fresh: '同じアーティストを除く', near: '近いバンド',
@@ -160,6 +166,9 @@ const I18N = (() => {
       el.setAttribute('aria-label', text);
       if (el.matches('input')) el.placeholder = text;
       if (el.matches('button')) el.title = text;
+    });
+    document.querySelectorAll('[data-roledesc]').forEach(el => {
+      el.setAttribute('aria-roledescription', api.t(el.dataset.roledesc));
     });
     document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   }

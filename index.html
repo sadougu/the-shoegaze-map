@@ -19,6 +19,7 @@
 html{color-scheme:light;background:#dfdcec}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;color-scheme:light}
 :lang(ja){--sans:"Hanken Grotesk","Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;--serif:Georgia,Gelasio,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
@@ -261,7 +262,8 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 <section id="map" data-label="navSound" aria-label="曲风地图">
   <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
   <div class="in">
-    <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
+    <canvas id="sky" tabindex="0" role="application" data-roledesc="mapRole" aria-roledescription="交互式曲风地图" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键在乐队间移动，回车或空格打开，Shift 加方向键平移，加减号缩放，0 重置视野，Home/End 跳到首尾，Esc 取消选中；也可以用搜索框找乐队。"></canvas>
+    <div id="mapStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="tools">
       <button id="wide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button id="in" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -285,7 +287,8 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
     <div id="places"></div>
   </div>
   <div class="frame" id="globeBox"><div class="in">
-    <canvas id="globe" tabindex="0" role="img" data-label="worldHelp" aria-label="世界地图"></canvas>
+    <canvas id="globe" tabindex="0" role="application" data-roledesc="worldRole" aria-roledescription="交互式世界地图" data-label="worldHelp" aria-label="世界地图"></canvas>
+    <div id="globeStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="tools">
       <button id="gwide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button id="gin" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>

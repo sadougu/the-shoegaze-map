@@ -3,10 +3,10 @@
 //   options.area              内容的范围 { x0, y0, x1, y1 }；options.home(W, H) -> 看全图时的比例；options.deepest 最多放大几倍
 //   options.aim() -> 镜头     自动取景；读者自己拖动或缩放后不再自动
 function createView(options) {
-  const { box, canvas, tip, legend, area, deepest } = options;
+  const { box, canvas, tip, legend, status, area, deepest } = options;
   const ctx = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const v = { W: 0, H: 0, keep: 56, home: 500, cam: { x: .5, y: .5, k: 500 }, hover: -1, placed: [] };
-  let pending = 0, flight = 0, goal = null;
+  const v = { W: 0, H: 0, keep: 56, home: 500, cam: { x: .5, y: .5, k: 500 }, hover: -1, keyboard: false, placed: [] };
+  let pending = 0, flight = 0, goal = null, focused = null;
 
   v.sx = x => (x - v.cam.x) * v.cam.k + v.W / 2;
   v.sy = y => (y - v.cam.y) * v.cam.k + v.H / 2;
@@ -53,6 +53,7 @@ function createView(options) {
       const t = Math.min(1, (now - t0) / 450), e = 1 - (1 - t) ** 3;
       v.cam = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, k: from.k * (to.k / from.k) ** e };
       v.redraw();
+      if (v.keyboard && v.hover >= 0 && focused) placeTip(v.sx(focused.wx), v.sy(focused.wy));
       if (t < 1) flight = requestAnimationFrame(step);
     };
     flight = requestAnimationFrame(step);
@@ -68,15 +69,75 @@ function createView(options) {
   v.goTo = next => { goal = next; if (v.W) fly(next()); };  // next 是函数：窗口大小变了会重新取景
   v.zoom = f => { goal = null; fly(zoom(f)); };
 
-  // ── 指针 ──
+  // ── 指针与键盘游标 ──
   const at = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  function point(i, x = 0, y = 0) {
-    if (i !== v.hover) { v.hover = i; canvas.style.cursor = i >= 0 ? 'pointer' : ''; v.redraw(); }
-    tip.hidden = i < 0;
-    if (i < 0) return;
-    options.describe(i).forEach((text, k) => { tip.children[k].textContent = text; });
+  function placeTip(x, y) {
     tip.style.left = Math.max(8, Math.min(x + 14, v.W - tip.offsetWidth - 8)) + 'px';
-    tip.style.top = (y + 20 + tip.offsetHeight > v.H ? y - tip.offsetHeight - 12 : y + 20) + 'px';
+    tip.style.top = Math.max(8, y + 20 + tip.offsetHeight > v.H ? y - tip.offsetHeight - 12 : y + 20) + 'px';
+  }
+  function point(i, x = 0, y = 0, fromKey = false) {
+    const kb = i >= 0 && fromKey;
+    if (i !== v.hover || kb !== v.keyboard) {
+      v.hover = i; v.keyboard = kb;
+      canvas.style.cursor = i >= 0 ? 'pointer' : '';
+      v.redraw();
+    }
+    if (i < 0) { focused = null; tip.hidden = true; return; }
+    tip.hidden = false;
+    const lines = options.describe(i);
+    lines.forEach((text, k) => { tip.children[k].textContent = text; });
+    placeTip(x, y);
+    if (kb && status) status.textContent = lines.filter(Boolean).join(' · ');
+  }
+  v.clear = () => point(-1);
+  const inView = n => n.x >= 0 && n.x <= v.W && n.y >= 0 && n.y <= v.H - v.keep;
+  function focusNode(node) {
+    if (!node) return;
+    focused = { wx: node.wx, wy: node.wy };
+    const padX = Math.min(48, v.W * .15), padTop = Math.min(48, v.H * .15), padBot = v.keep + 24;
+    if (node.x < padX || node.x > v.W - padX || node.y < padTop || node.y > v.H - padBot) {
+      goal = null;
+      fly(clamp({ ...v.cam, x: node.wx, y: node.wy + v.keep / 2 / v.cam.k }));
+    }
+    point(node.i, v.sx(node.wx), v.sy(node.wy), true);
+  }
+  function stepNode(ux, uy) {
+    const list = options.nodes?.();
+    if (!list?.length) return false;
+    const cur = v.hover >= 0 ? list.find(n => n.i === v.hover) : null;
+    if (!cur) {
+      const cx = v.W / 2, cy = (v.H - v.keep) / 2;
+      const pool = list.filter(inView);
+      const pick = (pool.length ? pool : list).reduce((a, b) =>
+        Math.hypot(b.x - cx, b.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? b : a);
+      focusNode(pick);
+      return true;
+    }
+    let best = null, bestScore = Infinity, fallback = null, fallbackScore = Infinity;
+    for (const n of list) {
+      if (n.i === cur.i) continue;
+      const dx = n.x - cur.x, dy = n.y - cur.y;
+      const along = dx * ux + dy * uy;
+      if (along <= .5) continue;
+      const perp = Math.abs(dx * uy - dy * ux);
+      if (perp <= along * 1.5) {
+        const score = along + perp * 2.2;
+        if (score < bestScore) { bestScore = score; best = n; }
+      } else {
+        const score = along + perp * 3;
+        if (score < fallbackScore) { fallbackScore = score; fallback = n; }
+      }
+    }
+    focusNode(best || fallback || cur);
+    return true;
+  }
+  function jumpNode(last) {
+    const list = options.nodes?.();
+    if (!list?.length) return false;
+    const pool = list.filter(inView);
+    const src = pool.length ? pool : list;
+    focusNode(src[last ? src.length - 1 : 0]);
+    return true;
   }
   const fingers = new Map();
   let travel = 0;
@@ -98,13 +159,40 @@ function createView(options) {
     e.preventDefault(); cancelAnimationFrame(flight); goal = null; v.cam = zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), ...at(e)); point(-1); v.redraw();
   }, { passive: false });
   canvas.addEventListener('keydown', e => {
-    const s = 60 / v.cam.k, step = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
-    if (step) v.cam = clamp({ ...v.cam, x: v.cam.x + step[0], y: v.cam.y + step[1] });
-    else if (e.key === '+' || e.key === '=') v.cam = zoom(1.4);
-    else if (e.key === '-') v.cam = zoom(1 / 1.4);
-    else return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (dir && !e.shiftKey && options.nodes) {
+      if (stepNode(dir[0], dir[1])) e.preventDefault();
+      return;
+    }
+    if (dir) {
+      const s = 60 / v.cam.k;
+      v.cam = clamp({ ...v.cam, x: v.cam.x + dir[0] * s, y: v.cam.y + dir[1] * s });
+      e.preventDefault(); goal = null;
+      if (v.keyboard && v.hover >= 0 && focused) {
+        const nx = v.sx(focused.wx), ny = v.sy(focused.wy);
+        if (nx >= 0 && nx <= v.W && ny >= 0 && ny <= v.H - v.keep) placeTip(nx, ny);
+        else point(-1);
+      }
+      v.redraw();
+      return;
+    }
+    if (e.key === '+' || e.key === '=') { v.cam = zoom(1.4); point(-1); }
+    else if (e.key === '-' || e.key === '_') { v.cam = zoom(1 / 1.4); point(-1); }
+    else if (e.key === '0') { point(-1); v.goTo(v.whole); e.preventDefault(); return; }
+    else if (e.key === 'Home' && options.nodes) { if (jumpNode(false)) e.preventDefault(); return; }
+    else if (e.key === 'End' && options.nodes) { if (jumpNode(true)) e.preventDefault(); return; }
+    else if ((e.key === 'Enter' || e.key === ' ') && v.hover >= 0) {
+      e.preventDefault();
+      const i = v.hover; point(-1); options.onPick(i);
+      return;
+    } else if (e.key === 'Escape' && v.hover >= 0) {
+      e.preventDefault(); e.stopPropagation(); point(-1);
+      return;
+    } else return;
     e.preventDefault(); goal = null; v.redraw();
   });
+  canvas.addEventListener('blur', () => point(-1));
 
   const watch = new ResizeObserver(() => {
     const wide = v.zoomed();
