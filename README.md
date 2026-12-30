@@ -8,7 +8,9 @@ https://sadougu.github.io/the-shoegaze-map/
 
 シューゲイザーとドリームポップの423組、23,512曲を収録。曲を選ぶと、音、ジャンル、年代、シーン、共通する人物から、いちばん似ている20曲を理由つきで表示します。バンドは、似ているほど近くに並ぶ地図と、都市別の世界地図で見られます。18,048曲は Apple Music へ直行でき、Spotify、YouTube Music、Bandcamp では検索できます。中国語・英語・日本語に対応。無料、登録不要です。
 
-这个仓库只有生成好的网页，没有构建步骤。This repository holds the built site only.
+欢迎提 PR 改进网页。这个仓库只有生成好的网页，没有构建步骤；`songs.js`、`artists.js` 和 `similar/` 是生成的数据，直接改会在下次更新时被覆盖。
+
+Pull requests to improve the site are welcome. This repository holds the built site only: `songs.js`, `artists.js` and `similar/` are generated, so edits to them are lost at the next update.
 
 ## Data
 

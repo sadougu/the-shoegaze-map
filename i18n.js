@@ -5,6 +5,7 @@ const I18N = (() => {
   const LANGS = ['zh', 'en', 'ja'], TAG = { zh: 'zh-CN', en: 'en', ja: 'ja' };
   const licence = '<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>';
   const geonames = '<a href="https://www.geonames.org/">GeoNames</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）';
+  const github = '<a href="https://github.com/sadougu/the-shoegaze-map">GitHub</a>';
   const plural = (n, one) => `${n.toLocaleString('en')} ${one}${n === 1 ? '' : 's'}`;
 
   const UI = {
@@ -30,16 +31,18 @@ const I18N = (() => {
       mapHelp: '曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。',
       widen: '全屏看地图', narrow: '退出全屏', zoomIn: '放大', zoomOut: '缩小', whole: '看全图',
       shoegaze: '自赏', dreamPop: '梦幻流行', other: '其他曲风', scale: '越近越相似，点越大听众越多',
-      similar: '最相似的歌', fresh: '排除同一艺人', near: '相近的乐队',
+      similar: '最相似的歌', kin: '同一支乐队里最像的', near: '相近的乐队',
       song: '歌曲', album: '唱片', artist: '艺人', open: w => `打开：${w}`, find: w => `搜索：${w}`,
       noYear: '年份未知', formed: y => `${y} 年成立`, heard: n => `<strong>${n.toLocaleString('en')}</strong> 位 ListenBrainz 用户听过`, unheard: '没有听众数据', count: (r, s) => `${r} 张唱片，${s} 首歌`,
       none: (a, s) => `没有找到。库里有 ${a} 位艺人、${s.toLocaleString('en')} 首歌。`,
-      note: '这首歌没有声音数据，结果只依据流派、年代、场景、人员等资料，分不清同一张专辑里哪首更像。',
+      note: '这支乐队没有声音数据，结果只依据流派、年代、场景、人员等资料，分不清它的哪首歌更像。',
+      noteKin: '这首歌没有声音数据，用同一支乐队年份最近的几首歌来估计它的声音。',
       retry: '重试', noData: '页面没有载入完整', needFiles: '有文件没有载入，可能是网络中断了。', noList: '这首歌的推荐没有载入。',
       foot: '关于数据和链接',
       foot1: '实心按钮和玫红色链接直达该平台的页面；其余打开该平台的搜索结果。',
-      foot2: '相似度满分 100，综合声音、流派、年代、场景和共同人员算出；一半多的歌有声音数据，其余只看后几项。每位艺人最多出现两首。',
+      foot2: '相似度综合声音、流派、年代、场景和共同人员算出：0 分是随便挑两首歌的水平，100 分是各项完全一致。一半多的歌有声音数据，其余多数用同一支乐队的其他歌估计。每支乐队只列最像的一首，同一支乐队的歌另列一栏。',
       foot3: `声音：AcousticBrainz；歌曲：the-shoegaze-library、MusicBrainz（流派标签 ${licence}）；听众数：ListenBrainz；城市坐标：Wikidata、${geonames}；地形和国界：Natural Earth，国界仅作示意；背景图：Gemini 生成，场景页的画作和照片属于公有领域，出处见各页。`,
+      project: `项目在 ${github} 上，欢迎提 PR 改进`,
       version: { live: '现场', demo: 'Demo', remix: '混音', acoustic: '不插电', instrumental: '器乐' }, brackets: v => `（${v}）`,
       kind: { album: '专辑', ep: 'EP', mini_album: '迷你专辑', single: '单曲', compilation: '合辑', reissue: '再版', split: '合作唱片', live: '现场专辑', demo: 'Demo' },
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
@@ -66,16 +69,18 @@ const I18N = (() => {
       mapHelp: 'Sound map: bands that sound alike sit together. Arrow keys move, plus and minus zoom. You can also find a band with the search box.',
       widen: 'Open the map full screen', narrow: 'Close full screen', zoomIn: 'Zoom in', zoomOut: 'Zoom out', whole: 'Show the whole map',
       shoegaze: 'Shoegaze', dreamPop: 'Dream pop', other: 'Other genres', scale: 'Closer = more alike, bigger = more listeners',
-      similar: 'Most similar songs', fresh: 'Hide same artist', near: 'Similar bands',
+      similar: 'Most similar songs', kin: 'Closest by the same band', near: 'Similar bands',
       song: 'Song', album: 'Album', artist: 'Artist', open: w => `Open: ${w}`, find: w => `Search: ${w}`,
       noYear: 'year unknown', formed: y => `formed ${y}`, heard: n => `<strong>${n.toLocaleString('en')}</strong> ${n === 1 ? 'listener' : 'listeners'} on ListenBrainz`, unheard: 'No listener data', count: (r, s) => `${plural(r, 'release')}, ${plural(s, 'song')}`,
       none: (a, s) => `No match. The library has ${plural(a, 'artist')} and ${plural(s, 'song')}.`,
-      note: 'There is no sound data for this song, so the matches use only genre, era, scene and people. They can’t tell which track on an album is closest.',
+      note: 'There is no sound data for this band, so the matches use only genre, era, scene and people. They can’t tell its songs apart by sound.',
+      noteKin: 'There is no sound data for this song, so its sound is estimated from the band’s songs closest to it in time.',
       retry: 'Try again', noData: 'The page didn’t load fully', needFiles: 'Some files are missing. The connection may have dropped.', noList: 'The matches for this song didn’t load.',
       foot: 'About the data and links',
       foot1: 'Solid buttons and rose-coloured links open that service’s own page. The others open its search results.',
-      foot2: 'Similarity is out of 100, from sound, genre, era, scene and shared people. Just over half the songs have sound data; the rest use the other signals. Each artist appears at most twice.',
+      foot2: 'Similarity combines sound, genre, era, scene and shared people: 0 is what two songs picked at random would score, 100 is a match on every count. Just over half the songs have sound data; most of the rest borrow it from the same band’s other songs. Each band appears once with its closest song, and songs by the same band are listed separately.',
       foot3: `Sound: AcousticBrainz. Songs: the-shoegaze-library, MusicBrainz (genre tags ${licence}). Listeners: ListenBrainz. City coordinates: Wikidata, ${geonames}. Terrain and borders: Natural Earth; borders are only for orientation. Background images: made with Gemini; the pictures on scene pages are in the public domain and credited there.`,
+      project: `This project is on ${github}. Pull requests are welcome`,
       version: { live: 'live', demo: 'demo', remix: 'remix', acoustic: 'acoustic', instrumental: 'instrumental' }, brackets: v => ` (${v})`,
       kind: { album: 'album', ep: 'EP', mini_album: 'mini-album', single: 'single', compilation: 'compilation', reissue: 'reissue', split: 'split', live: 'live album', demo: 'demo' },
       list: words => words.join(', '), place: (country, city) => [city, country].filter(Boolean).join(', '),
@@ -102,16 +107,18 @@ const I18N = (() => {
       mapHelp: '音の地図：曲調の近いバンドが集まっています。矢印キーで移動、プラスとマイナスで拡大・縮小。検索欄からもバンドを探せます。',
       widen: 'マップを全画面で見る', narrow: '全画面を閉じる', zoomIn: '拡大', zoomOut: '縮小', whole: '全体を表示',
       shoegaze: 'シューゲイザー', dreamPop: 'ドリームポップ', other: 'その他', scale: '近いほど似ていて、点が大きいほどリスナーが多い',
-      similar: 'よく似ている曲', fresh: '同じアーティストを除く', near: '近いバンド',
+      similar: 'よく似ている曲', kin: '同じバンドで近い曲', near: '近いバンド',
       song: '曲', album: 'アルバム', artist: 'アーティスト', open: w => `開く：${w}`, find: w => `検索：${w}`,
       noYear: '年不明', formed: y => `${y}年結成`, heard: n => `<strong>${n.toLocaleString('en')}</strong> 人が ListenBrainz で再生`, unheard: 'リスナー数のデータなし', count: (r, s) => `${r}作品・${s}曲`,
       none: (a, s) => `見つかりませんでした。収録しているのは${a}組のアーティスト、${s.toLocaleString('en')}曲です。`,
-      note: 'この曲には音のデータがないため、ジャンル・年代・シーン・人物の情報だけで選んでいます。同じアルバムのどの曲がより近いかは区別できません。',
+      note: 'このバンドには音のデータがないため、ジャンル・年代・シーン・人物の情報だけで選んでいます。曲ごとの音の違いは反映されません。',
+      noteKin: 'この曲には音のデータがないため、同じバンドの年代が近い曲から音を推定しています。',
       retry: '再試行', noData: 'ページを最後まで読み込めませんでした', needFiles: '読み込めなかったファイルがあります。通信が途切れたのかもしれません。', noList: 'この曲のおすすめを読み込めませんでした。',
       foot: 'データとリンクについて',
       foot1: '塗りつぶしのボタンとローズ色のリンクは、各サービスの該当ページを直接開きます。それ以外は検索結果を開きます。',
-      foot2: '類似度は100点満点で、音、ジャンル、年代、シーン、共通する人物から計算しています。音のデータがあるのは半分強の曲で、残りはそれ以外の指標だけを使います。1組につき最大2曲まで表示します。',
+      foot2: '類似度は、音、ジャンル、年代、シーン、共通する人物から計算しています。0点は無作為に選んだ2曲の水準、100点はすべての項目が一致した場合です。音のデータがあるのは半分強の曲で、残りの多くは同じバンドのほかの曲から推定しています。1組につき最も近い1曲だけを載せ、同じバンドの曲は別の欄にまとめています。',
       foot3: `音：AcousticBrainz／曲：the-shoegaze-library、MusicBrainz（ジャンルタグは ${licence}）／リスナー数：ListenBrainz／都市の座標：Wikidata、${geonames}／地形と国境：Natural Earth（国境は目安です）／背景画像：Gemini で生成。シーンのページの絵と写真はパブリックドメインで、出典は各ページにあります`,
+      project: `${github} で公開中。改善の PR を歓迎します`,
       version: { live: 'ライブ', demo: 'デモ', remix: 'リミックス', acoustic: 'アコースティック', instrumental: 'インスト' }, brackets: v => `（${v}）`,
       kind: { album: 'アルバム', ep: 'EP', mini_album: 'ミニアルバム', single: 'シングル', compilation: 'コンピレーション', reissue: '再発盤', split: 'スプリット', live: 'ライブ盤', demo: 'デモ' },
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
@@ -161,8 +168,8 @@ const I18N = (() => {
     reason: zh => {
       if (lang === 'zh') return zh;
       const text = UI[lang].list(zh.split('、').map(part => {
-        const m = /^声音很像（前 (\d+)%）$/.exec(part);
-        return m ? (lang === 'en' ? `sounds alike (top ${m[1]}%)` : `音が似ている（上位${m[1]}%）`) : part.split('+').map(api.tag).join(' + ');
+        const m = /^(和这支乐队的)?声音很像（前 (\d+)%）$/.exec(part);
+        return m ? (lang === 'en' ? `sounds ${m[1] ? 'like this band' : 'alike'} (top ${m[2]}%)` : `${m[1] ? 'このバンドと' : ''}音が似ている（上位${m[2]}%）`) : part.split('+').map(api.tag).join(' + ');
       }));
       return text[0].toUpperCase() + text.slice(1);
     },

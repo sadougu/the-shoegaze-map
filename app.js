@@ -6,12 +6,12 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const { t, tag } = I18N;
   const country = (code, locale = I18N.locale) => new Intl.DisplayNames([locale], { type: 'region' }).of(code);
-  const q = $('q'), hits = $('hits'), fresh = $('fresh');
+  const q = $('q'), hits = $('hits');
   const main = document.querySelector('main');
 
   const fail = (text, retry) => {
     $('song').removeAttribute('aria-busy');
-    $('msg').hidden = false; $('list').innerHTML = '';
+    $('msg').hidden = false; $('list').innerHTML = ''; $('kin').hidden = true;
     $('msg').innerHTML = `<p>${esc(text)}</p><button type="button">${t('retry')}</button>`;
     $('msg').querySelector('button').onclick = retry;
   };
@@ -325,26 +325,26 @@
       if (!SIMILAR[k]) {
         $('msg').hidden = true;
         $('song').setAttribute('aria-busy', 'true');
-        $('list').innerHTML = loadingRows(); $('saveAll').hidden = true;
+        $('list').innerHTML = loadingRows(); $('saveAll').hidden = $('kin').hidden = true;
         const who = by(songs[n])[0]; haze.at(who, artists[who].near);
       }
       let data;
       try { data = await load(k); }
       catch { if (id === current) fail(t('noList'), list); return; }
       if (id !== current) return;                              // 等待时又选了别的歌
-      const flat = data.rows[n][+fresh.checked], rows = [], others = [];
-      for (let i = 0; i < flat.length; i += 3) {
+      const others = [];
+      const [rows, kin] = data.rows[n].map(flat => { const out = []; for (let i = 0; i < flat.length; i += 3) {      // 别的乐队，同一支乐队
         const s = songs[flat[i]], v = flat[i + 1];
         others.push(...by(s));
-        rows.push(`<li data-a="${by(s)[0]}"><div class="pt" role="img" aria-label="${t('score', v)}" style="--v:${v};--c:${map.color[artists[by(s)[0]].family]}">${v}<i></i></div><div>
+        out.push(`<li data-a="${by(s)[0]}"><div class="pt" role="img" aria-label="${t('score', v)}" style="--v:${v};--c:${map.color[artists[by(s)[0]].family]}">${v}<i></i></div><div>
           <a class="t" href="#${s[0]}"${titleLang(s)}>${esc(titled(s))}${kind(s)}${origin(s)}</a>
           <small>${by(s).map(band).join(' / ')} · <span${lang(s)}>${esc(detail(s))}</span></small>
           <small class="why">${esc(I18N.reason(data.reasons[flat[i + 2]]))}</small>${songLinks(s)}</div>${keep(s[0])}</li>`);
-      }
+      } return out; });
       $('msg').hidden = true;
       $('song').removeAttribute('aria-busy');
-      $('list').innerHTML = rows.join(''); drawSaved();
-      focus(by(songs[n])[0], [...new Set(others)]);
+      $('list').innerHTML = rows.join(''); $('kin').hidden = !kin.length; $('own').innerHTML = kin.join(''); drawSaved();
+      focus(by(songs[n])[0], [...new Set(others)].slice(0, 10));      // 每首都来自不同的乐队，全连上星座会太乱
     };
     const name = text => { document.title = text ? `${text} – The Shoegaze Map` : 'The Shoegaze Map'; };
     const slug = r => fold(bare(releases[r][0]));               // 唱片在网址里的写法；编号会随曲库更新变，名字不会
@@ -354,8 +354,8 @@
       $('title').lang = english(s) ? 'en' : artists[who].lang;
       $('meta').innerHTML = `${english(s) ? `<span class="origin first"${lang(s)}>${esc(s[1])}</span>` : ''}${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}/${encodeURIComponent(slug(s[3]))}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
       $('heard').hidden = $('tags').hidden = true; $('save').dataset.save = s[0];
-      $('note').hidden = !!s[7];
-      $('note').textContent = t('note');
+      $('note').hidden = s[7] === 1;
+      $('note').textContent = t(s[7] ? 'noteKin' : 'note');
       $('links').innerHTML = songLinks(s, t('song')) + albumLinks(s[3], names(s), t('album'));
       $('song').hidden = false; $('band').hidden = true;
       list();
@@ -453,8 +453,8 @@
       else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
-      $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li?.dataset.a !== undefined) map.hint(+li.dataset.a); });
-      $('list').addEventListener(off, () => map.hint(-1));
+      for (const id of ['list', 'own']) $(id).addEventListener(on, e => { const li = e.target.closest('li'); if (li?.dataset.a !== undefined) map.hint(+li.dataset.a); });
+      for (const id of ['list', 'own']) $(id).addEventListener(off, () => map.hint(-1));
       $('places').addEventListener(on, e => { const a = e.target.closest('[data-p]'); if (a) globe?.hint(+a.dataset.p); });
       $('places').addEventListener(off, () => globe?.hint(-1));
       $('near').addEventListener(on, e => { const a = e.target.closest('a'); if (a) map.hint(artistNo.get(a.hash.slice(1))); });
@@ -464,7 +464,7 @@
     }
     // 随便来一首：只挑有声音数据、能直达 Apple Music 的，推荐更准，也马上能听；在世界地图上就随便去一座城市
     const lucky = () => {
-      const pool = placesOf(current) ? places.filter(p => p.bands.length && !rough(p)).map(p => 'place-' + p.id) : songs.filter(s => s[7] && s[10] && !s[6]).map(s => s[0]);
+      const pool = placesOf(current) ? places.filter(p => p.bands.length && !rough(p)).map(p => 'place-' + p.id) : songs.filter(s => s[7] === 1 && s[10] && !s[6]).map(s => s[0]);
       let id; do id = pool[Math.floor(Math.random() * pool.length)]; while (id === current);
       go(id);
     };
@@ -583,8 +583,6 @@
     $('sorter').onchange = () => { order = $('sorter').value; drawRoll(); $('rows').scrollTop = 0; };
     $('asMap').onclick = () => { listed = false; drawKey(); }; $('asList').onclick = () => { listed = true; drawKey(); };
 
-    try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}
-    fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });
     I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); drawKey(); drawSaved(); if (box) widen(true, box); };
     drawKey(); drawSaved(); route();
     if (!current && !calm() && 'IntersectionObserver' in window) {
