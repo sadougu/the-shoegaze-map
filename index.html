@@ -122,7 +122,38 @@ main .go a.direct{color:var(--rose);font-weight:600}
 #albums p a:hover{color:var(--rose);text-decoration-color:currentColor}
 #albums p a:not(:last-child)::after{content:"";display:inline-block;width:14px}
 #msg{padding:8px 0 24px}
-#msg button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
+#msg button,.btn-primary{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
+#msg button:hover,.btn-primary:hover{background:var(--plum)}
+.empty-state{padding:20px 16px;margin:10px 0 4px;border:1px dashed var(--line);border-radius:14px;background:#fdfbfd99;text-align:center}
+.empty-state p{margin:0 0 12px;color:var(--soft);font-size:15px}
+
+/* 统一内联筛选条 */
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;font-size:14px}
+.fbar.subbar{padding:10px 0 12px;gap:8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fsep{width:1px;height:22px;background:var(--line);flex:none}
+.fpill{display:inline-flex;flex:none;gap:7px;align-items:center;min-height:40px;padding:0 13px;border:1px solid #ffffffd9;border-radius:20px;background:#fdfbfdd8;color:var(--ink);font-size:14px;line-height:1.1;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.fpill:hover{background:#fff;border-color:#a99ebc99}
+.fpill[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.fpill b{font-weight:inherit}
+.fpill i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+.fpill.era{padding:0 11px;min-width:40px;justify-content:center}
+.ftog{display:inline-flex;flex:none;gap:8px;align-items:center;min-height:40px;padding:0 13px;border:1px solid #a99ebc70;border-radius:20px;background:#fdfbfdd8;font-size:14px;white-space:nowrap;cursor:pointer}
+.ftog:hover{background:#fff;border-color:var(--deep)}
+.ftog input[type=checkbox]{width:18px;height:18px}
+.fselect{min-height:40px;max-width:220px;padding:0 32px 0 13px;border:1px solid #ffffffd9;border-radius:20px;background:#fdfbfde8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e4a80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center/14px no-repeat;color:var(--ink);font:inherit;font-size:14px;appearance:none;cursor:pointer}
+.fselect:hover{background-color:#fff;border-color:#a99ebc99}
+.fselect.on{border-color:var(--deep);color:var(--plum);font-weight:600;background-color:#fff}
+.fmeta{display:flex;align-items:center;gap:10px;margin-left:auto}
+.fcount{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.freset{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid transparent;border-radius:20px;background:transparent;color:var(--plum);font-size:14px;font-weight:600;white-space:nowrap}
+.freset:hover{background:#efe5f6}
+.wfind{position:relative;flex:1 1 100%}
+.wfind>svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--plum);pointer-events:none}
+.wfind input[type=search]{height:44px;padding:0 14px 0 40px;font-size:15px;border-radius:14px;border:1px solid #a99ebc70;background:#fffd;box-shadow:none}
+.world-meta{width:100%;margin-left:0;justify-content:space-between}
+.subbar .fpill{border-color:#a99ebc70}
+.subbar .fpill[aria-pressed=true]{border-color:var(--deep)}
 footer{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline;margin:26px max(16px,3vw) 26px;padding:12px 22px;color:var(--soft);font-size:14px}
 footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}footer p{max-width:70em;margin:8px 0 0}footer span{padding:5px 0}
 
@@ -151,6 +182,7 @@ footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}f
 #map .lead h3{font-size:clamp(28px,3.4vw,40px);text-shadow:0 0 24px #fff}
 #map .lead p{margin:4px auto 0;max-width:44em;text-wrap:balance;text-shadow:0 0 12px #fff,0 0 4px #fff}
 body:not(.home) .lead{display:none}
+.map-stage{display:flex;flex-direction:column;gap:10px}
 .in{position:relative;height:min(360px,46vh);overflow:hidden;border:1px solid #ffffffd9;border-radius:18px;box-shadow:0 10px 40px #5a457322;background:linear-gradient(#eef0fb66,#eef0fb66),url(assets/water.webp) 50%/cover no-repeat,#dfe3f4}
 body.home #map .in{height:clamp(420px,80vh,760px)}
 .in canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
@@ -159,16 +191,12 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 .tools button{width:44px;height:44px;border:1px solid #fff;border-radius:12px;background:#fdfbfde0;color:var(--plum);display:grid;place-items:center;box-shadow:0 3px 12px #5a45731f}
 .tools button:hover{background:#fff}
 .tools svg{width:20px;height:20px}
-#key,.key{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;pointer-events:none}
-#key>*{pointer-events:auto}
-#key button{display:inline-flex;gap:8px;align-items:center;min-height:36px;padding:0 13px;border:1px solid #fff;border-radius:18px;background:#fdfbfde0}
-#key button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
-#key b,.key b{font-weight:400}.key span{display:inline-flex;gap:8px;align-items:center;min-height:32px}.key span i{display:inline-block;width:11px;height:11px;border-radius:50%}#key i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #fff}
-#key span,.key span{padding:4px 11px;border-radius:14px;background:#fdfbfdd0;pointer-events:none}
+.key{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;pointer-events:none}
+.key b{font-weight:400}.key span{display:inline-flex;gap:8px;align-items:center;min-height:32px;padding:4px 11px;border-radius:14px;background:#fdfbfdd0;pointer-events:none}.key span i{display:inline-block;width:11px;height:11px;border-radius:50%}
 #tip,.tip{position:absolute;max-width:260px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;pointer-events:none;font-size:14px;line-height:1.4;box-shadow:0 8px 24px #3b2c5650}
 #tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
 .shut,.full .open{display:none}.full .shut{display:inline}
-.full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
+.full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .map-stage{height:100%;gap:0}.full #key{border-radius:0;border-inline:0;border-top:0}.full .map-stage .in{height:auto!important;flex:1;min-height:0;border:0;border-radius:0}.full>.in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
 
 @media(min-width:1000px){
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
@@ -183,7 +211,9 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   #earth{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(300px,30fr) minmax(0,70fr);margin:16px 0 0}
   body.world footer{grid-column:1/-1!important}
   #earth .in{position:sticky;top:92px;height:calc(100vh - 108px)}
-  body:not(.home) #map .in{position:sticky;top:92px;height:calc(100vh - 108px)}
+  body:not(.home) #map .map-stage{position:sticky;top:92px;height:calc(100vh - 108px)}
+  body:not(.home) #map .in{height:auto;flex:1;min-height:0}
+  body:not(.home) .fsep{display:none}
   body:not(.home) footer{margin-top:16px}
   .wide{display:none!important}
 }
@@ -200,6 +230,11 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .tiles{grid-template-columns:minmax(0,1fr);gap:8px}
   .tiles>*{display:grid;grid-template-columns:6.2rem minmax(0,1fr);column-gap:12px;align-items:center;padding:11px 16px}
   .tiles strong{grid-row:1/3;font-size:27px}.tiles b{margin:0;align-self:end}.tiles span{align-self:start}
+  .fbar{padding:8px 10px;gap:6px 8px}
+  .fbar .fgroup{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fbar .fgroup::-webkit-scrollbar{display:none}
+  .fsep{display:none}
+  .fbar .fmeta{width:100%;margin-left:0;flex-wrap:wrap;justify-content:space-between}
 }
 @media(max-width:480px){
   .key span:last-child{display:none}
@@ -210,7 +245,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
   .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
-  #map:not(.full) #key span{display:none}
+  #map:not(.full) #mapScale{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -260,21 +295,42 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 
 <section id="map" data-label="navSound" aria-label="曲风地图">
   <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
-  <div class="in">
-    <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
-    <div class="tools">
-      <button id="wide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <button id="in" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button id="out" type="button" data-label="zoomOut" aria-label="缩小"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-      <button id="whole" type="button" data-label="whole" aria-label="看全图"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+  <div class="map-stage">
+    <div id="key" class="glass fbar" role="region" data-label="navSound" aria-label="曲风地图">
+      <div class="fgroup" role="group" data-label="filterGenre" aria-label="按曲风大类筛选">
+        <button class="fpill" type="button" data-f="shoegaze" aria-pressed="false"><i style="background:#c2487f"></i><b data-t="shoegaze">自赏</b></button>
+        <button class="fpill" type="button" data-f="dream_pop" aria-pressed="false"><i style="background:#3f74d6"></i><b data-t="dreamPop">梦幻流行</b></button>
+        <button class="fpill" type="button" data-f="other" aria-pressed="false"><i style="background:#b07a12"></i><b data-t="other">其他曲风</b></button>
+        <button class="fpill" type="button" data-f="uncategorized" aria-pressed="false"><i style="background:#8b8496"></i><b data-t="uncategorized">未分类</b></button>
+      </div>
+      <span class="fsep" aria-hidden="true"></span>
+      <div class="fgroup" role="group" data-label="filterEra" aria-label="按年代筛选">
+        <button class="fpill era" type="button" data-era="" aria-pressed="true" data-t="allEras">全部年代</button>
+        <button class="fpill era" type="button" data-era="1980" aria-pressed="false" data-t="era80s">80年代</button>
+        <button class="fpill era" type="button" data-era="1990" aria-pressed="false" data-t="era90s">90年代</button>
+        <button class="fpill era" type="button" data-era="2000" aria-pressed="false" data-t="era00s">00年代</button>
+        <button class="fpill era" type="button" data-era="2010" aria-pressed="false" data-t="era10s">10年代</button>
+        <button class="fpill era" type="button" data-era="2020" aria-pressed="false" data-t="era20s">20年代</button>
+      </div>
+      <div class="fmeta">
+        <select id="mapTag" class="fselect" data-label="filterSubgenre" aria-label="按细分曲风筛选"></select>
+        <span id="mapCount" class="fcount" aria-live="polite"></span>
+        <button id="mapReset" class="freset" type="button" data-t="reset" hidden>重置</button>
+      </div>
     </div>
-    <div id="key">
-      <button type="button" data-f="shoegaze" aria-pressed="false"><i style="background:#c2487f"></i><b data-t="shoegaze">自赏</b></button>
-      <button type="button" data-f="dream_pop" aria-pressed="false"><i style="background:#3f74d6"></i><b data-t="dreamPop">梦幻流行</b></button>
-      <button type="button" data-f="other" aria-pressed="false"><i style="background:#b07a12"></i><b data-t="other">其他曲风</b></button>
-      <span data-t="scale">越近越相似，点越大听众越多</span>
+    <div class="in">
+      <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
+      <div class="tools">
+        <button id="wide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button id="in" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="out" type="button" data-label="zoomOut" aria-label="缩小"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="whole" type="button" data-label="whole" aria-label="看全图"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+      </div>
+      <div class="key" id="mapScale">
+        <span data-t="scale">越近越相似，点越大听众越多</span>
+      </div>
+      <div id="tip" hidden><b></b><span></span><span></span></div>
     </div>
-    <div id="tip" hidden><b></b><span></span><span></span></div>
   </div>
 </section>
 
@@ -282,6 +338,30 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   <div class="glass side">
     <h2 id="where" tabindex="-1"></h2>
     <p id="whereNote"></p>
+    <div id="worldFilters" class="fbar subbar" role="region" data-label="filterWorld" aria-label="筛选城市和国家">
+      <div class="wfind">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="worldQuery" type="search" data-label="worldFilter" placeholder="筛选城市或国家" aria-label="筛选城市或国家" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="fgroup" role="group" data-label="filterEra" aria-label="按年代筛选">
+        <button class="fpill era" type="button" data-era="" aria-pressed="true" data-t="allEras">全部年代</button>
+        <button class="fpill era" type="button" data-era="1980" aria-pressed="false" data-t="era80s">80年代</button>
+        <button class="fpill era" type="button" data-era="1990" aria-pressed="false" data-t="era90s">90年代</button>
+        <button class="fpill era" type="button" data-era="2000" aria-pressed="false" data-t="era00s">00年代</button>
+        <button class="fpill era" type="button" data-era="2010" aria-pressed="false" data-t="era10s">10年代</button>
+        <button class="fpill era" type="button" data-era="2020" aria-pressed="false" data-t="era20s">20年代</button>
+      </div>
+      <div class="fgroup" role="group" data-label="filterGenre" aria-label="按曲风大类筛选">
+        <button class="fpill" type="button" data-f="shoegaze" aria-pressed="false"><i style="background:#c2487f"></i><b data-t="shoegaze">自赏</b></button>
+        <button class="fpill" type="button" data-f="dream_pop" aria-pressed="false"><i style="background:#3f74d6"></i><b data-t="dreamPop">梦幻流行</b></button>
+        <button class="fpill" type="button" data-f="other" aria-pressed="false"><i style="background:#b07a12"></i><b data-t="other">其他曲风</b></button>
+        <button class="fpill" type="button" data-f="uncategorized" aria-pressed="false"><i style="background:#8b8496"></i><b data-t="uncategorized">未分类</b></button>
+      </div>
+      <div class="fmeta world-meta">
+        <span id="worldCount" class="fcount" aria-live="polite"></span>
+        <button id="worldReset" class="freset" type="button" data-t="reset" hidden>重置</button>
+      </div>
+    </div>
     <div id="places"></div>
   </div>
   <div class="frame" id="globeBox"><div class="in">
@@ -304,7 +384,32 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 <main class="glass" hidden>
   <div id="msg" hidden></div>
   <section id="song">
-    <div class="bar"><h3 data-t="similar">最相似的歌</h3><label for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label></div>
+    <div class="bar">
+      <h3 data-t="similar">最相似的歌</h3>
+      <div class="fmeta">
+        <span id="songCount" class="fcount" aria-live="polite"></span>
+        <button id="songReset" class="freset" type="button" data-t="reset" hidden>重置</button>
+      </div>
+    </div>
+    <div id="songFilters" class="fbar subbar" role="region" data-label="filterSong" aria-label="筛选相似歌曲">
+      <div class="fgroup">
+        <label class="ftog" for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label>
+        <label class="ftog" for="studioOnly"><input id="studioOnly" type="checkbox"><span data-t="studioOnly">仅录音室版</span></label>
+        <label class="ftog" for="audioOnly"><input id="audioOnly" type="checkbox"><span data-t="audioOnly">仅有声音数据</span></label>
+      </div>
+      <div class="fgroup" role="group" data-label="filterEra" aria-label="按年代筛选">
+        <button class="fpill era" type="button" data-era="" aria-pressed="true" data-t="allEras">全部年代</button>
+        <button class="fpill era" type="button" data-era="1980" aria-pressed="false" data-t="era80s">80年代</button>
+        <button class="fpill era" type="button" data-era="1990" aria-pressed="false" data-t="era90s">90年代</button>
+        <button class="fpill era" type="button" data-era="2000" aria-pressed="false" data-t="era00s">00年代</button>
+        <button class="fpill era" type="button" data-era="2010" aria-pressed="false" data-t="era10s">10年代</button>
+        <button class="fpill era" type="button" data-era="2020" aria-pressed="false" data-t="era20s">20年代</button>
+      </div>
+    </div>
+    <div id="songEmpty" class="empty-state" role="status" aria-live="polite" hidden>
+      <p id="songEmptyText"></p>
+      <button id="songEmptyReset" class="btn-primary" type="button" data-t="reset">重置</button>
+    </div>
     <ol id="list"></ol>
   </section>
   <section id="band" hidden>

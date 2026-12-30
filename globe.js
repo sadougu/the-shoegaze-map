@@ -1,12 +1,14 @@
 // 世界地图：地形图上按城市放乐队。海岸线和国界在 world.js（build_world.py 生成），地形是 relief/ 里的图片，
 // 目录在 relief.js（build_relief.py 生成），城市坐标在 ATLAS.places。
 // 圆越大乐队越多；离得太近、画不下的城市先合成一个圆，放大后自动分开。空心圆表示只知道国家或州省。
-// createGlobe(...) -> { show(地点编号数组), hint(地点编号或 -1), zoom(倍数), whole() }
+// createGlobe(...) -> { show(地点编号数组, 可选筛选计数数组), hint(地点编号或 -1), zoom(倍数), whole() }
 function createGlobe({ box, canvas, tip, legend, world, relief, places, name, describe, onPick }) {
   const PLUM = '#5e4a80', ROSE = '#b0467c';
   const size = n => (4 + 2.7 * Math.sqrt(n)) * Math.min(1, Math.max(.72, v.W / 760));      // 窄屏上小一点
-  const order = places.map((_, i) => i).filter(i => places[i].bands.length)
-    .sort((a, b) => (places[a].level !== 'city') - (places[b].level !== 'city') || places[b].bands.length - places[a].bands.length || a - b);
+  let counts = places.map(p => p.bands.length);
+  const rank = () => places.map((_, i) => i).filter(i => counts[i] > 0)
+    .sort((a, b) => (places[a].level !== 'city') - (places[b].level !== 'city') || counts[b] - counts[a] || a - b);
+  let order = rank();
   let chosen = new Set(), hinted = -1, groups = [];
 
   // gap 是保留的点之间至少隔多远；看全图时用粗略的一份，画得快
@@ -62,7 +64,8 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
   function gather() {                                      // 从乐队最多的城市开始，把圆会叠在一起的并进来
     groups = [];
     for (const i of order) {
-      const p = places[i], x = v.sx(p.x), y = v.sy(p.y), n = p.bands.length;
+      const p = places[i], x = v.sx(p.x), y = v.sy(p.y), n = counts[i];
+      if (!n) continue;
       const near = groups.find(g => Math.hypot(g.x - x, g.y - y) < Math.max(17, g.reach + size(n) * .7));
       if (near) { near.all.push(i); near.n += n; } else groups.push({ x, y, n, all: [i], reach: size(n) * .9 });      // reach 不随合并变大，免得滚雪球
     }
@@ -143,7 +146,8 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
   v.whole = () => ({ x: v.home > v.W ? .53 : .5, y: .335, k: v.home });          // 乐队多在北半球，取景偏北一点
 
   return {
-    show(list) {
+    show(list, nextCounts) {
+      if (nextCounts) { counts = nextCounts; order = rank(); }
       const next = new Set(list), same = next.size === chosen.size && [...next].every(i => chosen.has(i));
       chosen = next; hinted = -1;
       if (same) v.redraw(); else v.goTo(aim);

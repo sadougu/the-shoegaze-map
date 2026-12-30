@@ -1,12 +1,12 @@
 // 乐队地图：一块可以拖动、缩放的画布。位置在 build_map.py 里算好，这里只负责画；镜头和点选在 view.js。
-// createMap(...) -> { focus(艺人, 相关艺人), hint(艺人或 -1), filter(曲风), zoom(倍数), whole() }
+// createMap(...) -> { focus(艺人, 相关艺人), hint(艺人或 -1), filter(筛选函数或 null), zoom(倍数), whole() }
 function createMap({ box, canvas, tip, legend, artists, regions, regionName, describe, onPick }) {
   const COLOR = { shoegaze: '#c2487f', dream_pop: '#3f74d6', other: '#b07a12', '': '#8b8496' };
   const PLUM = '#5e4a80';
   const top = Math.log10(Math.max(...artists.map(a => a.heard)) + 10);
   const fame = artists.map(a => (Math.log10(a.heard + 10) - 1) / (top - 1));        // 0..1，听众数取对数
   const order = artists.map((_, i) => i).sort((a, b) => fame[b] - fame[a] || a - b);
-  let centre = -1, related = new Set(), hinted = -1, only = '';
+  let centre = -1, related = new Set(), hinted = -1, match = null;
 
   // 云：每支乐队向周围晕开自己的颜色，按距离加权混色；乐队越密，云越浓。算在一张小图上，画的时候放大
   const cloud = document.createElement('canvas'), SPAN = 1.3, R = 170;
@@ -28,7 +28,7 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
 
   const px = i => v.sx(artists[i].xy[0]), py = i => v.sy(artists[i].xy[1]), points = list => list.map(i => artists[i].xy);
   const radius = i => (2.5 + 5 * fame[i]) * Math.min(1, Math.max(.6, v.home / 560)) * Math.min(1.7, Math.max(1, v.zoomed() ** .5));
-  const lit = i => (!only || artists[i].family === only) && (centre < 0 || only || i === centre || related.has(i));
+  const lit = i => (!match || match(artists[i])) && (centre < 0 || !!match || i === centre || related.has(i));
 
   function draw(ctx) {
     const { W, H, cam, placed, free } = v, corner = -(SPAN - 1) / 2;
@@ -40,13 +40,17 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
       for (const i of related) { ctx.moveTo(px(centre), py(centre)); ctx.lineTo(px(i), py(i)); }
       ctx.stroke();
     }
-    for (const i of [...order].reverse()) {
+    const drawDot = (i, alpha) => {
       const x = px(i), y = py(i), r = radius(i);
-      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
-      ctx.globalAlpha = lit(i) ? 1 : .42;
+      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) return;
+      ctx.globalAlpha = alpha;
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
       ctx.fillStyle = COLOR[artists[i].family]; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fill();
-    }
+    };
+    const back = [], front = [];
+    for (const i of [...order].reverse()) (lit(i) ? front : back).push(i);
+    for (const i of back) drawDot(i, match ? .26 : .42);
+    for (const i of front) drawDot(i, 1);
     ctx.globalAlpha = 1;
     for (const i of new Set([centre, hinted, v.hover])) if (i >= 0) {
       ctx.beginPath(); ctx.arc(px(i), py(i), radius(i) + 4, 0, 7); ctx.strokeStyle = PLUM; ctx.lineWidth = 2.5; ctx.stroke();
@@ -69,7 +73,9 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
       }
       ctx.textAlign = 'start';
     }
-    for (const i of order) if (i !== centre && i !== hinted && !related.has(i)) label(i, 13 + Math.round(3 * fame[i]), 400, false);
+    const rest = order.filter(i => i !== centre && i !== hinted && !related.has(i));
+    for (const i of rest) if (lit(i)) label(i, 13 + Math.round(3 * fame[i]), match ? 600 : 400, false);
+    for (const i of rest) if (!lit(i)) label(i, 13 + Math.round(3 * fame[i]), 400, false);
   }
 
   function hit(x, y) {
@@ -92,7 +98,7 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
       centre = i; related = new Set(next); hinted = -1; v.goTo(aim);
     },
     hint(i) { if (hinted !== i) { hinted = i; v.redraw(); } },
-    filter(name) { only = name; v.redraw(); },
+    filter(fn) { match = typeof fn === 'function' ? fn : fn ? a => a.family === fn : null; v.redraw(); },
     zoom: v.zoom, whole() { v.goTo(v.whole); }
   };
 }
