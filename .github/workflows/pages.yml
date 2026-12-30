@@ -1,0 +1,171 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check root JavaScript syntax
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          js_files=(*.js)
+          if [ "${#js_files[@]}" -eq 0 ]; then
+            echo "No root JavaScript files found" >&2
+            exit 1
+          fi
+          for f in "${js_files[@]}"; do
+            node --check "$f"
+          done
+          echo "Syntax check passed for ${#js_files[@]} root JavaScript files"
+
+      - name: Validate index.html script references
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const srcs = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(m => m[1]);
+          if (srcs.length === 0) {
+            throw new Error("No <script src=...> tags found in index.html");
+          }
+          for (const src of srcs) {
+            if (/^https?:\/\//i.test(src)) continue;
+            if (!fs.existsSync(src)) {
+              throw new Error(`Missing script referenced by index.html: ${src}`);
+            }
+          }
+          console.log(`Verified ${srcs.length} script references in index.html`);
+          EOF
+
+      - name: Verify relief tiles, similar shards, and static assets
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+          const vm = require("vm");
+
+          // Verify required background assets referenced by index.html
+          for (const asset of ["assets/sky.webp", "assets/water.webp"]) {
+            if (!fs.existsSync(asset)) {
+              throw new Error(`Missing required asset: ${asset}`);
+            }
+          }
+
+          // Verify all 56 relief/ tiles match relief.js metadata
+          const reliefCode = fs.readFileSync("relief.js", "utf8");
+          const relief = vm.runInNewContext(`${reliefCode}\nRELIEF;`);
+          const expectedRelief = [
+            "0.webp",
+            ...relief.tiles.flatMap((list, idx) => list.map(id => `${idx + 1}-${id}.webp`)),
+          ];
+          if (expectedRelief.length !== 56) {
+            throw new Error(`Expected 56 relief tiles in relief.js, found ${expectedRelief.length}`);
+          }
+          for (const file of expectedRelief) {
+            const fullPath = path.join("relief", file);
+            if (!fs.existsSync(fullPath)) {
+              throw new Error(`Missing relief tile: ${fullPath}`);
+            }
+          }
+          const actualRelief = fs.readdirSync("relief").filter(f => f.endsWith(".webp"));
+          if (actualRelief.length !== 56) {
+            throw new Error(`Expected 56 .webp files in relief/, found ${actualRelief.length}`);
+          }
+
+          // Verify all 128 similar/ shards (000.js - 127.js) exist
+          for (let i = 0; i < 128; i++) {
+            const shard = path.join("similar", `${String(i).padStart(3, "0")}.js`);
+            if (!fs.existsSync(shard)) {
+              throw new Error(`Missing similar shard: ${shard}`);
+            }
+          }
+          const actualShards = fs.readdirSync("similar").filter(f => f.endsWith(".js"));
+          if (actualShards.length !== 128) {
+            throw new Error(`Expected 128 .js files in similar/, found ${actualShards.length}`);
+          }
+
+          console.log("Verified 56 relief tiles, 128 similar shards, and required assets");
+          EOF
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage allowlisted site files
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          cp \
+            index.html \
+            app.js \
+            artists.js \
+            globe.js \
+            i18n.js \
+            map.js \
+            relief.js \
+            search.js \
+            songs.js \
+            view.js \
+            world.js \
+            .nojekyll \
+            _site/
+          cp -R assets relief similar _site/
+
+      - name: Generate SHA-256 checksum manifest
+        run: |
+          set -euo pipefail
+          (
+            cd _site
+            find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sed 's|  \./|  |'
+          ) > checksums.sha256
+          wc -l checksums.sha256
+
+      - name: Upload checksum manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-checksums
+          path: checksums.sha256
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-checksums: checksums.sha256
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
