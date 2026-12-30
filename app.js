@@ -54,10 +54,14 @@
     const FIND = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
     // 去掉“(2021 Domino digital edition)”这类版次说明：显示更清爽，搜索也不会落空
     const bare = t => t.replace(/\s*[([（［][^()[\]（）［］]*(?:re-?master|re-?issue|edition|digital|deluxe|expanded|anniversary|apple music|\blp\b|premiere|version|\bver\b)[^()[\]（）［］]*[)\]）］]/gi, '').trim() || t;
-    const links = (what, words, direct, title = '') => `<div class="go">${title && `<span>${title}</span>`}${SERVICES.map(([key, name, find]) => {
-      const to = direct && direct[key];
-      return `<a href="${esc(to || find(encodeURIComponent(words), what))}" target="_blank" rel="noopener"${to ? ' class="direct"' : ''} title="${esc(t(to ? 'open' : 'find', words))}"><span>${name.replace(' Music', '<span class="m"> Music</span>')}</span>${to ? OUT : FIND}</a>`;
-    }).join('')}</div>`;
+    const links = (what, words, direct, title = '') => {
+      const items = SERVICES.map(([key, name, find]) => {
+        const to = direct && direct[key];
+        const label = t('newTab', t(to ? 'open' : 'find', words, what));
+        return `<li><a href="${esc(to || find(encodeURIComponent(words), what))}" target="_blank" rel="noopener"${to ? ' class="direct"' : ''} title="${esc(label)}"><span>${name.replace(' Music', '<span class="m"> Music</span>')}</span><span class="sr-only">${esc(t('linkSr', label))}</span>${to ? OUT : FIND}</a></li>`;
+      }).join('');
+      return title ? `<div class="go"><span>${title}</span><ul>${items}</ul></div>` : `<ul class="go">${items}</ul>`;
+    };
     const appleSong = s => { const m = /^(?:(\w\w):)?(\d+)\.(\d+)$/.exec(s[10]); return m && { apple: `https://music.apple.com/${m[1] || 'us'}/album/${m[2]}?i=${m[3]}` }; };
     const songLinks = (s, title) => links('song', `${names(s)} ${bare(s[1])}`, appleSong(s), title);
     const albumLinks = (r, who, title) => links('album', `${who} ${bare(releases[r][0])}`, releases[r][3], title);
@@ -159,7 +163,7 @@
       for (let i = 0; i < flat.length; i += 3) {
         const s = songs[flat[i]], v = flat[i + 1];
         others.push(...by(s));
-        rows.push(`<li data-a="${by(s)[0]}"><div class="pt" style="--w:${v}%">${v}<i></i></div><div>
+        rows.push(`<li data-a="${by(s)[0]}"><div class="pt" style="--w:${v}%"><span aria-hidden="true">${v}</span><span class="sr-only">${esc(t('score', v))}</span><i aria-hidden="true"></i></div><div>
           <a class="t" href="#${s[0]}"${lang(s)}>${esc(s[1])}${kind(s)}</a>
           <small>${by(s).map(band).join(' / ')} · <span${lang(s)}>${esc(detail(s))}</span></small>
           <small class="why">${esc(I18N.reason(data.reasons[flat[i + 2]]))}</small>${songLinks(s)}</div></li>`);
@@ -237,7 +241,7 @@
       else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
     });
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
-      $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
+      $('list').addEventListener(on, e => { const li = e.target.closest('li[data-a]'); if (li) map.hint(+li.dataset.a); });
       $('list').addEventListener(off, () => map.hint(-1));
       $('places').addEventListener(on, e => { const a = e.target.closest('[data-p]'); if (a) globe.hint(+a.dataset.p); });
       $('places').addEventListener(off, () => globe.hint(-1));

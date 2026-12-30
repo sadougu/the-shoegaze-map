@@ -19,6 +19,7 @@
 html{color-scheme:light;background:#dfdcec}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;color-scheme:light}
 :lang(ja){--sans:"Hanken Grotesk","Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;--serif:Georgia,Gelasio,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
@@ -87,6 +88,8 @@ h2{margin:0;font:400 clamp(32px,4.4vw,52px)/1.1 var(--serif);letter-spacing:-.03
 #now .note{font-size:15px;max-width:46em;color:var(--soft)}
 .m{white-space:pre}
 .go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ul.go,.go ul{margin:0;padding:0;list-style:none}
+.go ul{display:flex;flex-wrap:wrap;gap:inherit;align-items:center}
 .go>span{flex:none;min-width:2.6em;font-size:15px;white-space:nowrap}
 html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
 #links{display:grid;gap:8px;margin-top:18px}
@@ -98,8 +101,8 @@ h3{margin:0;font:400 25px/1.25 var(--serif);letter-spacing:-.025em}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 #list,#albums{margin:0;padding:0;list-style:none}
-#list li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
-#list li:hover{background:var(--wash)}
+#list>li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
+#list>li:hover{background:var(--wash)}
 #list .t{display:block;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;text-decoration:none}
 #list .t:hover,small a:hover{text-decoration:underline}
 small a{text-decoration-color:#a99ebc;text-underline-offset:3px}
@@ -113,8 +116,8 @@ main .go a.direct{color:var(--rose);font-weight:600}
 #near{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 26px}
 #near a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #a99ebc99;border-radius:22px;background:#fff9;text-decoration:none;font-weight:600}
 #near a:hover{background:#fff;border-color:var(--deep)}
-#albums li{padding:16px 8px 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
-#albums li.mark{background:var(--wash)}
+#albums>li{padding:16px 8px 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
+#albums>li.mark{background:var(--wash)}
 #albums h4{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
 #albums h4 span{font-weight:400;font-size:15px;color:var(--soft)}
 #albums p{margin:2px 0 0;line-height:1.95;overflow-wrap:anywhere}
@@ -176,7 +179,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   body:not(.home) header{grid-column:1/-1;padding-inline:0;position:sticky;top:0}
   body:not(.home) header::before{content:"";position:absolute;inset:0 calc(-1*max(16px,3vw));z-index:-1;background:#efeaf5c9;border-bottom:1px solid #fffc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   body:not(.home) :is(#now,#map){margin-top:16px}
-  #albums li{scroll-margin-top:92px}
+  #albums>li{scroll-margin-top:92px}
   body:not(.home) :is(#now,main,footer){grid-column:1}
   body:not(.home) #now{margin-bottom:16px}
   body:not(.home) #map{grid-column:2;grid-row:2/5}
@@ -211,7 +214,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
   .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
   #map:not(.full) #key span{display:none}
-  #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
+  #list>li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--solid)}}
