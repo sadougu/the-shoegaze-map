@@ -73,8 +73,8 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
   }
 
   function hit(x, y) {
-    const name = v.placed.find(p => p.i >= 0 && x >= p.x - 3 && x <= p.x + p.w + 3 && y >= p.y - 4 && y <= p.y + p.h + 4);
-    if (name) return name.i;
+    const name = v.hitLabel(x, y);
+    if (name >= 0) return name;
     let best = -1, near = 16;
     artists.forEach((_, i) => { const d = Math.hypot(px(i) - x, py(i) - y); if (d < near) { near = d; best = i; } });
     return best;

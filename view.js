@@ -29,6 +29,7 @@ function createView(options) {
     ctx.strokeStyle = '#f3f1fbe6'; ctx.lineWidth = 4; ctx.strokeText(text, spot[0], spot[1] + h / 2);
     ctx.fillStyle = '#373247'; ctx.fillText(text, spot[0], spot[1] + h / 2); ctx.globalAlpha = 1;
   };
+  v.hitLabel = (x, y) => v.placed.find(p => p.i >= 0 && x >= p.x - 3 && x <= p.x + p.w + 3 && y >= p.y - 4 && y <= p.y + p.h + 4)?.i ?? -1;
   function frame() {
     pending = 0;
     const d = devicePixelRatio || 1;

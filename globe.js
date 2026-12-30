@@ -130,7 +130,7 @@ function createGlobe({ box, canvas, tip, legend, world, relief, places, name, de
   function hit(x, y) {
     const over = groups.findIndex(g => Math.hypot(g.x - x, g.y - y) < Math.max(14, size(g.n) + 3));
     if (over >= 0) return over;
-    return v.placed.find(p => p.i >= 0 && x >= p.x - 3 && x <= p.x + p.w + 3 && y >= p.y - 4 && y <= p.y + p.h + 4)?.i ?? -1;
+    return v.hitLabel(x, y);
   }
   const points = list => [...list].map(i => [places[i].x, places[i].y]);
   // 选中的地点：放大到看得清周围，但不至于只剩一片空白；太近分不开的一组继续放大
