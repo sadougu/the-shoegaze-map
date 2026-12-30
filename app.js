@@ -16,7 +16,7 @@
     $('msg').querySelector('button').onclick = retry;
   };
 
-  if ([typeof LIBRARY, typeof ATLAS, typeof WORLD, typeof RELIEF, typeof createSearch, typeof createView, typeof createMap, typeof createGlobe].includes('undefined')) {
+  if ([typeof LIBRARY, typeof ATLAS, typeof createSearch, typeof createView, typeof createMap].includes('undefined')) {
     $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = true;
     $('title').textContent = t('noData');
     fail(t('needFiles'), () => location.reload());
@@ -71,14 +71,37 @@
 
     // ── 世界地图页 ──
     const placeNo = new Map(places.map((p, i) => ['place-' + p.id, i]));
-    const globe = createGlobe({
+    const scripts = {};
+    const loadScript = src => scripts[src] ??= new Promise((ok, no) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = ok;
+      el.onerror = () => { delete scripts[src]; el.remove(); no(); };
+      document.head.append(el);
+    });
+    let globe = null, globeReady = null, worldToken = 0;
+    const ensureGlobe = () => globe ? Promise.resolve(globe) : globeReady ??= Promise.all(['globe.js', 'world.js', 'relief.js'].map(loadScript)).then(() => globe = createGlobe({
       box: $('globeBox'), canvas: $('globe'), tip: $('gtip'), legend: $('gkey'), world: WORLD, relief: RELIEF, places, name: placeName,
       describe: (list, title) => {
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
         return [`${title} · ${t('bands', all.length)}`, few + (all.length > 6 ? ' ' + t('more', all.length) : '')];
       },
       onPick: list => { widen(false); list.length === 1 ? go('place-' + places[list[0]].id) : showWorld(list); }
-    });
+    })).catch(err => { globeReady = null; throw err; });
+    const loadWorld = list => {
+      const token = ++worldToken;
+      $('gmsg').hidden = true;
+      ensureGlobe().then(g => {
+        if (token !== worldToken || !(current === 'world' || placeNo.has(current))) return;
+        $('gmsg').hidden = true;
+        g.show(list);
+      }, () => {
+        if (token !== worldToken || !(current === 'world' || placeNo.has(current))) return;
+        $('gmsg').hidden = false;
+        $('gmsg').innerHTML = `<p>${esc(t('needFiles'))}</p><button type="button">${esc(t('retry'))}</button>`;
+        $('gmsg').querySelector('button').onclick = () => loadWorld(list);
+      });
+    };
     const local = i => { const a = artists[i];
       return `<li><a href="#${a.id}"${langOf(i)}>${esc(a.name)}</a><small>${esc([t('basis')[a.basis], a.formed && t('formed', a.formed), t('list', a.tags.slice(0, 3).map(tag))].filter(Boolean).join(' · '))}</small></li>`; };
     // list：选中的地点；空的就按国家列出所有城市
@@ -97,7 +120,7 @@
         $('places').innerHTML = [...lands].sort((a, b) => count(b[1]) - count(a[1])).map(([iso, l]) => `<div class="land"><h3>${esc(country(iso))} <span>${count(l)}</span></h3>
           <div class="towns">${l.sort((a, b) => rough(places[a]) - rough(places[b]) || places[b].bands.length - places[a].bands.length).map(town).join('')}</div></div>`).join('');
       }
-      globe.show(list);
+      loadWorld(list);
     };
 
     // ── 搜索 ──
@@ -250,8 +273,8 @@
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
       $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li?.dataset.a !== undefined) map.hint(+li.dataset.a); });
       $('list').addEventListener(off, () => map.hint(-1));
-      $('places').addEventListener(on, e => { const a = e.target.closest('[data-p]'); if (a) globe.hint(+a.dataset.p); });
-      $('places').addEventListener(off, () => globe.hint(-1));
+      $('places').addEventListener(on, e => { const a = e.target.closest('[data-p]'); if (a) globe?.hint(+a.dataset.p); });
+      $('places').addEventListener(off, () => globe?.hint(-1));
       $('near').addEventListener(on, e => { const a = e.target.closest('a'); if (a) map.hint(artistNo.get(a.hash.slice(1))); });
       $('near').addEventListener(off, () => map.hint(-1));
     }
@@ -267,7 +290,7 @@
     for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
     addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
-    $('gin').onclick = () => globe.zoom(1.9); $('gout').onclick = () => globe.zoom(1 / 1.9); $('gwhole').onclick = () => globe.whole();
+    $('gin').onclick = () => globe?.zoom(1.9); $('gout').onclick = () => globe?.zoom(1 / 1.9); $('gwhole').onclick = () => globe?.whole();
     $('key').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
