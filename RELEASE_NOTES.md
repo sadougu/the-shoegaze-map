@@ -1,0 +1,48 @@
+# Release notes
+
+**English** · [中文](RELEASE_NOTES.zh-CN.md) · [日本語](RELEASE_NOTES.ja.md)
+
+Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
+
+## 31 December 2026: More Apple Music links
+
+- 587 more songs open directly in Apple Music, 18,635 in all, and 19 more bands have a direct link, such as Tokyo Shoegazer, Dear Eloise, Fleeting Joys and The Sugarcubes. The old links for some bands had expired, and songs listed under a different language's title were missed. Both are now found by the band's English name and other names, and by matching the lengths of a record's tracks.
+- The README is now in English, Chinese and Japanese, and these release notes are linked from the bottom of the site.
+
+## 30 December 2026: Fairer similarity scores
+
+- The 20 matches now come from 20 different bands. The closest songs by the same band have a list of their own. Before, the top two were always by the same band, almost always from the same album.
+- Scores run from 0, the level of two songs picked at random, to 100, a match on every count. Being by the same band no longer adds points, so songs by other bands are no longer capped at 67.
+- Songs without sound measurements borrow them from the same band's songs of the same period.
+- The footer links to this repository. Pull requests are welcome.
+
+## 30 December 2026: Four new bands
+
+- Added Winter, Welcome Strawberry, 河豚子 (Fuguko) and 奶盖儿 MilkGuard: 141 songs, for a total of 423 bands and 23,512 songs.
+- Records with both a Chinese and an English title can be found by either one.
+
+## 30 December 2026: Scene pages
+
+- Click any of the 12 areas on the sound map to read about it: an introduction, key bands, the other bands and the sources. Each page has a public domain picture.
+
+## 30 December 2026: English titles for Japanese songs
+
+- 586 Japanese songs show the English titles the bands use on Apple Music. You can search by either title.
+- The band list can be filtered by genre, era, country, listeners and listening links.
+- Fixed maps that sometimes went blank.
+
+## 30 December 2026: Saved list and a new design
+
+- Save songs and bands, copy the list or download it as CSV.
+- Search also finds records, cities, countries and genres, in three languages.
+- The sound map can be filtered by era and genre, shown as a list or opened full screen.
+- Added a surprise button, Spotify links, and an address for every record and city that you can share.
+- New home page and colours. The sky behind the page follows the sound map, and every band and song has its own constellation.
+
+## 30 December 2026: Faster loading and search
+
+- Six pull requests by google-labs-stitch[bot]: fonts and the world map load only when needed, the sound map draws faster, typing in the search box no longer stutters, old results no longer linger while new ones load, and the search results no longer hide behind the tiles on the home page. ([#1](https://github.com/sadougu/the-shoegaze-map/pull/1), [#2](https://github.com/sadougu/the-shoegaze-map/pull/2), [#4](https://github.com/sadougu/the-shoegaze-map/pull/4), [#7](https://github.com/sadougu/the-shoegaze-map/pull/7), [#10](https://github.com/sadougu/the-shoegaze-map/pull/10), [#20](https://github.com/sadougu/the-shoegaze-map/pull/20))
+
+## 30 December 2026: First release
+
+- 419 bands and 23,371 songs, with similar songs, a sound map and a world map, in Chinese, English and Japanese.
