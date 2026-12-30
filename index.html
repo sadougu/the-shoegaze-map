@@ -86,11 +86,11 @@ h2{margin:0;font:400 clamp(32px,4.4vw,52px)/1.1 var(--serif);letter-spacing:-.03
 #heard strong{margin-right:.15em;font:400 27px/1 var(--serif);letter-spacing:-.02em;color:var(--plum);font-variant-numeric:lining-nums}
 #now .note{font-size:15px;max-width:46em;color:var(--soft)}
 .m{white-space:pre}
-.go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.go{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .go>span{flex:none;min-width:2.6em;font-size:15px;white-space:nowrap}
 html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
 #links{display:grid;gap:8px;margin-top:18px}
-#links .go a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid #8f7cab;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;color:var(--plum)}
+#links .go a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:21px;border:1.5px solid #8f7cab;font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;color:var(--plum)}
 #links .go a.direct{background:var(--deep);border-color:var(--deep);color:#fff}
 #links .go a:hover{background:#efe5f6}#links .go a.direct:hover{background:var(--plum)}
 .bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:6px}
@@ -107,7 +107,7 @@ small a{text-decoration-color:#a99ebc;text-underline-offset:3px}
 .pt i{display:block;height:5px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#8f74b3,#b77fa6) 0/var(--w) 100% no-repeat #d9cfe4}
 .why{color:var(--ink)}
 main .go{gap:2px 4px;margin-left:-8px}
-main .go a{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 8px;font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
+main .go a{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
 main .go a:hover{color:var(--rose);text-decoration:underline}
 main .go a.direct{color:var(--rose);font-weight:600}
 #near{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 26px}
@@ -188,9 +188,10 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   .wide{display:none!important}
 }
 @media(max-width:999px){#now{margin-bottom:16px}main{margin-bottom:0}.frame{order:-1}}
-@media(max-width:480px),(min-width:1000px) and (max-width:1400px){        /* 左栏窄：三个平台的按钮要排在一行 */
-  #links .go{gap:6px}#links .go a{padding:0 11px;font-size:14px}#links svg,main .m{display:none}
-  main .go{gap:0;margin-left:-5px}main .go a{padding:0 5px;gap:3px}main .go svg{width:11px}
+@media(max-width:480px),(min-width:1000px) and (max-width:1400px){        /* 左栏窄：四个平台的按钮保持图标可见并自然换行 */
+  #links .go{gap:5px}#links .go>span{font-size:14px}#links .go a{min-height:36px;padding:0 9px;gap:4px;font-size:12.5px}#links .go svg{width:12px;height:12px}
+  main .m{display:none}
+  main .go{gap:0 2px;margin-left:-5px}main .go a{padding:0 5px;gap:3px}main .go svg{width:12px;height:12px}
 }
 @media(max-width:700px){
   header{gap:0 10px;grid-template-columns:auto minmax(0,1fr) auto}.langs button{padding:0 7px;min-width:40px}
@@ -209,7 +210,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   #now,main{padding:18px 16px}
   .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
-  .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
+  .go>span{width:100%;margin-bottom:-2px}#links .go a{padding:0 10px}
   #map:not(.full) #key span{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
@@ -236,7 +237,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
       <a class="glass" href="#" data-to="q"><strong id="nSongs">23,371</strong><b data-t="tile1">相似歌曲</b><span data-t="tile1x">综合声音、流派、年代等，列出最像的 20 首和理由</span></a>
       <a class="glass" href="#" data-to="map"><strong id="nBands">419</strong><b data-t="navSound">曲风地图</b><span data-t="tile2x">越相似，离得越近；点乐队看它的唱片</span></a>
       <a class="glass" href="#world"><strong id="nPlaces">197</strong><b data-t="navWorld">世界地图</b><span data-t="tile4x">看乐队来自哪些城市；点城市看当地乐队</span></a>
-      <a class="glass" href="#" data-to="sample"><strong id="nDirect">17,690</strong><b data-t="tile3">可直达 Apple Music</b><span data-t="tile3x">YouTube Music 和 Bandcamp 打开搜索结果</span></a>
+      <a class="glass" href="#" data-to="sample"><strong id="nDirect">17,690</strong><b data-t="tile3">可直达 Apple Music</b><span data-t="tile3x">Spotify、YouTube Music 和 Bandcamp 打开搜索结果</span></a>
     </div>
   </div>
   <nav aria-label="Maps">

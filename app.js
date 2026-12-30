@@ -47,6 +47,7 @@
     // ── 外部平台：有登记的直达页就直达，否则打开那个平台的搜索 ──
     const SERVICES = [
       ['apple', 'Apple Music', (t) => `https://music.apple.com/search?term=${t}`],
+      ['spotify', 'Spotify', (t) => `https://open.spotify.com/search/${t}`],
       ['youtube', 'YouTube Music', (t) => `https://music.youtube.com/search?q=${t}`],
       ['bandcamp', 'Bandcamp', (t, what) => `https://bandcamp.com/search?q=${t}&item_type=${{ song: 't', album: 'a', artist: 'b' }[what]}`],
     ];
@@ -58,8 +59,19 @@
       const to = direct && direct[key];
       return `<a href="${esc(to || find(encodeURIComponent(words), what))}" target="_blank" rel="noopener"${to ? ' class="direct"' : ''} title="${esc(t(to ? 'open' : 'find', words))}"><span>${name.replace(' Music', '<span class="m"> Music</span>')}</span>${to ? OUT : FIND}</a>`;
     }).join('')}</div>`;
-    const appleSong = s => { const m = /^(?:(\w\w):)?(\d+)\.(\d+)$/.exec(s[10]); return m && { apple: `https://music.apple.com/${m[1] || 'us'}/album/${m[2]}?i=${m[3]}` }; };
-    const songLinks = (s, title) => links('song', `${names(s)} ${bare(s[1])}`, appleSong(s), title);
+    const songDirect = s => {
+      const direct = {};
+      const m = /^(?:(\w\w):)?(\d+)\.(\d+)$/.exec(s[10]);
+      if (m) direct.apple = `https://music.apple.com/${m[1] || 'us'}/album/${m[2]}?i=${m[3]}`;
+      const sp = typeof s[11] === 'string' && s[11].trim();
+      if (sp) {
+        if (/^https?:\/\//i.test(sp)) direct.spotify = sp;
+        else if (/^spotify:track:([A-Za-z0-9]+)$/.test(sp)) direct.spotify = `https://open.spotify.com/track/${sp.slice(14)}`;
+        else if (/^[A-Za-z0-9]+$/.test(sp)) direct.spotify = `https://open.spotify.com/track/${sp}`;
+      }
+      return direct;
+    };
+    const songLinks = (s, title) => links('song', `${names(s)} ${bare(s[1])}`, songDirect(s), title);
     const albumLinks = (r, who, title) => links('album', `${who} ${bare(releases[r][0])}`, releases[r][3], title);
 
     const map = createMap({
