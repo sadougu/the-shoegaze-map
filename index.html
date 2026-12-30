@@ -93,6 +93,9 @@ html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
 #links .go a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid #8f7cab;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;color:var(--plum)}
 #links .go a.direct{background:var(--deep);border-color:var(--deep);color:#fff}
 #links .go a:hover{background:#efe5f6}#links .go a.direct:hover{background:var(--plum)}
+.peek{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:12px;padding:0 15px;border:1px solid #a99ebc99;border-radius:22px;background:#fff9;font-size:14px;font-weight:600;color:var(--ink)}
+.peek svg{width:16px;height:16px;color:var(--plum)}
+.peek:hover{background:#fff;border-color:var(--deep);color:var(--plum)}
 .bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:6px}
 h3{margin:0;font:400 25px/1.25 var(--serif);letter-spacing:-.025em}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
@@ -168,7 +171,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 #tip,.tip{position:absolute;max-width:260px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;pointer-events:none;font-size:14px;line-height:1.4;box-shadow:0 8px 24px #3b2c5650}
 #tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
 .shut,.full .open{display:none}.full .shut{display:inline}
-.full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
+.full{position:fixed;inset:0;z-index:20;margin:0!important}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
 
 @media(min-width:1000px){
   body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
@@ -187,7 +190,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   body:not(.home) footer{margin-top:16px}
   .wide{display:none!important}
 }
-@media(max-width:999px){#now{margin-bottom:16px}main{margin-bottom:0}.frame{order:-1}}
+@media(max-width:999px){#now{margin-bottom:16px}main{margin-bottom:16px}.frame{order:-1}}
 @media(max-width:480px),(min-width:1000px) and (max-width:1400px){        /* 左栏窄：三个平台的按钮要排在一行 */
   #links .go{gap:6px}#links .go a{padding:0 11px;font-size:14px}#links svg,main .m{display:none}
   main .go{gap:0;margin-left:-5px}main .go a{padding:0 5px;gap:3px}main .go svg{width:11px}
@@ -209,7 +212,12 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   #now,main{padding:18px 16px}
   .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
-  .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
+  .go>span{width:100%;margin-bottom:-4px}#links{margin-top:14px}#links .go a{padding:0 10px}.peek{margin-top:10px}
+  .bar{gap:4px 10px}.bar h3{font-size:21px}.bar label{gap:6px;font-size:13.5px}
+  #key{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch}
+  #key::-webkit-scrollbar{display:none}
+  #key>*{flex:none;white-space:nowrap}
+  #key button{gap:6px;min-height:44px;padding:0 10px;font-size:13px}
   #map:not(.full) #key span{display:none}
   #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
 }
@@ -256,7 +264,22 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   <p id="heard" hidden></p>
   <p id="note" class="note" hidden></p>
   <div id="links"></div>
+  <button id="peek" class="peek wide" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 3.5 15 6.5 21 3.5V17.5L15 20.5 9 17.5 3 20.5ZM9 3.5V17.5M15 6.5V20.5"/></svg><span data-t="onMap">在曲风地图上查看</span></button>
 </section>
+
+<main class="glass" hidden>
+  <div id="msg" hidden></div>
+  <section id="song">
+    <div class="bar"><h3 data-t="similar">最相似的歌</h3><label for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label></div>
+    <ol id="list"></ol>
+  </section>
+  <section id="band" hidden>
+    <div class="bar"><h3 data-t="near">相近的乐队</h3></div>
+    <div id="near"></div>
+    <div class="bar"><h3 id="count"></h3></div>
+    <ol id="albums"></ol>
+  </section>
+</main>
 
 <section id="map" data-label="navSound" aria-label="曲风地图">
   <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，越相似，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
@@ -300,20 +323,6 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
     <div class="tip" id="gtip" hidden><b></b><span></span></div>
   </div></div>
 </section>
-
-<main class="glass" hidden>
-  <div id="msg" hidden></div>
-  <section id="song">
-    <div class="bar"><h3 data-t="similar">最相似的歌</h3><label for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label></div>
-    <ol id="list"></ol>
-  </section>
-  <section id="band" hidden>
-    <div class="bar"><h3 data-t="near">相近的乐队</h3></div>
-    <div id="near"></div>
-    <div class="bar"><h3 id="count"></h3></div>
-    <ol id="albums"></ol>
-  </section>
-</main>
 <footer class="glass">
   <details>
     <summary data-t="foot">关于数据和链接</summary>

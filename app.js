@@ -16,7 +16,7 @@
   };
 
   if ([typeof LIBRARY, typeof ATLAS, typeof WORLD, typeof RELIEF, typeof createSearch, typeof createView, typeof createMap, typeof createGlobe].includes('undefined')) {
-    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = true;
+    $('now').hidden = main.hidden = false; $('song').hidden = $('map').hidden = $('peek').hidden = true;
     $('title').textContent = t('noData');
     fail(t('needFiles'), () => location.reload());
   } else {
@@ -254,6 +254,7 @@
       document.body.style.overflow = on ? 'hidden' : '';
     };
     for (const [frame, button] of [[$('map'), $('wide')], [$('globeBox'), $('gwide')]]) button.onclick = () => widen(!frame.classList.contains('full'), frame);
+    $('peek').onclick = () => widen(true, $('map'));
     addEventListener('keydown', e => { if (e.key === 'Escape') widen(false); });
     $('in').onclick = () => map.zoom(1.7); $('out').onclick = () => map.zoom(1 / 1.7); $('whole').onclick = () => map.whole();
     $('gin').onclick = () => globe.zoom(1.9); $('gout').onclick = () => globe.zoom(1 / 1.9); $('gwhole').onclick = () => globe.whole();
