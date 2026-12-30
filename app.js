@@ -76,14 +76,17 @@
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
         return [`${title} · ${t('bands', all.length)}`, few + (all.length > 6 ? ' ' + t('more', all.length) : '')];
       },
-      onPick: list => { widen(false); list.length === 1 ? go('place-' + places[list[0]].id) : showWorld(list); }
+      onPick: list => { widen(false); list.length === 1 ? go('place-' + places[list[0]].id) : go('world', { places: list.map(i => places[i].id) }); }
     });
     const local = i => { const a = artists[i];
       return `<li><a href="#${a.id}"${langOf(i)}>${esc(a.name)}</a><small>${esc([t('basis')[a.basis], a.formed && t('formed', a.formed), t('list', a.tags.slice(0, 3).map(tag))].filter(Boolean).join(' · '))}</small></li>`; };
+    const SITE_TITLE = 'The Shoegaze Map';
+    const setTitle = name => { document.title = name ? `${name} - ${SITE_TITLE}` : SITE_TITLE; };
     // list：选中的地点；空的就按国家列出所有城市
     const showWorld = list => {
       const known = places.reduce((n, p) => n + p.bands.length, 0), exact = places.reduce((n, p) => n + (rough(p) ? 0 : p.bands.length), 0);
       $('where').textContent = !list.length ? t('navWorld') : list.length === 1 ? placeName(list[0]) : `${placeName(list[0])} +${list.length - 1}`;
+      setTitle($('where').textContent);
       $('whereNote').innerHTML = !list.length ? t('worldNote', known, exact, artists.length - known)
         : `${t('bands', list.reduce((n, i) => n + places[i].bands.length, 0))} · <a href="#world" data-to="world">${t('all')}</a>`;
       const town = i => `<a href="#place-${places[i].id}" data-p="${i}"${rough(places[i]) ? ' class="rough"' : ''}>${esc(placeName(i))}${places[i].bands.length > 1 ? ` <b>${places[i].bands.length}</b>` : ''}</a>`;
@@ -172,7 +175,7 @@
       const s = songs[n], who = by(s)[0];
       $('title').textContent = s[1] + kind(s);
       $('title').lang = artists[who].lang;
-      $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
+      $('meta').innerHTML = `${by(s).map(band).join(' / ')} · <a href="#${artists[who].id}?album=${s[3]}" data-album="${s[3]}"${lang(s)}>${esc(bare(releases[s[3]][0]))}</a> · ${[s[4] || t('noYear'), s[5]].filter(Boolean).join(' · ')}`;
       $('heard').hidden = true;
       $('note').hidden = !!s[7];
       $('note').textContent = t('note');
@@ -209,33 +212,185 @@
       map.focus(i, a.near);
     };
 
+    const FILTERS = new Set(['shoegaze', 'dream_pop', 'other']);
+    const CHECK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    let currentPlaces = [], currentAlbum = '', activeFilter = '';
+    let navTrail = [], navIndex = -1, toastTimer = 0;
+    const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    const parseHash = (raw = location.hash) => {
+      const body = raw.startsWith('#') ? raw.slice(1) : raw;
+      const qIdx = body.indexOf('?');
+      const rawId = qIdx < 0 ? body : body.slice(0, qIdx);
+      const params = new URLSearchParams(qIdx < 0 ? '' : body.slice(qIdx + 1));
+      const id = songNo.has(rawId) || artistNo.has(rawId) || placeNo.has(rawId) || rawId === 'world' ? rawId : '';
+      const isWorld = id === 'world' || placeNo.has(id);
+      const rawFilter = params.get('filter') || '';
+      const filter = !isWorld && FILTERS.has(rawFilter) ? rawFilter : '';
+      const rawAlbum = params.get('album');
+      const album = artistNo.has(id) && rawAlbum !== null && /^\d+$/.test(rawAlbum) && artists[artistNo.get(id)].albums.includes(+rawAlbum) ? rawAlbum : '';
+      const placeIds = [];
+      if (id === 'world' && params.get('places')) {
+        const seen = new Set();
+        for (const pid of params.get('places').split(',')) {
+          const idx = placeNo.get('place-' + pid.trim());
+          if (idx !== undefined && !seen.has(idx)) { seen.add(idx); placeIds.push(idx); }
+        }
+      }
+      return { id, album, places: placeIds, filter };
+    };
+    const buildHash = ({ id = '', album = '', places: placeIds = [], filter = '' }) => {
+      const params = new URLSearchParams();
+      if (id === 'world' && placeIds.length) params.set('places', placeIds.map(p => typeof p === 'number' ? places[p].id : p).join(','));
+      if (artistNo.has(id) && album !== '' && album !== undefined && album !== null) params.set('album', String(album));
+      if (!(id === 'world' || placeNo.has(id)) && FILTERS.has(filter)) params.set('filter', filter);
+      const qs = params.toString();
+      return qs ? `${id}?${qs}` : id;
+    };
+    const applyFilter = (next, whole = false) => {
+      activeFilter = FILTERS.has(next) ? next : '';
+      $('key').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === activeFilter)));
+      map.filter(activeFilter);
+      if (whole && activeFilter) map.whole();
+    };
+    const labelFor = entry => {
+      if (!entry.id) return t('navSound');
+      if (entry.id === 'world') return !entry.places.length ? t('navWorld') : entry.places.length === 1 ? placeName(entry.places[0]) : `${placeName(entry.places[0])} +${entry.places.length - 1}`;
+      if (placeNo.has(entry.id)) return placeName(placeNo.get(entry.id));
+      if (artistNo.has(entry.id)) return artists[artistNo.get(entry.id)].name;
+      if (songNo.has(entry.id)) { const s = songs[songNo.get(entry.id)]; return s[1] + kind(s); }
+      return t('navSound');
+    };
+    const renderCrumb = () => {
+      const trail = navIndex >= 0 ? navTrail.slice(0, navIndex + 1) : [];
+      const shown = trail.length > 3 ? [trail[0], ...trail.slice(-2)] : trail;
+      const html = shown.map((item, idx) => {
+        const text = esc(labelFor(item));
+        if (idx === shown.length - 1) return `<span aria-current="page">${text}</span>`;
+        return `<a href="#${esc(item.hash)}">${text}</a><span class="slash" aria-hidden="true">/</span>`;
+      }).join('');
+      $('nowCrumb').innerHTML = html;
+      $('earthCrumb').innerHTML = html;
+    };
+    const updateTrail = (hash, id, placeList) => {
+      const entry = { hash, id, places: [...placeList], visited: true };
+      if (!id) {
+        navTrail = [entry];
+        navIndex = 0;
+      } else if (navIndex > 0 && navTrail[navIndex - 1].hash === hash) {
+        navIndex--;
+        navTrail[navIndex].visited = true;
+      } else if (navIndex >= 0 && navIndex + 1 < navTrail.length && navTrail[navIndex + 1].hash === hash) {
+        navIndex++;
+        navTrail[navIndex].visited = true;
+      } else if (navIndex >= 0 && navTrail[navIndex].hash === hash) {
+        navTrail[navIndex].places = [...placeList];
+      } else {
+        navTrail = navTrail.slice(0, navIndex + 1);
+        if (!navTrail.length) {
+          const isPlace = placeNo.has(id) || (id === 'world' && placeList.length);
+          navTrail.push(isPlace ? { hash: 'world', id: 'world', places: [], visited: false } : { hash: '', id: '', places: [], visited: false });
+        }
+        navTrail.push(entry);
+        navIndex = navTrail.length - 1;
+      }
+    };
     const render = () => {
       const world = current === 'world' || placeNo.has(current);
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
       $('now').hidden = main.hidden = !current || world; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
-      world ? showWorld(placeNo.has(current) ? [placeNo.get(current)] : []) : !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
+      if (world) {
+        showWorld(placeNo.has(current) ? [placeNo.get(current)] : currentPlaces);
+      } else if (!current) {
+        showHome();
+        setTitle('');
+      } else if (artistNo.has(current)) {
+        showArtist(artistNo.get(current));
+        setTitle($('title').textContent);
+      } else {
+        showSong(songNo.get(current));
+        setTitle($('title').textContent);
+      }
+      renderCrumb();
     };
-    const show = id => { if (id !== current) { current = id; render(); } };
-    const go = (id, album) => {
-      show(id); location.hash = id; q.value = '';
-      const target = album !== undefined && $(`r${album}`);
+    const go = (id, opts = {}) => {
+      const isWorld = id === 'world' || placeNo.has(id);
+      const album = typeof opts === 'string' || typeof opts === 'number' ? opts : opts.album;
+      const nextHash = buildHash({
+        id,
+        album,
+        places: opts.places || [],
+        filter: isWorld ? '' : (opts.filter !== undefined ? opts.filter : activeFilter)
+      });
+      q.value = '';
+      const targetHash = nextHash ? `#${nextHash}` : '';
+      if (location.hash === targetHash || (!nextHash && !location.hash)) route(false);
+      else location.hash = nextHash;
+    };
+    const route = (isInit = false) => {
+      const parsed = parseHash(location.hash);
+      const normHash = buildHash(parsed);
+      const changed = parsed.id !== current || !sameList(parsed.places, currentPlaces);
+      current = parsed.id;
+      currentPlaces = parsed.places;
+      currentAlbum = parsed.album;
+      applyFilter(parsed.filter);
+      updateTrail(normHash, current, currentPlaces);
+      if (changed) render(); else renderCrumb();
       document.querySelectorAll('#albums .mark').forEach(el => el.classList.remove('mark'));
-      if (target) { target.classList.add('mark'); target.scrollIntoView(); } else scrollTo(0, 0);
-      if (id) $($('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
+      const target = currentAlbum && $(`r${currentAlbum}`);
+      if (target) { target.classList.add('mark'); target.scrollIntoView(); }
+      else if (!isInit) scrollTo(0, 0);
+      if (current) $($('earth').hidden ? 'title' : 'where').focus({ preventScroll: true });
     };
-    const route = () => { const id = location.hash.slice(1); show(songNo.has(id) || artistNo.has(id) || placeNo.has(id) || id === 'world' ? id : ''); };
-    addEventListener('hashchange', route);
+    addEventListener('hashchange', () => route(false));
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       const to = a.dataset.to;                                 // 首页的三块说明：去搜索框、去地图、打开一首示例
       if (to === 'q') q.focus();
-      else if (to === 'world') { if (current === 'world') showWorld([]); else go('world'); }
+      else if (to === 'world') go('world');
       else if (to === 'map') { if (current) go(''); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
-      else go(to ? SAMPLES[0] : a.hash.slice(1), a.dataset.album);
+      else if (to) go(SAMPLES[0]);
+      else {
+        const parsed = parseHash(a.hash);
+        go(parsed.id, { album: a.dataset.album ?? parsed.album, places: parsed.places, filter: a.hash.includes('filter=') ? parsed.filter : undefined });
+      }
     });
+    const goBack = () => {
+      if (navIndex > 0 && navTrail[navIndex - 1].visited) { history.back(); return; }
+      const isPlace = placeNo.has(current) || (current === 'world' && currentPlaces.length);
+      go(isPlace ? 'world' : '');
+    };
+    $('nowBack').onclick = goBack;
+    $('earthBack').onclick = goBack;
+    const copyText = async text => {
+      if (navigator.clipboard?.writeText) {
+        try { await navigator.clipboard.writeText(text); return true; } catch {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      return ok;
+    };
+    const showToast = (el, ok) => {
+      clearTimeout(toastTimer);
+      for (const box of [$('nowToast'), $('earthToast')]) { box.classList.remove('show', 'err'); box.innerHTML = ''; }
+      el.classList.toggle('err', !ok);
+      el.innerHTML = (ok ? CHECK : '') + `<span>${esc(t(ok ? 'copied' : 'copyFailed'))}</span>`;
+      el.classList.add('show');
+      toastTimer = setTimeout(() => { el.classList.remove('show', 'err'); el.innerHTML = ''; }, 2000);
+    };
+    for (const [btn, toast] of [[$('nowCopy'), $('nowToast')], [$('earthCopy'), $('earthToast')]]) {
+      btn.onclick = async () => showToast(toast, await copyText(location.href));
+    }
     for (const [on, off] of [['mouseover', 'mouseleave'], ['focusin', 'focusout']]) {    // 指着列表里的歌，地图上亮出那支乐队
       $('list').addEventListener(on, e => { const li = e.target.closest('li'); if (li) map.hint(+li.dataset.a); });
       $('list').addEventListener(off, () => map.hint(-1));
@@ -261,15 +416,17 @@
       const b = e.target.closest('button');
       if (!b) return;
       const on = b.getAttribute('aria-pressed') !== 'true';
-      $('key').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', on && x === b));
-      map.filter(on ? b.dataset.f : ''); if (on) map.whole();
+      applyFilter(on ? b.dataset.f : '', on);
+      const nextHash = buildHash({ id: current, album: currentAlbum, filter: activeFilter });
+      history.replaceState(null, '', nextHash ? `#${nextHash}` : location.pathname + location.search);
+      if (navIndex >= 0 && navTrail[navIndex]) navTrail[navIndex].hash = nextHash;
     });
 
     try { fresh.checked = localStorage.getItem('fresh') === '1'; } catch {}
     fresh.addEventListener('change', () => { try { localStorage.setItem('fresh', +fresh.checked); } catch {} list(); });
     I18N.onchange = () => { const box = document.querySelector('.full'); close(); render(); widen(!!box, box || undefined); };
-    route();
-    if (matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
+    route(true);
+    if (!current && matchMedia('(hover:hover)').matches) q.focus({ preventScroll: true });
     setTimeout(() => search('qzxj'), 800);                      // 提前建好容错索引，免得第一次拼错时卡一下
 
     // 网页更新时保留正在输入的文字

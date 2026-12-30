@@ -32,10 +32,10 @@ header{position:relative;z-index:10;display:grid;grid-template-columns:auto minm
 .brand{display:flex;gap:11px;align-items:center;min-height:48px;text-decoration:none;font:400 21px/1 var(--serif);letter-spacing:-.035em;white-space:nowrap}
 .brand svg{width:32px;height:32px;fill:none;stroke:var(--plum);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
 .brand em,h1 em{color:var(--plum)}
-nav{display:flex;gap:4px;justify-content:end}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;white-space:nowrap;font-size:15px}
-nav a:hover{background:#fff9;color:var(--plum)}
-nav a[aria-current]{color:var(--plum);font-weight:700}
+header nav{display:flex;gap:4px;justify-content:end}
+header nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;white-space:nowrap;font-size:15px}
+header nav a:hover{background:#fff9;color:var(--plum)}
+header nav a[aria-current]{color:var(--plum);font-weight:700}
 .langs{display:flex;justify-content:end}
 .langs button{min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;font-size:15px;color:var(--soft)}
 .langs button:hover{color:var(--plum)}
@@ -74,11 +74,27 @@ body.home header{padding-bottom:22px}
 body.home .find{grid-column:1/-1;justify-self:center;width:min(810px,100%)}
 body.home input[type=search]{height:68px;padding-left:58px;border-radius:18px;font-size:20px;background:#fffbfde8}
 body.home .find>svg{left:23px;width:22px;height:22px}
-body.home .langs{grid-area:1/4}body.home nav{grid-area:1/3}body.home .brand{grid-area:1/1}
+body.home .langs{grid-area:1/4}body.home header nav{grid-area:1/3}body.home .brand{grid-area:1/1}
 body:not(.home) :is(.intro,.start){display:none}
 
 /* 结果页 */
 #now,main{margin-inline:max(16px,3vw);padding:clamp(18px,2.6vw,30px)}
+.card-nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.trail-group{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;line-height:1.3}
+.back-btn{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 8px;margin-left:-8px;border:0;border-radius:8px;background:none;color:var(--plum);font-weight:600;white-space:nowrap;flex:none;transition:background .15s}
+.back-btn:hover{background:var(--wash)}
+.card-nav .sep{color:var(--line);user-select:none;flex:none}
+.crumb{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;color:var(--soft);white-space:nowrap}
+.crumb a{color:var(--plum);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb a:hover{text-decoration:underline;text-underline-offset:3px}
+.crumb .slash{color:var(--line);flex:none;user-select:none}
+.crumb [aria-current="page"]{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-wrap{position:relative;flex:none}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid #8f7cab88;border-radius:999px;background:#ffffffbf;color:var(--plum);font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s}
+.copy-btn:hover{background:#fff;border-color:var(--plum)}
+.copy-toast{position:absolute;right:0;top:calc(100% + 6px);z-index:15;display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:var(--plum);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px #3b2c5638;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-2px);transition:opacity .15s,transform .15s,visibility .15s}
+.copy-toast.show{opacity:1;visibility:visible;transform:translateY(0)}
+.copy-toast.err{background:var(--rose)}
 h2{margin:0;font:400 clamp(32px,4.4vw,52px)/1.1 var(--serif);letter-spacing:-.035em;overflow-wrap:anywhere;outline:0}
 #now p{margin:9px 0 0;font-size:17px;overflow-wrap:anywhere}
 #now p a{font-weight:600;color:var(--plum);text-underline-offset:3px;text-decoration-thickness:1px}
@@ -195,7 +211,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 @media(max-width:700px){
   header{gap:0 10px;grid-template-columns:auto minmax(0,1fr) auto}.langs button{padding:0 7px;min-width:40px}
   .langs,body.home .langs{grid-area:1/3}
-  nav,body.home nav{grid-area:3/1/4/-1;justify-content:center}body.home nav{display:none}
+  header nav,body.home header nav{grid-area:3/1/4/-1;justify-content:center}body.home header nav{display:none}
   body:not(.home) .find{grid-column:1/-1;grid-row:2}
   .tiles{grid-template-columns:minmax(0,1fr);gap:8px}
   .tiles>*{display:grid;grid-template-columns:6.2rem minmax(0,1fr);column-gap:12px;align-items:center;padding:11px 16px}
@@ -207,6 +223,8 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
   body.home input[type=search]{height:60px;font-size:17px;padding-left:50px}body.home .find>svg{left:18px}
   #map .in{height:300px}
   #now,main{padding:18px 16px}
+  .card-nav{flex-wrap:wrap;gap:6px 8px}
+  .trail-group{flex:1 1 auto}
   .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
   .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
   .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
@@ -251,6 +269,17 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 </header>
 
 <section id="now" class="glass" aria-live="polite" hidden>
+  <div class="card-nav">
+    <div class="trail-group">
+      <button type="button" class="back-btn" id="nowBack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span data-t="back">返回</span></button>
+      <span class="sep" aria-hidden="true">|</span>
+      <nav class="crumb" id="nowCrumb" data-label="trail" aria-label="导航路径"></nav>
+    </div>
+    <div class="share-wrap">
+      <button type="button" class="copy-btn" id="nowCopy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span data-t="copyLink">复制链接</span></button>
+      <div class="copy-toast" id="nowToast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
   <h2 id="title" tabindex="-1"></h2>
   <p id="meta"></p>
   <p id="heard" hidden></p>
@@ -280,6 +309,17 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 
 <section id="earth" data-label="navWorld" aria-label="世界地图" hidden>
   <div class="glass side">
+    <div class="card-nav">
+      <div class="trail-group">
+        <button type="button" class="back-btn" id="earthBack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span data-t="back">返回</span></button>
+        <span class="sep" aria-hidden="true">|</span>
+        <nav class="crumb" id="earthCrumb" data-label="trail" aria-label="导航路径"></nav>
+      </div>
+      <div class="share-wrap">
+        <button type="button" class="copy-btn" id="earthCopy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span data-t="copyLink">复制链接</span></button>
+        <div class="copy-toast" id="earthToast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
     <h2 id="where" tabindex="-1"></h2>
     <p id="whereNote"></p>
     <div id="places"></div>

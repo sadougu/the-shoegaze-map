@@ -9,7 +9,7 @@ const I18N = (() => {
 
   const UI = {
     zh: {
-      home: '回到首页', intro: '选一首你喜欢的歌，找到和它最像的歌。<br>419 支自赏和梦幻流行乐队，可以按曲风看，也可以按城市看。', try: '试试',
+      home: '回到首页', back: '返回', copyLink: '复制链接', copied: '已复制链接', copyFailed: '复制失败', trail: '导航路径', intro: '选一首你喜欢的歌，找到和它最像的歌。<br>419 支自赏和梦幻流行乐队，可以按曲风看，也可以按城市看。', try: '试试',
       tile1: '相似歌曲', tile1x: '综合声音、流派、年代等，列出最像的 20 首和理由',
       tile2x: '越相似，离得越近；点乐队看它的唱片',
       tile3: '可直达 Apple Music', tile3x: 'YouTube Music 和 Bandcamp 打开搜索结果',
@@ -38,7 +38,7 @@ const I18N = (() => {
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
     },
     en: {
-      home: 'Back to the start page', intro: 'Pick a song you love and find the ones most like it.<br>419 shoegaze and dream pop bands, on a map by similarity and a map by city.', try: 'Try',
+      home: 'Back to the start page', back: 'Back', copyLink: 'Copy link', copied: 'Link copied', copyFailed: 'Could not copy link', trail: 'Breadcrumb', intro: 'Pick a song you love and find the ones most like it.<br>419 shoegaze and dream pop bands, on a map by similarity and a map by city.', try: 'Try',
       tile1: 'Similar songs', tile1x: 'The 20 closest matches by sound, genre, era and more, with the reasons why',
       tile2x: 'The more alike, the closer they sit. Click a band for its records',
       tile3: 'Direct to Apple Music', tile3x: 'YouTube Music and Bandcamp open their search results',
@@ -67,7 +67,7 @@ const I18N = (() => {
       list: words => words.join(', '), place: (country, city) => [city, country].filter(Boolean).join(', '),
     },
     ja: {
-      home: 'トップに戻る', intro: '好きな曲を選ぶと、いちばん似ている曲が見つかります。<br>シューゲイザーとドリームポップの419組を、2種類の地図で見られます。', try: '例',
+      home: 'トップに戻る', back: '戻る', copyLink: 'リンクをコピー', copied: 'リンクをコピーしました', copyFailed: 'コピーできませんでした', trail: 'パンくずリスト', intro: '好きな曲を選ぶと、いちばん似ている曲が見つかります。<br>シューゲイザーとドリームポップの419組を、2種類の地図で見られます。', try: '例',
       tile1: '似ている曲', tile1x: '音、ジャンル、年代などから、近い20曲と理由を表示',
       tile2x: '似ているほど近くに。バンドを押すと作品一覧',
       tile3: 'Apple Music へ直行', tile3x: 'YouTube Music と Bandcamp は検索結果を開きます',
