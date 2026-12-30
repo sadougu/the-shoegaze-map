@@ -12,16 +12,29 @@ function createMap({ box, canvas, tip, legend, artists, regions, regionName, des
   const cloud = document.createElement('canvas'), SPAN = 1.3, R = 170;
   cloud.width = cloud.height = R;
   {
-    const c = cloud.getContext('2d'), image = c.createImageData(R, R), reach = .045 / SPAN * R;
+    const c = cloud.getContext('2d'), image = c.createImageData(R, R), data = image.data;
+    const reach = .045 / SPAN * R, reachSq = reach * reach, invReachSq = 1 / reachSq, radius = 3 * reach;
     const spots = artists.map(a => [...a.xy.map(v => (v + (SPAN - 1) / 2) / SPAN * R), ...[1, 3, 5].map(k => parseInt(COLOR[a.family].slice(k, k + 2), 16))]);
-    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
-      let sum = 0, r = 0, g = 0, b = 0;
-      for (const [ax, ay, ar, ag, ab] of spots) {
-        const d = ((ax - x) ** 2 + (ay - y) ** 2) / (reach * reach);
-        if (d > 9) continue;
-        const w = Math.exp(-d); sum += w; r += w * ar; g += w * ag; b += w * ab;
+    const size = R * R, sumArr = new Float32Array(size), rArr = new Float32Array(size), gArr = new Float32Array(size), bArr = new Float32Array(size);
+    for (const [ax, ay, ar, ag, ab] of spots) {
+      const x0 = Math.max(0, Math.ceil(ax - radius)), x1 = Math.min(R - 1, Math.floor(ax + radius));
+      const y0 = Math.max(0, Math.ceil(ay - radius)), y1 = Math.min(R - 1, Math.floor(ay + radius));
+      for (let y = y0; y <= y1; y++) {
+        const dy = ay - y, dy2 = dy * dy, row = y * R;
+        for (let x = x0; x <= x1; x++) {
+          const dx = ax - x, d = (dx * dx + dy2) * invReachSq;
+          if (d > 9) continue;
+          const w = Math.exp(-d), p = row + x;
+          sumArr[p] += w; rArr[p] += w * ar; gArr[p] += w * ag; bArr[p] += w * ab;
+        }
       }
-      if (sum) image.data.set([r / sum, g / sum, b / sum, 135 * (1 - Math.exp(-sum * .55))], (y * R + x) * 4);
+    }
+    for (let p = 0; p < size; p++) {
+      const sum = sumArr[p];
+      if (!sum) continue;
+      const o = p * 4;
+      data[o] = rArr[p] / sum; data[o + 1] = gArr[p] / sum; data[o + 2] = bArr[p] / sum;
+      data[o + 3] = 135 * (1 - Math.exp(-sum * .55));
     }
     c.putImageData(image, 0, 0);
   }
