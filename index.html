@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>The Shoegaze Map</title>
+<meta name="description" content="Pick a shoegaze or dream pop song and find the ones that sound most like it. 419 bands on a sound map and a world map. 中文 / English / 日本語">
+<link rel="canonical" href="https://sadougu.github.io/the-shoegaze-map/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Shoegaze Map">
+<meta property="og:description" content="Pick a shoegaze or dream pop song and find the ones that sound most like it. 419 bands on a sound map and a world map. 中文 / English / 日本語">
+<meta property="og:url" content="https://sadougu.github.io/the-shoegaze-map/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%235e4a80' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9.5 13 5.5 23 9.500 33 5.500V26.500L23 30.500 13 26.500 3 30.500ZM13 5.500V26.500M23 9.500V30.500'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;1,400&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+/* 与 The Shoegaze Library 同一套气质：云、湖、野花，毛玻璃面板，Georgia 标题，紫色斜体。只有浅色一种，和它一致 */
+:root{--ink:#373247;--soft:#5f586f;--plum:#5e4a80;--deep:#6d5490;--rose:#a34a78;--line:#a99ebc59;--glass:#fbf8fbcc;--solid:#fdfbfd;--wash:#e7dcf0a8;
+  --serif:Georgia,Gelasio,"Songti SC","Noto Serif CJK SC",serif;--sans:"Hanken Grotesk","PingFang SC","Hiragino Sans","Noto Sans CJK SC",system-ui,sans-serif}
+html{color-scheme:light;background:#dfdcec}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;color-scheme:light}
+:lang(ja){--sans:"Hanken Grotesk","Hiragino Sans","Noto Sans CJK JP",system-ui,sans-serif;--serif:Georgia,Gelasio,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #7d62a8;outline-offset:2px}
+.glass{background:var(--glass);border:1px solid #ffffffd9;border-radius:18px;box-shadow:0 10px 40px #5a457318;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
+.sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#f3ecf33d,#ece8f44d 55%,#f4eee970),url(assets/sky.webp) 50% 40%/cover no-repeat,linear-gradient(180deg,#b9c3e6,#f0d9e4 45%,#c9d0ea)}
+svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 顶栏与首页 */
+header{position:relative;z-index:10;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 14px;padding:14px max(16px,3vw)}
+.brand{display:flex;gap:11px;align-items:center;min-height:48px;text-decoration:none;font:400 21px/1 var(--serif);letter-spacing:-.035em;white-space:nowrap}
+.brand svg{width:32px;height:32px;fill:none;stroke:var(--plum);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.brand em,h1 em{color:var(--plum)}
+nav{display:flex;gap:4px;justify-content:end}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;white-space:nowrap;font-size:15px}
+nav a:hover{background:#fff9;color:var(--plum)}
+nav a[aria-current]{color:var(--plum);font-weight:700}
+.langs{display:flex;justify-content:end}
+.langs button{min-width:44px;min-height:44px;padding:0 10px;border:0;background:none;font-size:15px;color:var(--soft)}
+.langs button:hover{color:var(--plum)}
+.langs button{white-space:nowrap}.langs .s{display:none}
+.langs [aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.find{position:relative}
+input[type=search]{width:100%;height:48px;padding:0 20px 0 48px;border:1px solid #fff;border-radius:14px;background:#fffc;color:var(--ink);font:inherit;font-size:17px;appearance:none;box-shadow:0 6px 24px #5a457314}
+input::placeholder{color:#6e677d}
+input[type=search]:focus{background:#fff;outline:2px solid #a58bc4;outline-offset:0}
+.find>svg{position:absolute;left:18px;top:50%;translate:0 -50%;width:19px;height:19px;color:var(--plum);pointer-events:none}
+#hits{position:absolute;inset:calc(100% + 8px) 0 auto;padding:6px;max-height:min(440px,58vh);overflow-y:auto;text-align:start;background:var(--solid);border-radius:14px;box-shadow:0 18px 50px #3b2c5640}
+#hits [role=option]{padding:9px 14px;border-radius:9px;cursor:pointer}
+#hits .bands{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#hits .bands [role=option]{border:1px solid var(--line);border-radius:22px;padding:8px 16px;font-weight:600}
+#hits [aria-selected=true]{background:var(--deep);border-color:transparent!important;color:#fff}
+#hits [aria-selected=true] small{color:inherit}
+#hits .none{padding:9px 14px;color:var(--soft)}
+#hits b{font-weight:600}
+small{display:block;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.intro{grid-column:1/-1;justify-self:center;max-width:800px;padding-top:clamp(6px,2.4vh,26px);text-align:center}
+h1{margin:0;font:400 clamp(44px,8vw,86px)/1.04 var(--serif);letter-spacing:-.055em;text-shadow:0 0 34px #ffffffb0}
+.intro p{margin:12px auto 20px;max-width:44em;font-size:clamp(17px,1.7vw,20px);line-height:1.55;text-wrap:balance;text-shadow:0 0 14px #fff,0 0 4px #ffffffc0}
+.start{grid-column:1/-1;justify-self:center;width:min(980px,100%);margin-top:14px}
+.try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:15px}
+.try a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:#fffbfdb8;border:1px solid #fff;text-decoration:none}
+#samples{display:contents}
+.try .who{white-space:pre}
+.try a:hover{background:#fff;color:var(--plum)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tiles>*{padding:12px 18px 13px;text-decoration:none;text-align:start;transition:translate .18s,background .18s}
+.tiles a:hover{translate:0 -3px;background:#fffffff0}
+.tiles strong{display:block;font:400 30px/1.1 var(--serif);letter-spacing:-.03em;color:var(--plum);font-variant-numeric:lining-nums}
+.tiles b{display:block;margin-top:5px;font-weight:600}
+.tiles span{display:block;margin-top:2px;font-size:14.5px;line-height:1.45;color:var(--soft)}
+body.home header{padding-bottom:22px}
+body.home .find{grid-column:1/-1;justify-self:center;width:min(810px,100%)}
+body.home input[type=search]{height:68px;padding-left:58px;border-radius:18px;font-size:20px;background:#fffbfde8}
+body.home .find>svg{left:23px;width:22px;height:22px}
+body.home .langs{grid-area:1/4}body.home nav{grid-area:1/3}body.home .brand{grid-area:1/1}
+body:not(.home) :is(.intro,.start){display:none}
+
+/* 结果页 */
+#now,main{margin-inline:max(16px,3vw);padding:clamp(18px,2.6vw,30px)}
+h2{margin:0;font:400 clamp(32px,4.4vw,52px)/1.1 var(--serif);letter-spacing:-.035em;overflow-wrap:anywhere;outline:0}
+#now p{margin:9px 0 0;font-size:17px;overflow-wrap:anywhere}
+#now p a{font-weight:600;color:var(--plum);text-underline-offset:3px;text-decoration-thickness:1px}
+#now #heard{color:var(--soft);font-size:15px}
+#heard strong{margin-right:.15em;font:400 27px/1 var(--serif);letter-spacing:-.02em;color:var(--plum);font-variant-numeric:lining-nums}
+#now .note{font-size:15px;max-width:46em;color:var(--soft)}
+.m{white-space:pre}
+.go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.go>span{flex:none;min-width:2.6em;font-size:15px;white-space:nowrap}
+html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
+#links{display:grid;gap:8px;margin-top:18px}
+#links .go a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid #8f7cab;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;color:var(--plum)}
+#links .go a.direct{background:var(--deep);border-color:var(--deep);color:#fff}
+#links .go a:hover{background:#efe5f6}#links .go a.direct:hover{background:var(--plum)}
+.bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:6px}
+h3{margin:0;font:400 25px/1.25 var(--serif);letter-spacing:-.025em}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
+#list,#albums{margin:0;padding:0;list-style:none}
+#list li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
+#list li:hover{background:var(--wash)}
+#list .t{display:block;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;text-decoration:none}
+#list .t:hover,small a:hover{text-decoration:underline}
+small a{text-decoration-color:#a99ebc;text-underline-offset:3px}
+.pt{font:400 29px/1.05 var(--serif);color:var(--plum);font-variant-numeric:lining-nums tabular-nums}
+.pt i{display:block;height:5px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#8f74b3,#b77fa6) 0/var(--w) 100% no-repeat #d9cfe4}
+.why{color:var(--ink)}
+main .go{gap:2px 4px;margin-left:-8px}
+main .go a{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 8px;font-size:14px;color:var(--soft);text-decoration:none;white-space:nowrap}
+main .go a:hover{color:var(--rose);text-decoration:underline}
+main .go a.direct{color:var(--rose);font-weight:600}
+#near{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 26px}
+#near a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #a99ebc99;border-radius:22px;background:#fff9;text-decoration:none;font-weight:600}
+#near a:hover{background:#fff;border-color:var(--deep)}
+#albums li{padding:16px 8px 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
+#albums li.mark{background:var(--wash)}
+#albums h4{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+#albums h4 span{font-weight:400;font-size:15px;color:var(--soft)}
+#albums p{margin:2px 0 0;line-height:1.95;overflow-wrap:anywhere}
+#albums p a{text-decoration-color:#a99ebc;text-underline-offset:4px}
+#albums p a:hover{color:var(--rose);text-decoration-color:currentColor}
+#albums p a:not(:last-child)::after{content:"";display:inline-block;width:14px}
+#msg{padding:8px 0 24px}
+#msg button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
+footer{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline;margin:26px max(16px,3vw) 26px;padding:12px 22px;color:var(--soft);font-size:14px}
+footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}footer p{max-width:70em;margin:8px 0 0}footer span{padding:5px 0}
+
+/* 世界地图页 */
+#earth{display:grid;gap:16px;margin:0 max(16px,3vw) 16px}
+.side{padding:clamp(18px,2.4vw,28px)}
+#whereNote{margin:8px 0 14px;color:var(--soft);font-size:15px}
+#whereNote a{color:var(--plum);font-weight:600}
+.land{padding:12px 0 14px;border-top:1px solid var(--line)}
+.land h3{display:flex;justify-content:space-between;gap:12px;font-size:20px}
+.land h3 span{color:var(--plum)}
+.towns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.towns a{display:inline-flex;gap:7px;align-items:center;min-height:40px;padding:0 13px;border:1px solid #a99ebc99;border-radius:20px;background:#fff9;text-decoration:none;font-size:15px}
+.towns a:hover{background:#fff;border-color:var(--deep)}
+.towns a b{color:var(--rose);font-variant-numeric:tabular-nums}
+.towns a.rough{border-style:dashed}
+.locals{margin:0;padding:0;list-style:none}
+.locals li{padding:11px 8px;border-top:1px solid var(--line)}.land:first-child,.land>.locals:first-child>li:first-child{border-top:0}
+.locals li:hover{background:var(--wash)}
+.locals a{font-size:17px;font-weight:600;text-decoration:none}.locals a:hover{text-decoration:underline}
+#earth .in{height:min(420px,56vh)}
+
+/* 地图 */
+#map{margin:0 max(16px,3vw) 20px}
+#map .lead{padding:0 4px 14px;text-align:center}
+#map .lead h3{font-size:clamp(28px,3.4vw,40px);text-shadow:0 0 24px #fff}
+#map .lead p{margin:4px auto 0;max-width:44em;text-wrap:balance;text-shadow:0 0 12px #fff,0 0 4px #fff}
+body:not(.home) .lead{display:none}
+.in{position:relative;height:min(360px,46vh);overflow:hidden;border:1px solid #ffffffd9;border-radius:18px;box-shadow:0 10px 40px #5a457322;background:linear-gradient(#eef0fb66,#eef0fb66),url(assets/water.webp) 50%/cover no-repeat,#dfe3f4}
+body.home #map .in{height:clamp(420px,80vh,760px)}
+.in canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.in canvas:active{cursor:grabbing}
+.tools{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.tools button{width:44px;height:44px;border:1px solid #fff;border-radius:12px;background:#fdfbfde0;color:var(--plum);display:grid;place-items:center;box-shadow:0 3px 12px #5a45731f}
+.tools button:hover{background:#fff}
+.tools svg{width:20px;height:20px}
+#key,.key{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;pointer-events:none}
+#key>*{pointer-events:auto}
+#key button{display:inline-flex;gap:8px;align-items:center;min-height:36px;padding:0 13px;border:1px solid #fff;border-radius:18px;background:#fdfbfde0}
+#key button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#key b,.key b{font-weight:400}.key span{display:inline-flex;gap:8px;align-items:center;min-height:32px}.key span i{display:inline-block;width:11px;height:11px;border-radius:50%}#key i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+#key span,.key span{padding:4px 11px;border-radius:14px;background:#fdfbfdd0;pointer-events:none}
+#tip,.tip{position:absolute;max-width:260px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;pointer-events:none;font-size:14px;line-height:1.4;box-shadow:0 8px 24px #3b2c5650}
+#tip b,.tip b{display:block;font-size:16px}#tip span,.tip span{display:block}
+.shut,.full .open{display:none}.full .shut{display:inline}
+.full{position:fixed;inset:0;z-index:20;margin:0}.full .lead{display:none}.full .in{height:100%!important;border:0;border-radius:0}.full canvas{touch-action:none}
+
+@media(min-width:1000px){
+  body:not(.home){display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:auto auto 1fr auto;column-gap:18px;padding-inline:max(16px,3vw)}
+  body:not(.home) :is(#now,main,footer,#map){margin-inline:0}
+  body:not(.home) header{grid-column:1/-1;padding-inline:0;position:sticky;top:0}
+  body:not(.home) header::before{content:"";position:absolute;inset:0 calc(-1*max(16px,3vw));z-index:-1;background:#efeaf5c9;border-bottom:1px solid #fffc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  body:not(.home) :is(#now,#map){margin-top:16px}
+  #albums li{scroll-margin-top:92px}
+  body:not(.home) :is(#now,main,footer){grid-column:1}
+  body:not(.home) #now{margin-bottom:16px}
+  body:not(.home) #map{grid-column:2;grid-row:2/5}
+  #earth{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(300px,30fr) minmax(0,70fr);margin:16px 0 0}
+  body.world footer{grid-column:1/-1!important}
+  #earth .in{position:sticky;top:92px;height:calc(100vh - 108px)}
+  body:not(.home) #map .in{position:sticky;top:92px;height:calc(100vh - 108px)}
+  body:not(.home) footer{margin-top:16px}
+  .wide{display:none!important}
+}
+@media(max-width:999px){#now{margin-bottom:16px}main{margin-bottom:0}.frame{order:-1}}
+@media(max-width:480px),(min-width:1000px) and (max-width:1400px){        /* 左栏窄：三个平台的按钮要排在一行 */
+  #links .go{gap:6px}#links .go a{padding:0 11px;font-size:14px}#links svg,main .m{display:none}
+  main .go{gap:0;margin-left:-5px}main .go a{padding:0 5px;gap:3px}main .go svg{width:11px}
+}
+@media(max-width:700px){
+  header{gap:0 10px;grid-template-columns:auto minmax(0,1fr) auto}.langs button{padding:0 7px;min-width:40px}
+  .langs,body.home .langs{grid-area:1/3}
+  nav,body.home nav{grid-area:3/1/4/-1;justify-content:center}body.home nav{display:none}
+  body:not(.home) .find{grid-column:1/-1;grid-row:2}
+  .tiles{grid-template-columns:minmax(0,1fr);gap:8px}
+  .tiles>*{display:grid;grid-template-columns:6.2rem minmax(0,1fr);column-gap:12px;align-items:center;padding:11px 16px}
+  .tiles strong{grid-row:1/3;font-size:27px}.tiles b{margin:0;align-self:end}.tiles span{align-self:start}
+}
+@media(max-width:480px){
+  .key span:last-child{display:none}
+  .brand{font-size:19px;gap:8px}.brand svg{width:27px;height:27px}
+  body.home input[type=search]{height:60px;font-size:17px;padding-left:50px}body.home .find>svg{left:18px}
+  #map .in{height:300px}
+  #now,main{padding:18px 16px}
+  .langs .l,#links .m,.try .who{display:none}.langs .s{display:inline}
+  .tiles>*{grid-template-columns:5.4rem minmax(0,1fr)}.tiles strong{font-size:24px}
+  .go>span{width:100%;margin-bottom:-4px}#links .go a{padding:0 10px}
+  #map:not(.full) #key span{display:none}
+  #list li{grid-template-columns:48px minmax(0,1fr);gap:12px;padding-inline:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){.glass{background:var(--solid)}}
+</style>
+</head>
+<body class="home">
+<div class="sky" aria-hidden="true"></div>
+<header>
+  <a class="brand" href="#" data-label="home" aria-label="回到首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 9.5 13 5.5 23 9.5 33 5.5V26.5L23 30.5 13 26.5 3 30.5ZM13 5.5V26.5M23 9.5V30.5"/><path d="M6.5 20q1.700-4 3.300 0M15.5 18.5q1.200-6 2.5 0t2.5 0M26 17q1.700-4 3.300 0"/></svg><span>The Shoegaze <em>Map</em></span></a>
+  <div class="intro">
+    <h1>The Shoegaze <em>Map</em></h1>
+    <p data-t="intro">输入一首你喜欢的歌，找到听起来最像的歌。419 支自赏和梦幻流行乐队，按曲风远近排成一张地图。</p>
+  </div>
+  <div class="find">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="q" type="search" data-label="ask" placeholder="输入歌名或艺人" aria-label="输入歌名或艺人" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="hits" role="listbox" data-label="matches" aria-label="匹配的艺人和歌" hidden></div>
+  </div>
+  <div class="start">
+    <div class="try"><span data-t="try">试试</span><span id="samples"></span></div>
+    <div class="tiles">
+      <a class="glass" href="#" data-to="q"><strong id="nSongs">23,371</strong><b data-t="tile1">相似歌曲</b><span data-t="tile1x">选一首，列出最像的 20 首，并说明为什么像</span></a>
+      <a class="glass" href="#" data-to="map"><strong id="nBands">419</strong><b data-t="navSound">曲风地图</b><span data-t="tile2x">曲风越近，离得越近；点乐队看它的唱片</span></a>
+      <a class="glass" href="#world"><strong id="nPlaces">150</strong><b data-t="navWorld">世界地图</b><span data-t="tile4x">看乐队来自哪些城市；点城市看当地乐队</span></a>
+      <a class="glass" href="#" data-to="sample"><strong id="nDirect">17,690</strong><b data-t="tile3">一键去听</b><span data-t="tile3x">直达 Apple Music，也能打开 YouTube Music 和 Bandcamp</span></a>
+    </div>
+  </div>
+  <nav aria-label="Maps">
+    <a href="#" data-to="map" id="toSound" data-t="navSound">曲风地图</a>
+    <a href="#world" id="toWorld" data-t="navWorld">世界地图</a>
+  </nav>
+  <div class="langs" role="group" aria-label="Language / 语言 / 言語">
+    <button type="button" data-lang="zh" lang="zh-CN" aria-label="中文">中<span class="l">文</span></button>
+    <button type="button" data-lang="en" lang="en" aria-label="English"><span class="l">English</span><span class="s">EN</span></button>
+    <button type="button" data-lang="ja" lang="ja" aria-label="日本語">日<span class="l">本語</span></button>
+  </div>
+</header>
+
+<section id="now" class="glass" aria-live="polite" hidden>
+  <h2 id="title" tabindex="-1"></h2>
+  <p id="meta"></p>
+  <p id="heard" hidden></p>
+  <p id="note" class="note" hidden></p>
+  <div id="links"></div>
+</section>
+
+<section id="map" data-label="navSound" aria-label="曲风地图">
+  <div class="lead"><h3 data-t="navSound">曲风地图</h3><p data-t="mapLead">每个点是一支乐队，曲风越近，离得越近。拖动、缩放，点一支乐队看它的唱片和相近的乐队。</p></div>
+  <div class="in">
+    <canvas id="sky" tabindex="0" role="img" data-label="mapHelp" aria-label="曲风地图：曲风相近的乐队排在一起。方向键移动，加减号缩放；也可以用搜索框找乐队。"></canvas>
+    <div class="tools">
+      <button id="wide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="in" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="out" type="button" data-label="zoomOut" aria-label="缩小"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="whole" type="button" data-label="whole" aria-label="看全图"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+    </div>
+    <div id="key">
+      <button type="button" data-f="shoegaze" aria-pressed="false"><i style="background:#c2487f"></i><b data-t="shoegaze">自赏</b></button>
+      <button type="button" data-f="dream_pop" aria-pressed="false"><i style="background:#3f74d6"></i><b data-t="dreamPop">梦幻流行</b></button>
+      <button type="button" data-f="other" aria-pressed="false"><i style="background:#b07a12"></i><b data-t="other">其他曲风</b></button>
+      <span data-t="scale">越近越相似，点越大听众越多</span>
+    </div>
+    <div id="tip" hidden><b></b><span></span><span></span></div>
+  </div>
+</section>
+
+<section id="earth" data-label="navWorld" aria-label="世界地图" hidden>
+  <div class="glass side">
+    <h2 id="where" tabindex="-1"></h2>
+    <p id="whereNote"></p>
+    <div id="places"></div>
+  </div>
+  <div class="frame" id="globeBox"><div class="in">
+    <canvas id="globe" tabindex="0" role="img" data-label="worldHelp" aria-label="世界地图"></canvas>
+    <div class="tools">
+      <button id="gwide" class="wide" type="button" data-label="widen" aria-label="全屏看地图"><svg class="i" viewBox="0 0 24 24"><path class="open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="shut" d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="gin" type="button" data-label="zoomIn" aria-label="放大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="gout" type="button" data-label="zoomOut" aria-label="缩小"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="gwhole" type="button" data-label="whole" aria-label="看全图"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+    </div>
+    <div class="key" id="gkey">
+      <span><i style="background:#b0467c"></i><b data-t="keyCity">城市</b></span>
+      <span><i style="background:#fff;box-shadow:inset 0 0 0 2px #b0467c"></i><b data-t="keyRough">只知道国家或州省</b></span>
+      <span data-t="keySize">圆越大，乐队越多</span>
+    </div>
+    <div class="tip" id="gtip" hidden><b></b><span></span></div>
+  </div></div>
+</section>
+
+<main class="glass" hidden>
+  <div id="msg" hidden></div>
+  <section id="song">
+    <div class="bar"><h3 data-t="similar">最相似的歌</h3><label for="fresh"><input id="fresh" type="checkbox"><span data-t="fresh">排除同一艺人</span></label></div>
+    <ol id="list"></ol>
+  </section>
+  <section id="band" hidden>
+    <div class="bar"><h3 data-t="near">相近的乐队</h3></div>
+    <div id="near"></div>
+    <div class="bar"><h3 id="count"></h3></div>
+    <ol id="albums"></ol>
+  </section>
+</main>
+<footer class="glass">
+  <details>
+    <summary data-t="foot">关于数据和链接</summary>
+    <p data-t="foot1">实心按钮和红色链接直达该平台的页面；其余打开该平台的搜索结果。</p>
+    <p data-t="foot2">数字是相似度，满分 100。</p>
+    <p data-t="foot3">声音数据来自 AcousticBrainz。</p>
+  </details>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="search.js"></script>
+<script src="view.js"></script>
+<script src="map.js"></script>
+<script src="globe.js"></script>
+<script>const SIMILAR = {};</script>
+<script src="songs.js"></script>
+<script src="artists.js"></script>
+<script src="world.js"></script>
+<script src="relief.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
