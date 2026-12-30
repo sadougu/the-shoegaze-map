@@ -144,6 +144,9 @@ footer details[open]{flex:1 1 100%}footer summary{padding:5px 0;cursor:pointer}f
 .locals li:hover{background:var(--wash)}
 .locals a{font-size:17px;font-weight:600;text-decoration:none}.locals a:hover{text-decoration:underline}
 #earth .in{height:min(420px,56vh)}
+#gmsg{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:min(360px,calc(100% - 32px));padding:18px 22px;text-align:center}
+#gmsg p{margin:0 0 12px}
+#gmsg button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--deep);color:#fff;font-weight:600}
 
 /* 地图 */
 #map{margin:0 max(16px,3vw) 20px}
@@ -298,6 +301,7 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
       <span data-t="keySize">圆越大，乐队越多</span>
     </div>
     <div class="tip" id="gtip" hidden><b></b><span></span></div>
+    <div id="gmsg" class="glass" role="alert" hidden></div>
   </div></div>
 </section>
 
@@ -327,12 +331,9 @@ body.home #map .in{height:clamp(420px,80vh,760px)}
 <script src="search.js"></script>
 <script src="view.js"></script>
 <script src="map.js"></script>
-<script src="globe.js"></script>
 <script>const SIMILAR = {};</script>
 <script src="songs.js"></script>
 <script src="artists.js"></script>
-<script src="world.js"></script>
-<script src="relief.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

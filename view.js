@@ -31,6 +31,7 @@ function createView(options) {
   };
   function frame() {
     pending = 0;
+    if (!v.W || !v.H) return;
     const d = devicePixelRatio || 1;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, v.W, v.H);                         // 底图是 CSS 里的水面
