@@ -36,6 +36,10 @@ const I18N = (() => {
       version: { live: '现场', demo: 'Demo', remix: '混音', acoustic: '不插电', instrumental: '器乐' }, brackets: v => `（${v}）`,
       kind: { album: '专辑', ep: 'EP', mini_album: '迷你专辑', single: '单曲', compilation: '合辑', reissue: '再版', split: '合作唱片', live: '现场专辑', demo: 'Demo' },
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
+      previewPlay: '试听 30 秒', previewPause: '暂停试听', previewLoading: '正在获取试听…', previewTag: '30 秒试听',
+      previewNone: '暂无试听，可前往 YouTube Music 或 Bandcamp 收听', previewNoneShort: '暂无试听', previewError: '试听加载失败，请重试',
+      previewPlayer: '30 秒试听播放器', previewSeek: '试听进度', previewClose: '关闭试听播放器',
+      playTrack: name => `试听 ${name}`, pauseTrack: name => `暂停试听 ${name}`,
     },
     en: {
       home: 'Back to the start page', intro: 'Pick a song you love and find the ones most like it.<br>419 shoegaze and dream pop bands, on a map by similarity and a map by city.', try: 'Try',
@@ -65,6 +69,10 @@ const I18N = (() => {
       version: { live: 'live', demo: 'demo', remix: 'remix', acoustic: 'acoustic', instrumental: 'instrumental' }, brackets: v => ` (${v})`,
       kind: { album: 'album', ep: 'EP', mini_album: 'mini-album', single: 'single', compilation: 'compilation', reissue: 'reissue', split: 'split', live: 'live album', demo: 'demo' },
       list: words => words.join(', '), place: (country, city) => [city, country].filter(Boolean).join(', '),
+      previewPlay: 'Play 30s preview', previewPause: 'Pause preview', previewLoading: 'Loading preview…', previewTag: '30s preview',
+      previewNone: 'No preview available — try YouTube Music or Bandcamp', previewNoneShort: 'No preview', previewError: 'Preview failed to load',
+      previewPlayer: '30-second audio preview player', previewSeek: 'Audio preview progress', previewClose: 'Close audio preview player',
+      playTrack: name => `Play 30s preview of ${name}`, pauseTrack: name => `Pause preview of ${name}`,
     },
     ja: {
       home: 'トップに戻る', intro: '好きな曲を選ぶと、いちばん似ている曲が見つかります。<br>シューゲイザーとドリームポップの419組を、2種類の地図で見られます。', try: '例',
@@ -94,6 +102,10 @@ const I18N = (() => {
       version: { live: 'ライブ', demo: 'デモ', remix: 'リミックス', acoustic: 'アコースティック', instrumental: 'インスト' }, brackets: v => `（${v}）`,
       kind: { album: 'アルバム', ep: 'EP', mini_album: 'ミニアルバム', single: 'シングル', compilation: 'コンピレーション', reissue: '再発盤', split: 'スプリット', live: 'ライブ盤', demo: 'デモ' },
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
+      previewPlay: '30秒試聴', previewPause: '試聴を一時停止', previewLoading: '試聴を読み込み中…', previewTag: '30秒試聴',
+      previewNone: '試聴はありません。YouTube Music や Bandcamp をお試しください', previewNoneShort: '試聴なし', previewError: '試聴の読み込みに失敗しました',
+      previewPlayer: '30秒試聴プレーヤー', previewSeek: '試聴の再生位置', previewClose: '試聴プレーヤーを閉じる',
+      playTrack: name => `${name} を30秒試聴`, pauseTrack: name => `${name} の試聴を一時停止`,
     },
   };
 
