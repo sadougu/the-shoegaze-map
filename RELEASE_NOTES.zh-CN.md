@@ -4,6 +4,13 @@
 
 最新的在最上面。网站：https://sadougu.github.io/the-shoegaze-map/
 
+## 2026 年 12 月 31 日：更多歌可以直达 Spotify、Bandcamp 和 YouTube Music
+
+- 现在 67% 的歌可以直达 Spotify，以前只能搜索；Bandcamp 从 46% 增加到 63%，YouTube Music 从 3% 增加到 15%，Apple Music 多了 202 首。
+- 歌曲没有自己的页面时，会打开它所在的唱片。Spotify 上连唱片页也没有的歌，有 1,400 首可以精确搜到那一首录音。
+- 乐队列表可以按能不能直达 Spotify 筛选。
+- 新链接来自 MusicBrainz、唱片条码和搜索引擎，都核对过乐队名和唱片名。如果发现有错，请[提 Issue](https://github.com/sadougu/the-shoegaze-map/issues)。
+
 ## 2026 年 12 月 31 日：更新后不再新旧混用
 
 - 网站更新后的十分钟内，浏览器可能把新旧文件混在一起用，显示出 “undefined” 或列错相似的歌。现在总会载入配套的文件。

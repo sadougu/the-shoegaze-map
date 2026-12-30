@@ -19,7 +19,7 @@ Few people listen to this music, so streaming apps tend to suggest the same hand
 - **Read about 12 scenes**, such as the UK in the 1990s, Japan in the 2000s or Chinese-language shoegaze, with key bands and sources.
 - **Browse the world map.** See which bands come from 198 cities.
 - **Search** songs, bands, records, cities and genres in English, Chinese or Japanese. Typos are fine.
-- **Go and listen.** 18,635 songs open directly in Apple Music. Every song can also be searched on Spotify, YouTube Music and Bandcamp.
+- **Go and listen.** 18,837 songs open directly in Apple Music. Most also open on Spotify and Bandcamp, as the song itself or the record it is on. Where there is no direct page, as with most YouTube Music links, you get search results.
 - **Save songs and bands**, then copy the list or download it as a CSV file. The list stays in your browser.
 
 The interface is in English, Chinese and Japanese.
@@ -66,6 +66,7 @@ See the [release notes](RELEASE_NOTES.md) for what has changed.
 | Bands, records, songs | The Shoegaze Library, [MusicBrainz](https://musicbrainz.org) | MusicBrainz core data: CC0 |
 | Genre tags | [MusicBrainz](https://musicbrainz.org) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
 | Listener counts | [ListenBrainz](https://listenbrainz.org) | CC0 |
+| Listening links | MusicBrainz, Apple’s [iTunes Lookup](https://performance-partners.apple.com/search-api), web search | Only addresses and IDs are stored |
 | City coordinates | [Wikidata](https://www.wikidata.org), [GeoNames](https://www.geonames.org) | CC0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Terrain and borders | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
 | Pictures on scene pages | [The Met](https://www.metmuseum.org), [Cleveland Museum of Art](https://www.clevelandart.org), [NASA](https://images.nasa.gov), credited on each page | Public domain or CC0 |

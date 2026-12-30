@@ -4,6 +4,13 @@
 
 Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
 
+## 31 December 2026: More direct links to Spotify, Bandcamp and YouTube Music
+
+- 67% of songs now open directly on Spotify; before, they could only be searched for. Bandcamp went from 46% to 63% and YouTube Music from 3% to 15%, and 202 more songs open in Apple Music.
+- When a song has no page of its own, the link opens the record it is on. On Spotify, another 1,400 songs without either page are searched by recording code, which finds that exact recording.
+- The band list can be filtered by bands with a Spotify page.
+- The new links come from MusicBrainz, record barcodes and web search, and were checked against the band and record names. If you find a wrong one, please [open an issue](https://github.com/sadougu/the-shoegaze-map/issues).
+
 ## 31 December 2026: No mix-ups after an update
 
 - For up to ten minutes after an update, the browser could combine old and new files, showing “undefined” or the wrong similar songs. The site now always loads files that belong together.

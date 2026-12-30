@@ -19,7 +19,7 @@
 - **12のシーンを読む**：英国90年代、日本90〜00年代、中国語圏シューゲイザーなど。代表的なバンドと出典を載せています。
 - **世界地図を見る**：198の都市に、どんなバンドがいるかを見られます。
 - **検索**：曲、バンド、アルバム、都市、ジャンルを、日本語、英語、中国語で探せます。多少の打ち間違いも大丈夫です。
-- **そのまま聴きに行く**：18,635曲は Apple Music のページを直接開けます。どの曲も Spotify、YouTube Music、Bandcamp で検索できます。
+- **そのまま聴きに行く**：18,837曲は Apple Music のページを直接開けます。多くの曲は Spotify と Bandcamp でも、曲か収録アルバムのページを直接開けます。直接のページがないとき（YouTube Music の多くの曲など）は、検索結果を開きます。
 - **保存**：曲とバンドを保存して、リストをコピーしたり CSV でダウンロードしたりできます。保存先はお使いのブラウザの中だけです。
 
 画面は日本語、英語、中国語に対応しています。
@@ -66,6 +66,7 @@
 | バンド、アルバム、曲 | The Shoegaze Library、[MusicBrainz](https://musicbrainz.org) | MusicBrainz の基本データは CC0 |
 | ジャンルのタグ | [MusicBrainz](https://musicbrainz.org) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
 | リスナー数 | [ListenBrainz](https://listenbrainz.org) | CC0 |
+| 試聴リンク | MusicBrainz、Apple の [iTunes Lookup](https://performance-partners.apple.com/search-api)、ウェブ検索 | 保存しているのは URL と番号だけ |
 | 都市の座標 | [Wikidata](https://www.wikidata.org)、[GeoNames](https://www.geonames.org) | CC0、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 地形と国境 | [Natural Earth](https://www.naturalearthdata.com) | パブリックドメイン |
 | シーンのページの画像 | [メトロポリタン美術館](https://www.metmuseum.org)、[クリーブランド美術館](https://www.clevelandart.org)、[NASA](https://images.nasa.gov)。出典は各ページに記載 | パブリックドメインまたは CC0 |

@@ -19,7 +19,7 @@
 - **读 12 个场景的介绍**：比如英国 90 年代、日本 90–00 年代、华语自赏，有代表乐队和资料出处。
 - **看世界地图**：看 198 座城市各有哪些乐队。
 - **搜索**：歌曲、乐队、唱片、城市、曲风都能搜，中文、英文、日文都可以，打错字也能找到。
-- **直接去听**：18,635 首歌可以直达 Apple Music；每首歌都能在 Spotify、YouTube Music 和 Bandcamp 上搜索。
+- **直接去听**：18,837 首歌可以直达 Apple Music；大多数歌也能直达 Spotify 和 Bandcamp，打开歌曲或它所在的唱片。没有直达页的，包括多数 YouTube Music 链接，会打开搜索结果。
 - **收藏**：收藏歌曲和乐队，可以复制歌单或下载 CSV。收藏只存在你自己的浏览器里。
 
 界面有中文、英文、日文三种语言。
@@ -66,6 +66,7 @@
 | 乐队、唱片、歌曲 | The Shoegaze Library、[MusicBrainz](https://musicbrainz.org) | MusicBrainz 核心数据为 CC0 |
 | 流派标签 | [MusicBrainz](https://musicbrainz.org) | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) |
 | 听众数 | [ListenBrainz](https://listenbrainz.org) | CC0 |
+| 听歌链接 | MusicBrainz、Apple 的 [iTunes Lookup](https://performance-partners.apple.com/search-api)、搜索引擎 | 只存网址和编号 |
 | 城市坐标 | [Wikidata](https://www.wikidata.org)、[GeoNames](https://www.geonames.org) | CC0、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 地形和国界 | [Natural Earth](https://www.naturalearthdata.com) | 公有领域 |
 | 场景页的图片 | [大都会艺术博物馆](https://www.metmuseum.org)、[克利夫兰艺术博物馆](https://www.clevelandart.org)、[NASA](https://images.nasa.gov)，出处见各页 | 公有领域或 CC0 |

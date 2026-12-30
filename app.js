@@ -62,12 +62,25 @@
     const FIND = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
     // 去掉“(2021 Domino digital edition)”这类版次说明：显示更清爽，搜索也不会落空
     const bare = t => t.replace(/\s*[([（［][^()[\]（）［］]*(?:re-?master|re-?issue|edition|digital|deluxe|expanded|anniversary|apple music|\blp\b|premiere|version|\bver\b)[^()[\]（）［］]*[)\]）］]/gi, '').trim() || t;
-    const links = (what, words, direct, title = '') => `<div class="go">${title && `<span>${title}</span>`}${SERVICES.map(([key, name, find]) => {
+    const links = (what, words, direct, title = '', { onAlbum = {}, exact } = {}) => `<div class="go">${title && `<span>${title}</span>`}${SERVICES.map(([key, name, find]) => {
       const to = direct && direct[key];
-      return `<a href="${esc(to || find(encodeURIComponent(words), what))}" target="_blank" rel="noopener"${to ? ' class="direct"' : ''} title="${esc(t(to ? 'open' : 'find', words))}"><span>${name.replace(' Music', '<span class="m"> Music</span>')}</span>${to ? OUT : FIND}</a>`;
+      return `<a href="${esc(to || exact?.[key] || find(encodeURIComponent(words), what))}" target="_blank" rel="noopener"${to ? ' class="direct"' : ''} title="${esc(t(onAlbum[key] ? 'openAlbum' : to ? 'open' : 'find', words))}"><span>${name.replace(' Music', '<span class="m"> Music</span>')}</span>${to ? OUT : FIND}</a>`;
     }).join('')}</div>`;
     const appleSong = s => { const m = /^(?:(\w\w):)?(\d+)\.(\d+)$/.exec(s[10]); return m && { apple: `https://music.apple.com/${m[1] || 'us'}/album/${m[2]}?i=${m[3]}` }; };
-    const songLinks = (s, title) => links('song', `${names(s)} ${bare(s[1])}`, appleSong(s), title);
+    // 歌在各平台能直接打开的页面：先是这首歌自己的，再是它所在的唱片（主要那张没有，就看收了它的别的唱片）
+    const PAGES = { spotify: x => `https://open.spotify.com/track/${x}`, youtube: x => `https://music.youtube.com/watch?v=${x}`, bandcamp: x => `https://${x.replace('/', '.bandcamp.com/')}` };
+    const albumsOf = songs.map(s => [s[3]]);
+    tracks.forEach((list, r) => list.forEach(n => { if (albumsOf[n][0] !== r) albumsOf[n].push(r); }));
+    const songPages = s => {
+      const n = songNo.get(s[0]), out = { ...appleSong(s) }, onAlbum = {};
+      for (const [key] of SERVICES) {
+        const own = LIBRARY.pages[key]?.[n], album = albumsOf[n].map(r => releases[r][3]?.[key]).find(Boolean);
+        if (own) out[key] = PAGES[key](own); else if (!out[key] && album) { out[key] = album; onAlbum[key] = true; }
+      }
+      const isrc = LIBRARY.pages.isrc[n];
+      return { direct: out, onAlbum, exact: isrc && { spotify: `https://open.spotify.com/search/isrc%3A${isrc}` } };       // Spotify 网页按 ISRC 搜，只会出这一首
+    };
+    const songLinks = (s, title) => { const p = songPages(s); return links('song', `${names(s)} ${bare(s[1])}`, p.direct, title, p); };
     const albumLinks = (r, who, title) => links('album', `${who} ${bare(releases[r][0])}`, releases[r][3], title);
 
     // ── 收藏 ──
@@ -512,7 +525,7 @@
       family: { one: true, all: ['shoegaze', 'dream_pop', 'other'], has: (i, v) => artists[i].family === v, say: v => t(FAMILY[v][0]) },
       lands: { or: true, all: byCount(artists.map(a => a.country).filter(Boolean)), has: (i, v) => artists[i].country === v, say: v => country(v), few: 10 },
       fame: { one: true, all: ['0', '1', '2', '3'], has: (i, v) => artists[i].heard >= FAME[v][0] && artists[i].heard < FAME[v][1], say: v => t('fame')[v] },
-      shops: { all: ['apple', 'bandcamp', 'youtube'], has: (i, v) => !!artists[i].links?.[v], say: v => SERVICES.find(x => x[0] === v)[1] },
+      shops: { all: ['apple', 'spotify', 'youtube', 'bandcamp'], has: (i, v) => !!artists[i].links?.[v], say: v => SERVICES.find(x => x[0] === v)[1] },
     };
     const none = () => Object.fromEntries(Object.keys(FACETS).map(k => [k, []]));
     let only = none(), picked = null, listed = false, order = 'heard', wide = false;      // wide：国家全部列出来
