@@ -4,6 +4,15 @@
 
 新しい順に並んでいます。サイト：https://sadougu.github.io/the-shoegaze-map/
 
+## 2026年12月31日：30組のバンドを追加
+
+- 453組、24,522曲になりました。追加したバンドはどれも、レビューや記事、百科事典で、シューゲイザーかドリームポップであることを確かめています。
+- アメリカ：Weekend、The Daysleepers、Highspire、Kraus、Full Body 2、Glixen、The Veldt、Deserta、crushed、The Emerald Down、Wildhoney、Slowness。
+- ヨーロッパ：Seefeel、Serena-Maneesh、Drug Store Romeos、The Nightblooms、Rev Rev Rev、Stella Diana。
+- オセアニアとアジア：Bailterspace、Lowtide、Moscow Olympics、Cosmic Child、Manic Sheep、The Milo。
+- 中南米：Silvania、Loomer、gorduratrans、Adorável Clichê、Fin del Mundo、Sexores。中南米のバンドは7組から13組に増え、アルゼンチンとエクアドルのバンドが初めて加わりました。
+- ほかに足りないバンドがあれば、[Issue](https://github.com/sadougu/the-shoegaze-map/issues) で教えてください。
+
 ## 2026年12月31日：シーンのページの画像を新しくしました
 
 - 12のシーンのページを、ひと続きの画像に替えました。90年代のフィルムでうっかりぼけてしまった写真のような雰囲気で、シーンごとに場所が違います。画像は Gemini で生成しました。

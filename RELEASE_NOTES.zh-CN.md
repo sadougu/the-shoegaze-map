@@ -4,6 +4,15 @@
 
 最新的在最上面。网站：https://sadougu.github.io/the-shoegaze-map/
 
+## 2026 年 12 月 31 日：新增 30 支乐队
+
+- 现在有 453 支乐队、24,522 首歌。每支新乐队都查过乐评、报道或百科，确认是自赏或梦幻流行。
+- 美国：Weekend、The Daysleepers、Highspire、Kraus、Full Body 2、Glixen、The Veldt、Deserta、crushed、The Emerald Down、Wildhoney、Slowness。
+- 欧洲：Seefeel、Serena-Maneesh、Drug Store Romeos、The Nightblooms、Rev Rev Rev、Stella Diana。
+- 大洋洲和亚洲：Bailterspace、Lowtide、Moscow Olympics、Cosmic Child、Manic Sheep、The Milo。
+- 拉丁美洲：Silvania、Loomer、gorduratrans、Adorável Clichê、Fin del Mundo、Sexores。拉丁美洲的乐队从 7 支增加到 13 支，第一次有了阿根廷和厄瓜多尔的乐队。
+- 还缺哪支乐队，欢迎[提 Issue](https://github.com/sadougu/the-shoegaze-map/issues) 告诉我们。
+
 ## 2026 年 12 月 31 日：场景页换上新图片
 
 - 12 个场景页换成同一系列的图片：像九十年代不小心拍虚了的胶片，每个场景一个地方。图片由 Gemini 生成。
