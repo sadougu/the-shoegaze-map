@@ -115,11 +115,8 @@
     let toastTimer = 0;
     const toast = text => { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2200); };
     const copy = async text => {
-      try { await navigator.clipboard.writeText(text); return true; } catch {}
-      const box = document.createElement('textarea');           // 不给用剪贴板接口时的老办法；放在收藏夹里，免得被它挡住焦点
-      box.value = text; box.style.cssText = 'position:fixed;opacity:0'; ($('shelf').open ? $('shelf') : document.body).append(box); box.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch {}
-      box.remove(); return ok;
+      if (!navigator.clipboard?.writeText) return false;
+      try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
     };
     $('copyList').onclick = async () => {
       const ok = await copy(saved.songs().map(id => { const s = songs[songNo.get(id)]; return `${names(s)} - ${s[1]}`; }).join('\n'));
