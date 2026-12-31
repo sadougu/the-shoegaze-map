@@ -147,8 +147,6 @@ html[lang=en] .go>span{min-width:3.1em}html[lang=ja] .go>span{min-width:4.2em}
 #links .go a:hover{background:#efe5f6}#links .go a.direct:hover{background:var(--plum)}
 .bar{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-bottom:6px}
 h3{margin:0;font:400 25px/1.25 var(--serif);letter-spacing:-.025em}
-label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 #list,#own,#albums{margin:0;padding:0;list-style:none}
 :is(#list,#own) li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;padding:14px 8px 8px;border-top:1px solid var(--line)}
 :is(#list,#own) li:not(.sk,.loading):hover{background:var(--wash)}
@@ -156,7 +154,7 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--deep)}
 :is(#list,#own) .keep{position:absolute;right:0;top:6px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#8f7cab}
 :is(#list,#own) .keep svg{width:19px;height:19px;stroke-width:1.7}:is(#list,#own) .keep:hover{background:#fff9;color:var(--plum)}:is(#list,#own) .keep[aria-pressed=true]{color:var(--rose)}
 #saveAll{margin:14px auto 4px;display:flex}
-#star{display:flex;justify-content:center;gap:9px;margin:26px 0 4px;color:var(--soft);font-size:15px;line-height:1.6}#star[hidden]{display:none}#star svg{width:18px;height:18px;margin-top:3px;stroke-width:1.6;color:var(--plum)}#star a{color:var(--plum)}
+#star{display:flex;justify-content:center;gap:9px;margin:26px 0 4px;color:var(--soft);font-size:15px;line-height:1.6}#star svg{width:18px;height:18px;margin-top:3px;stroke-width:1.6;color:var(--plum)}#star a{color:var(--plum)}
 #list li.loading{display:block;padding:0 0 10px;border-top:0;font-size:14px;color:var(--soft)}
 #list li.loading+li.sk{border-top:0}
 #list li.sk{padding-bottom:14px;animation:sk-pulse 1.6s ease-in-out infinite}
@@ -253,7 +251,7 @@ body:not(.home) .lead{display:none}
 body.home #map{margin-inline:0}
 body.home #map:not(.full) .in{height:clamp(440px,min(114vh,128vw),1180px);border:0;border-radius:0;box-shadow:none;background:none}
 body.home #map:not(.full) .in::before{content:"";position:absolute;inset:0;background:linear-gradient(#f1effb99,#f1effb99),url(assets/water.webp) 50%/cover}
-body.home #map:not(.full) :is(.in::before,canvas){--edge:linear-gradient(transparent,#000 14%,#000 84%,transparent);-webkit-mask:var(--edge);mask:var(--edge)}
+body.home #map:not(.full) canvas{--edge:linear-gradient(transparent,#000 14%,#000 84%,transparent);-webkit-mask:var(--edge);mask:var(--edge)}
 body.home #map:not(.full) .in::before{--edge:linear-gradient(transparent,#000 14%,#000 84%,transparent);-webkit-mask:var(--edge);mask:var(--edge)}
 body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .tools{right:max(16px,3vw)}body.home #map:not(.full) #key{left:max(16px,3vw);right:max(16px,3vw);bottom:22px;justify-content:center}
 .in canvas{position:relative;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-3px}
@@ -267,7 +265,7 @@ body.home #map:not(.full) .seg{left:max(16px,3vw)}body.home #map:not(.full) .too
 .in.list .tools button:not(.wide),.in.list #key,#key:has(#unfilter:not([hidden]))>span{display:none!important}
 body.home #map:not(.full) .in.list{height:min(88vh,900px)}
 #roll{container-type:inline-size;position:absolute;inset:0;display:flex;flex-direction:column;background:#f8f4fbf0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#roll ul{flex:1;overflow-y:auto;align-content:start;padding:10px 16px 40px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:2px 18px;margin:0;padding:0;list-style:none}
+#roll ul{flex:1;overflow-y:auto;align-content:start;padding:10px 16px 40px!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:2px 18px;margin:0;list-style:none}
 #roll a{display:grid;grid-template-columns:11px minmax(0,1fr) auto;gap:0 11px;align-items:center;min-height:70px;padding:6px 10px;border-radius:12px;text-decoration:none}
 #roll a:hover{background:#fff}
 #roll i{width:11px;height:11px;border-radius:50%}
