@@ -10,7 +10,7 @@ const I18N = (() => {
 
   const UI = {
     zh: {
-      surprise: '随便来一首', surpriseCity: '随便去一座城市', saved: '收藏', save: w => `收藏：${w}`, unsave: w => `取消收藏：${w}`, share: '分享这一页', copied: '链接已复制', notCopied: '没能复制，请从地址栏复制',
+      surprise: '随便来一首', saved: '收藏', save: w => `收藏：${w}`, unsave: w => `取消收藏：${w}`, share: '分享这一页', copied: '链接已复制', notCopied: '没能复制，请从地址栏复制',
       savedSongs: '歌曲', savedBands: '乐队', savedEmpty: '还没有收藏。点歌名旁的书签，就会出现在这里。', savedWhere: '收藏只存在这台设备的浏览器里，不会上传。',
       copyList: '复制歌单', listCopied: '已复制', csv: '下载 CSV', clearSaved: '清空', cleared: '已清空。', undo: '撤销', shut: '关闭', saveAll: n => `收藏这 ${n} 首`, allSaved: '这些都收藏了',
       viewMode: '地图或列表', viewMap: '地图', viewList: '列表', onMap: '在曲风地图上看', order: '排序', orders: { heard: '按听众数', name: '按名字', year: '发片先后' }, sift: '筛选', wipe: '清除筛选', wider: '更多…', fewer: '收起', showBands: n => `看这 ${n} 支乐队`, nobody: '没有同时符合这些条件的乐队。', noPlaceYet: '地点不明',
@@ -49,7 +49,7 @@ const I18N = (() => {
       list: words => words.join('、'), place: (country, city) => [country, city].filter(Boolean).join(' '),
     },
     en: {
-      surprise: 'Surprise me', surpriseCity: 'Take me to a random city', saved: 'Saved', save: w => `Save: ${w}`, unsave: w => `Remove from saved: ${w}`, share: 'Share this page', copied: 'Link copied', notCopied: 'Couldn’t copy. Please copy it from the address bar',
+      surprise: 'Surprise me', saved: 'Saved', save: w => `Save: ${w}`, unsave: w => `Remove from saved: ${w}`, share: 'Share this page', copied: 'Link copied', notCopied: 'Couldn’t copy. Please copy it from the address bar',
       savedSongs: 'Songs', savedBands: 'Bands', savedEmpty: 'Nothing saved yet. Click the bookmark beside a song and it will show up here.', savedWhere: 'Saved only in this browser on this device. Nothing is uploaded.',
       copyList: 'Copy list', listCopied: 'Copied', csv: 'Download CSV', clearSaved: 'Clear', cleared: 'Cleared.', undo: 'Undo', shut: 'Close', saveAll: n => `Save ${n === 1 ? 'this song' : `these ${n} songs`}`, allSaved: 'All saved',
       viewMode: 'Map or list', viewMap: 'Map', viewList: 'List', onMap: 'See it on the sound map', order: 'Order', orders: { heard: 'Most heard', name: 'A–Z', year: 'Oldest first' }, sift: 'Filter', wipe: 'Clear all', wider: 'More…', fewer: 'Fewer', showBands: n => `Show ${plural(n, 'band')}`, nobody: 'No band matches all of these.', noPlaceYet: 'Place unknown',
@@ -88,7 +88,7 @@ const I18N = (() => {
       list: words => words.join(', '), place: (country, city) => [city, country].filter(Boolean).join(', '),
     },
     ja: {
-      surprise: 'おまかせで1曲', surpriseCity: 'おまかせで都市へ', saved: '保存リスト', save: w => `保存：${w}`, unsave: w => `保存を取り消す：${w}`, share: 'このページを共有', copied: 'リンクをコピーしました', notCopied: 'コピーできませんでした。アドレス欄からコピーしてください',
+      surprise: 'おまかせで1曲', saved: '保存リスト', save: w => `保存：${w}`, unsave: w => `保存を取り消す：${w}`, share: 'このページを共有', copied: 'リンクをコピーしました', notCopied: 'コピーできませんでした。アドレス欄からコピーしてください',
       savedSongs: '曲', savedBands: 'バンド', savedEmpty: 'まだ何も保存していません。曲名の横のしおりを押すと、ここに並びます。', savedWhere: '保存先はこの端末のブラウザだけです。アップロードはしません。',
       copyList: 'リストをコピー', listCopied: 'コピーしました', csv: 'CSV を保存', clearSaved: 'すべて消す', cleared: 'すべて消しました。', undo: '元に戻す', shut: '閉じる', saveAll: n => `この${n}曲を保存`, allSaved: 'すべて保存済み',
       viewMode: 'マップかリスト', viewMap: 'マップ', viewList: 'リスト', onMap: '音の地図で見る', order: '並べ替え', orders: { heard: '人気順', name: '名前順', year: '古い順' }, sift: '絞込', wipe: 'すべて解除', wider: 'もっと見る', fewer: '閉じる', showBands: n => `${n}組を見る`, nobody: '条件をすべて満たすバンドはありません。', noPlaceYet: '場所は不明',
