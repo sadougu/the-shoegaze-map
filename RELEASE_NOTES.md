@@ -4,13 +4,19 @@
 
 Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
 
+## 31 December 2026: More direct links for the new bands
+
+- The 30 new bands now have 89 more direct links: 57 to Spotify, 24 to Bandcamp and 8 to YouTube Music.
+- Correction: the two members of Silvania are from Peru, but they formed the band in Valencia, Spain, in 1990. The map now shows it there.
+- Removed a Stella Diana compilation, since the site only includes studio albums and EPs.
+
 ## 31 December 2026: Thirty new bands
 
 - The site now has 453 bands and 24,522 songs. Each new band was checked against reviews, articles or an encyclopedia to confirm that it plays shoegaze or dream pop.
 - United States: Weekend, The Daysleepers, Highspire, Kraus, Full Body 2, Glixen, The Veldt, Deserta, crushed, The Emerald Down, Wildhoney and Slowness.
-- Europe: Seefeel, Serena-Maneesh, Drug Store Romeos, The Nightblooms, Rev Rev Rev and Stella Diana.
+- Europe: Seefeel, Serena-Maneesh, Drug Store Romeos, The Nightblooms, Rev Rev Rev, Stella Diana and Silvania.
 - Oceania and Asia: Bailterspace, Lowtide, Moscow Olympics, Cosmic Child, Manic Sheep and The Milo.
-- Latin America: Silvania, Loomer, gorduratrans, Adorável Clichê, Fin del Mundo and Sexores. That makes 13 Latin American bands instead of 7, including the first from Argentina and Ecuador.
+- Latin America: Loomer, gorduratrans, Adorável Clichê, Fin del Mundo and Sexores. That makes 12 Latin American bands instead of 7, including the first from Argentina and Ecuador.
 - If a band is still missing, please [open an issue](https://github.com/sadougu/the-shoegaze-map/issues).
 
 ## 31 December 2026: New pictures for the scene pages

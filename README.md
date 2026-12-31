@@ -10,14 +10,14 @@
 
 Few people listen to this music, so streaming apps tend to suggest the same handful of bands. This site is made for it. Start from a song you love and get 20 more, each by a different band, with the reasons they match.
 
-24,522 songs, 453 bands. Free, no account needed.
+24,517 songs, 453 bands. Free, no account needed.
 
 ## What you can do
 
 - **Find similar songs.** Every song has a list of 20, each by a different band, with a score and the reasons: similar sound, same city, shared members, same era. The closest songs by the same band have a list of their own.
 - **Browse the sound map.** Bands that sound alike sit close together. Filter it by genre, era or country, or switch to a plain list.
 - **Read about 12 scenes**, such as the UK in the 1990s, Japan in the 2000s or Chinese-language shoegaze, with key bands and sources.
-- **Browse the world map.** See which bands come from 211 cities.
+- **Browse the world map.** See which bands come from 212 cities.
 - **Search** songs, bands, records, cities and genres in English, Chinese or Japanese. Typos are fine.
 - **Go and listen.** 19,701 songs open directly in Apple Music. Most also open on Spotify and Bandcamp, as the song itself or the record it is on. Where there is no direct page, as with most YouTube Music links, you get search results.
 - **Save songs and bands**, then copy the list or download it as a CSV file. The list stays in your browser.

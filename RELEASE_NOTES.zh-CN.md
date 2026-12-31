@@ -4,13 +4,19 @@
 
 最新的在最上面。网站：https://sadougu.github.io/the-shoegaze-map/
 
+## 2026 年 12 月 31 日：新乐队可以直达更多平台
+
+- 给这次新增的 30 支乐队补上 89 个直达页：Spotify 57 个，Bandcamp 24 个，YouTube Music 8 个。
+- 更正：Silvania 的两位成员是秘鲁人，但乐队 1990 年成立于西班牙巴伦西亚，地图上已经改到那里。
+- 去掉了 Stella Diana 的一张精选集：网站只收录音室专辑和 EP。
+
 ## 2026 年 12 月 31 日：新增 30 支乐队
 
 - 现在有 453 支乐队、24,522 首歌。每支新乐队都查过乐评、报道或百科，确认是自赏或梦幻流行。
 - 美国：Weekend、The Daysleepers、Highspire、Kraus、Full Body 2、Glixen、The Veldt、Deserta、crushed、The Emerald Down、Wildhoney、Slowness。
-- 欧洲：Seefeel、Serena-Maneesh、Drug Store Romeos、The Nightblooms、Rev Rev Rev、Stella Diana。
+- 欧洲：Seefeel、Serena-Maneesh、Drug Store Romeos、The Nightblooms、Rev Rev Rev、Stella Diana、Silvania。
 - 大洋洲和亚洲：Bailterspace、Lowtide、Moscow Olympics、Cosmic Child、Manic Sheep、The Milo。
-- 拉丁美洲：Silvania、Loomer、gorduratrans、Adorável Clichê、Fin del Mundo、Sexores。拉丁美洲的乐队从 7 支增加到 13 支，第一次有了阿根廷和厄瓜多尔的乐队。
+- 拉丁美洲：Loomer、gorduratrans、Adorável Clichê、Fin del Mundo、Sexores。拉丁美洲的乐队从 7 支增加到 12 支，第一次有了阿根廷和厄瓜多尔的乐队。
 - 还缺哪支乐队，欢迎[提 Issue](https://github.com/sadougu/the-shoegaze-map/issues) 告诉我们。
 
 ## 2026 年 12 月 31 日：场景页换上新图片
