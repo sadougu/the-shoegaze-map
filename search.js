@@ -58,6 +58,50 @@ function createSearch(songs, credits) {
   });
   let index;                                  // 只在需要容错时才建
 
+  function pushUnique(map, key, value) {
+    const list = map.get(key);
+    if (!list) { map.set(key, [value]); return true; }
+    if (list[list.length - 1] !== value) { list.push(value); return true; }
+    return false;
+  }
+
+  function bigramScore(same, querySize, targetSize) {
+    return (same / querySize + 2 * same / (querySize + targetSize)) / 2;
+  }
+
+  function fillPairs(out, str) {
+    out.clear();
+    for (let i = 0; i < str.length - 1; i++) out.add((str.charCodeAt(i) << 16) | str.charCodeAt(i + 1));
+  }
+
+  function scanBoundaryCredits(creditList, ch, atEnd, creditSongs, candMark, candidates, candCount) {
+    if (!creditList) return candCount;
+    for (let i = 0; i < creditList.length; i++) {
+      const list = creditSongs[creditList[i]];
+      for (let j = 0; j < list.length; j++) {
+        const n = list[j];
+        if (candMark[n]) continue;
+        const titles = items[n].titles;
+        for (let k = 0; k < titles.length; k++) {
+          const t = titles[k];
+          if (t && t.charCodeAt(atEnd ? t.length - 1 : 0) === ch) {
+            candMark[n] = 1;
+            candidates[candCount++] = n;
+            break;
+          }
+        }
+      }
+    }
+    return candCount;
+  }
+
+  function boundaryScore(b, tg, ag, mine, unionSame, unionSize, m) {
+    const add = !tg.has(b) && !ag.has(b);
+    const s = unionSame + (add && mine.has(b) ? 1 : 0);
+    const sz = unionSize + (add ? 1 : 0);
+    return bigramScore(s, m, sz);
+  }
+
   function buildIndex() {
     const titleLists = new Map();
     const creditBuckets = Array.from({ length: credits.length }, () => []);
@@ -71,9 +115,7 @@ function createSearch(songs, credits) {
         let uniq = 0;
         for (let i = 0; i < len - 1; i++) {
           const b = (t.charCodeAt(i) << 16) | t.charCodeAt(i + 1);
-          let list = titleLists.get(b);
-          if (!list) { titleLists.set(b, [n]); uniq++; }
-          else if (list[list.length - 1] !== n) { list.push(n); uniq++; }
+          if (pushUnique(titleLists, b, n)) uniq++;
         }
         minTitleSize[n] = uniq;
       } else {
@@ -84,9 +126,7 @@ function createSearch(songs, credits) {
           for (let i = 0; i < len - 1; i++) {
             const b = (t.charCodeAt(i) << 16) | t.charCodeAt(i + 1);
             seen.add(b);
-            let list = titleLists.get(b);
-            if (!list) titleLists.set(b, [n]);
-            else if (list[list.length - 1] !== n) list.push(n);
+            pushUnique(titleLists, b, n);
           }
           if (seen.size < minSz) minSz = seen.size;
         }
@@ -120,12 +160,8 @@ function createSearch(songs, credits) {
         }
         if (a.length) {
           const f = a.charCodeAt(0), l = a.charCodeAt(a.length - 1);
-          let fl = firstLists.get(f);
-          if (!fl) firstLists.set(f, [c]);
-          else if (fl[fl.length - 1] !== c) fl.push(c);
-          let ll = lastLists.get(l);
-          if (!ll) lastLists.set(l, [c]);
-          else if (ll[ll.length - 1] !== c) ll.push(c);
+          pushUnique(firstLists, f, c);
+          pushUnique(lastLists, l, c);
         }
       }
       minArtistSize[c] = minSz === 65535 ? 0 : minSz;
@@ -238,12 +274,12 @@ function createSearch(songs, credits) {
         const th = titleHits[n], c = items[n].artist, ah = artistHits[c];
         const tSz = minTitleSize[n];
         const st = th < m ? th : m;
-        let ok = st >= minSame && (st / m + 2 * st / (m + tSz)) / 2 >= .5;
+        let ok = st >= minSame && bigramScore(st, m, tSz) >= .5;
         if (!ok) {
           const sa = th + ah + 1 < m ? th + ah + 1 : m;
           const aSz = minArtistSize[c];
           const minU = tSz >= aSz ? tSz : aSz;
-          ok = sa >= minSame && (sa / m + 2 * sa / (m + minU)) / 2 >= .5;
+          ok = sa >= minSame && bigramScore(sa, m, minU) >= .5;
         }
         if (ok) {
           candMark[n] = 1;
@@ -253,7 +289,7 @@ function createSearch(songs, credits) {
       for (let i = 0; i < touchedCreditCount; i++) {
         const c = touchedCredits[i];
         const sa = artistHits[c] + 1 < m ? artistHits[c] + 1 : m;
-        if (sa >= minSame && (sa / m + 2 * sa / (m + minArtistSize[c])) / 2 >= .5) {
+        if (sa >= minSame && bigramScore(sa, m, minArtistSize[c]) >= .5) {
           const list = creditSongs[c];
           const aSz = minArtistSize[c];
           for (let j = 0; j < list.length; j++) {
@@ -261,7 +297,7 @@ function createSearch(songs, credits) {
             if (candMark[n]) continue;
             const tSz = minTitleSize[n];
             const minU = tSz >= aSz ? tSz : aSz;
-            if ((sa / m + 2 * sa / (m + minU)) / 2 >= .5) {
+            if (bigramScore(sa, m, minU) >= .5) {
               candMark[n] = 1;
               candidates[candCount++] = n;
             }
@@ -271,43 +307,8 @@ function createSearch(songs, credits) {
       if (minSame === 1) {
         for (const p of mine) {
           const c0 = p >>> 16, c1 = p & 0xffff;
-          const lastCredits = artistLast.get(c0);
-          if (lastCredits) {
-            for (let i = 0; i < lastCredits.length; i++) {
-              const list = creditSongs[lastCredits[i]];
-              for (let j = 0; j < list.length; j++) {
-                const n = list[j];
-                if (candMark[n]) continue;
-                const titles = items[n].titles;
-                for (let k = 0; k < titles.length; k++) {
-                  if (titles[k] && titles[k].charCodeAt(0) === c1) {
-                    candMark[n] = 1;
-                    candidates[candCount++] = n;
-                    break;
-                  }
-                }
-              }
-            }
-          }
-          const firstCredits = artistFirst.get(c1);
-          if (firstCredits) {
-            for (let i = 0; i < firstCredits.length; i++) {
-              const list = creditSongs[firstCredits[i]];
-              for (let j = 0; j < list.length; j++) {
-                const n = list[j];
-                if (candMark[n]) continue;
-                const titles = items[n].titles;
-                for (let k = 0; k < titles.length; k++) {
-                  const t = titles[k];
-                  if (t && t.charCodeAt(t.length - 1) === c0) {
-                    candMark[n] = 1;
-                    candidates[candCount++] = n;
-                    break;
-                  }
-                }
-              }
-            }
-          }
+          candCount = scanBoundaryCredits(artistLast.get(c0), c1, false, creditSongs, candMark, candidates, candCount);
+          candCount = scanBoundaryCredits(artistFirst.get(c1), c0, true, creditSongs, candMark, candidates, candCount);
         }
       }
 
@@ -327,8 +328,7 @@ function createSearch(songs, credits) {
             tgSize = minTitleSize[n];
             tSame = titleHits[n];
           } else {
-            tgScratch.clear();
-            for (let i = 0; i < t.length - 1; i++) tgScratch.add((t.charCodeAt(i) << 16) | t.charCodeAt(i + 1));
+            fillPairs(tgScratch, t);
             tgBuilt = true;
             tgSize = tgScratch.size;
             tSame = 0;
@@ -338,7 +338,7 @@ function createSearch(songs, credits) {
               for (const p of mine) if (tgScratch.has(p)) tSame++;
             }
           }
-          const tScore = (tSame / m + 2 * tSame / (m + tgSize)) / 2;
+          const tScore = bigramScore(tSame, m, tgSize);
           if (tScore > best) best = tScore;
           const tFirst = t ? t.charCodeAt(0) : -1, tLast = t ? t.charCodeAt(t.length - 1) : -1;
           for (let ai = 0; ai < aKeys.length; ai++) {
@@ -347,7 +347,7 @@ function createSearch(songs, credits) {
             const baseS = tSame + aSame;
             const minSz = tgSize >= ag.size ? tgSize : ag.size;
             const hiS = baseS + 1 < m ? baseS + 1 : m;
-            if (hiS < minSame || (hiS / m + 2 * hiS / (m + minSz)) / 2 < .5) continue;
+            if (hiS < minSame || bigramScore(hiS, m, minSz) < .5) continue;
 
             const a = aKeys[ai];
             let b1 = 0, b2 = 0, hasB = 0;
@@ -357,11 +357,10 @@ function createSearch(songs, credits) {
               if (mine.has(b1) || mine.has(b2)) hasB = 1;
             }
             const maxS = baseS + hasB < m ? baseS + hasB : m;
-            if (maxS < minSame || (maxS / m + 2 * maxS / (m + minSz)) / 2 < .5) continue;
+            if (maxS < minSame || bigramScore(maxS, m, minSz) < .5) continue;
 
             if (!tgBuilt) {
-              tgScratch.clear();
-              for (let i = 0; i < t.length - 1; i++) tgScratch.add((t.charCodeAt(i) << 16) | t.charCodeAt(i + 1));
+              fillPairs(tgScratch, t);
               tgBuilt = true;
             }
             let overlap = 0;
@@ -377,19 +376,12 @@ function createSearch(songs, credits) {
             }
             const unionSame = baseS - commonInMine;
             if (a && t) {
-              const add1 = !tgScratch.has(b1) && !ag.has(b1);
-              const s1 = unionSame + (add1 && mine.has(b1) ? 1 : 0);
-              const sz1 = unionSize + (add1 ? 1 : 0);
-              const v1 = (s1 / m + 2 * s1 / (m + sz1)) / 2;
+              const v1 = boundaryScore(b1, tgScratch, ag, mine, unionSame, unionSize, m);
               if (v1 > best) best = v1;
-
-              const add2 = !tgScratch.has(b2) && !ag.has(b2);
-              const s2 = unionSame + (add2 && mine.has(b2) ? 1 : 0);
-              const sz2 = unionSize + (add2 ? 1 : 0);
-              const v2 = (s2 / m + 2 * s2 / (m + sz2)) / 2;
+              const v2 = boundaryScore(b2, tgScratch, ag, mine, unionSame, unionSize, m);
               if (v2 > best) best = v2;
             } else {
-              const v = (unionSame / m + 2 * unionSame / (m + unionSize)) / 2;
+              const v = bigramScore(unionSame, m, unionSize);
               if (v > best) best = v;
             }
           }
