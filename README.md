@@ -69,6 +69,5 @@ See the [release notes](RELEASE_NOTES.md) for what has changed.
 | Listening links | MusicBrainz, Apple’s [iTunes Lookup](https://performance-partners.apple.com/search-api), web search | Only addresses and IDs are stored |
 | City coordinates | [Wikidata](https://www.wikidata.org), [GeoNames](https://www.geonames.org) | CC0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Terrain and borders | [Natural Earth](https://www.naturalearthdata.com) | Public domain |
-| Pictures on scene pages | [The Met](https://www.metmuseum.org), [Cleveland Museum of Art](https://www.clevelandart.org), [NASA](https://images.nasa.gov), credited on each page | Public domain or CC0 |
 
-Genres and similarity results are derived from the MusicBrainz genre tags, so `artists.js`, `songs.js` and `similar/` are shared under CC BY-NC-SA 3.0: credit the source, no commercial use, same licence for derivatives. City names and coordinates were adapted from the sources above. Borders are only for orientation. The other background images were made with Gemini.
+Genres and similarity results are derived from the MusicBrainz genre tags, so `artists.js`, `songs.js` and `similar/` are shared under CC BY-NC-SA 3.0: credit the source, no commercial use, same licence for derivatives. City names and coordinates were adapted from the sources above. Borders are only for orientation. All background images were made with Gemini.

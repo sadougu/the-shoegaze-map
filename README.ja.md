@@ -69,6 +69,5 @@
 | 試聴リンク | MusicBrainz、Apple の [iTunes Lookup](https://performance-partners.apple.com/search-api)、ウェブ検索 | 保存しているのは URL と番号だけ |
 | 都市の座標 | [Wikidata](https://www.wikidata.org)、[GeoNames](https://www.geonames.org) | CC0、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 地形と国境 | [Natural Earth](https://www.naturalearthdata.com) | パブリックドメイン |
-| シーンのページの画像 | [メトロポリタン美術館](https://www.metmuseum.org)、[クリーブランド美術館](https://www.clevelandart.org)、[NASA](https://images.nasa.gov)。出典は各ページに記載 | パブリックドメインまたは CC0 |
 
-ジャンルと類似の結果は MusicBrainz のジャンルタグから計算しているため、`artists.js`、`songs.js`、`similar/` は CC BY-NC-SA 3.0 で公開しています。出典の表示、非営利での利用、同じライセンスでの公開が条件です。都市名と座標は上の出典をもとに整理しました。国境は目安です。そのほかの背景画像は Gemini で生成しました。
+ジャンルと類似の結果は MusicBrainz のジャンルタグから計算しているため、`artists.js`、`songs.js`、`similar/` は CC BY-NC-SA 3.0 で公開しています。出典の表示、非営利での利用、同じライセンスでの公開が条件です。都市名と座標は上の出典をもとに整理しました。国境は目安です。背景画像はすべて Gemini で生成しました。

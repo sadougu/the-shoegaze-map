@@ -4,6 +4,11 @@
 
 Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
 
+## 31 December 2026: New pictures for the scene pages
+
+- The 12 scene pages now share one series of pictures, like 1990s film snapshots that came out blurred, with a different place for each scene. They were made with Gemini.
+- On the world map, the random button now says “Take me to a random city”, which is what it does.
+
 ## 31 December 2026: More direct links to Spotify, Bandcamp and YouTube Music
 
 - 67% of songs now open directly on Spotify; before, they could only be searched for. Bandcamp went from 46% to 63% and YouTube Music from 3% to 15%, and 202 more songs open in Apple Music.
@@ -38,7 +43,7 @@ Newest first. The site is at https://sadougu.github.io/the-shoegaze-map/
 
 ## 30 December 2026: Scene pages
 
-- Click any of the 12 areas on the sound map to read about it: an introduction, key bands, the other bands and the sources. Each page has a public domain picture.
+- Click any of the 12 areas on the sound map to read about it: an introduction, key bands, the other bands and the sources.
 
 ## 30 December 2026: English titles for Japanese songs
 

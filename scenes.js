@@ -1,12 +1,10 @@
 // 曲风地图上 12 个分区的介绍。键是分区的中文名（build_map.py 的 REGIONS），成员由 build_map.py 算出，这里只写介绍和代表乐队。
-//   id     网址里的名字：#scene-uk-1990s，图片是 assets/scenes/<id>.webp
+//   id     网址里的名字：#scene-uk-1990s，图片是 assets/scenes/<id>.webp，Gemini 生成，提示词在 docs/images.md
 //   dark   图片偏暗，标题用白字；at 是图片裁切时对准的位置
-//   art    图片：作者、标题、年份、收藏处、出处。全部是公有领域或 CC0，见 docs/images.md
 //   stars  代表乐队，按这个顺序；about 三种语言，自己写的；from 资料来源
 const SCENES = {
   '英国 90 年代': {
-    id: 'uk-1990s', dark: true, at: '50% 40%',
-    art: ['J. M. W. Turner', 'The Burning of the Houses of Lords and Commons', '1835', 'Cleveland Museum of Art', 'https://www.clevelandart.org/art/1942.647'],
+    id: 'uk-1990s', dark: true, at: '45% 30%',
     stars: ['my bloody valentine', 'Slowdive', 'Ride', 'Lush', 'Cocteau Twins', 'The Jesus and Mary Chain'],
     about: {
       zh: '自赏从这里开始。八十年代末，一批英国和爱尔兰乐队把吉他叠成一整面墙，人声埋在里面，台上只顾低头踩效果器，于是有了 shoegaze（盯鞋）这个半开玩笑的名字。他们多半来自伦敦、牛津和雷丁一带，常去看彼此的演出，唱片大多出在 Creation 和 4AD；1991 年《Melody Maker》干脆管他们叫“自我庆祝的圈子”。同年的《Loveless》成了标杆，可没过几年，油渍摇滚和英伦摇滚就盖过了他们。',
@@ -15,8 +13,7 @@ const SCENES = {
     from: [['Wikipedia: Shoegaze', 'https://en.wikipedia.org/wiki/Shoegaze'], ['Uncut', 'https://uncut.co.uk/features/going-blank-history-shoegaze-102240/2'], ['Wikipedia: Loveless', 'https://en.wikipedia.org/wiki/Loveless_(album)']],
   },
   '美国 90 年代': {
-    id: 'us-1990s', at: '60% 62%',
-    art: ['Fitz Henry Lane', 'Harbor of Boston, with the City in the Distance', 'c. 1846–47', 'Cleveland Museum of Art', 'https://www.clevelandart.org/art/2004.35'],
+    id: 'us-1990s', at: '35% 40%',
     stars: ['Mazzy Star', 'Galaxie 500', 'Yo La Tengo', 'Drop Nineteens', 'Swirlies', 'Duster'],
     about: {
       zh: '在九十年代的美国，同样的声音更常被叫作“梦幻流行”。波士顿是重镇：Galaxie 500 用慢速和回声打了底，1990 年 Drop Nineteens 和 Swirlies 先后在这里成立，一个更硬朗，一个更古怪。西岸的 Mazzy Star 走得最远，慵懒的《Fade into You》成了那个年代少有的大热单曲。比起英国同行，他们更靠近独立摇滚、慢核和迷幻民谣，彼此也谈不上一个圈子。',
@@ -25,8 +22,7 @@ const SCENES = {
     from: [['Wikipedia: Drop Nineteens', 'https://en.wikipedia.org/wiki/Drop_Nineteens'], ['Bandcamp Daily', 'https://daily.bandcamp.com/scene-report/nineties-indie-rock-boston-list'], ['Wikipedia: Mazzy Star', 'https://en.wikipedia.org/wiki/Mazzy_Star']],
   },
   '日本 90–00 年代': {
-    id: 'japan-1990s-2000s', at: '50% 30%',
-    art: ['歌川広重', '三島 朝霧', 'c. 1833', 'The Metropolitan Museum of Art', 'https://www.metmuseum.org/art/collection/search/36520'],
+    id: 'japan-1990s-2000s', dark: true, at: '55% 40%',
     stars: ['SUPERCAR', 'フィッシュマンズ', 'COALTAR OF THE DEEPERS', 'cruyff in the bedroom', 'Spangle call Lilli line', '死んだ僕の彼女'],
     about: {
       zh: '1991 年底 my bloody valentine 第一次到日本演出，种子就此落下。COALTAR OF THE DEEPERS 同年成立，把自赏和激流金属、电子乐搅在一起；1998 年起步的 cruyff in the bedroom 则专心守着吉他音墙。SUPERCAR 从喧闹的吉他出发，2000 年的《Futurama》之后，电子乐成了主角。Fishmans 出身雷鬼和 dub，不算自赏，但那种漂浮感让他们和这一带离得很近。',
@@ -35,8 +31,7 @@ const SCENES = {
     from: [['TOKION', 'https://tokion.jp/en/2021/05/06/my-bloody-valentine/'], ['World Literature Today', 'https://worldliteraturetoday.org/blog/culture/japanese-shoegaze-revival-toby-isaac'], ['Wikipedia: Supercar', 'https://en.wikipedia.org/wiki/Supercar_(band)']],
   },
   '00–10 年代复兴': {
-    id: '2000s-2010s-revival', dark: true, at: '45% 40%',
-    art: ['Johan Christian Dahl', 'Copenhagen Harbor by Moonlight', '1846', 'The Metropolitan Museum of Art', 'https://www.metmuseum.org/art/collection/search/439343'],
+    id: '2000s-2010s-revival', at: '60% 40%',
     stars: ['The Radio Dept.', 'Broadcast', 'Engineers', 'Amusement Parks on Fire', 'Pia Fraus', 'Air Formation'],
     about: {
       zh: '《Loveless》之后，自赏冷清了将近十年。进入两千年代，欧洲的新乐队把它捡了起来，声音往往更干净、更轻快，媒体叫它 nu gaze，这个词据说出自 My Vitriol 主唱 2001 年的一句玩笑。瑞典隆德的 The Radio Dept. 用 2003 年的《Lesser Matters》把噪音裹进柔软的流行旋律；伯明翰的 Broadcast 从老电子乐和六十年代迷幻里找灵感；塔林的 Pia Fraus 则让爱沙尼亚也有了自己的梦幻吉他。',
@@ -45,8 +40,7 @@ const SCENES = {
     from: [['Wikipedia: Nu gaze', 'https://en.wikipedia.org/wiki/Nu_gaze'], ['FLOOD', 'https://floodmagazine.com/215049/where-did-shoegaze-go-between-2000-and-2010/'], ['Wikipedia: Lesser Matters', 'https://en.wikipedia.org/wiki/Lesser_Matters']],
   },
   '黑金自赏与后摇': {
-    id: 'blackgaze-post-rock', dark: true, at: '30% 78%',
-    art: ['Caspar David Friedrich', 'Two Men Contemplating the Moon', 'c. 1825–30', 'The Metropolitan Museum of Art', 'https://www.metmuseum.org/art/collection/search/438417'],
+    id: 'blackgaze-post-rock', dark: true, at: '58% 30%',
     stars: ['Alcest', 'Amesoeurs', 'Les Discrets', 'Jesu', 'Boris', 'Lantlôs'],
     about: {
       zh: '把黑金属的急鼓和嘶吼，泡进自赏的光晕里，就是黑金自赏。源头通常追到法国人 Neige：他在 2000 年用 Alcest 之名做黑金属，几年后转向自赏，2007 年的《Souvenirs d’un autre monde》给这种声音定了型，身边的 Amesoeurs 和 Les Discrets 也走在同一条路上。另一头是更慢、更重的一路：Godflesh 解散后成立的 Jesu、东京的 Boris。2013 年美国 Deafheaven 的《Sunbather》让它真正出圈，他们在地图上落在旁边的美国分区。',
@@ -55,8 +49,7 @@ const SCENES = {
     from: [['Wikipedia: Blackgaze', 'https://en.wikipedia.org/wiki/Blackgaze'], ['Kerrang!', 'https://kerrang.com/a-marriage-of-metal-extremity-and-atmospheric-dreaminess'], ['Louder', 'https://loudersound.com/features/how-alcest-invented-blackgaze-bringing-spirituality-to-black-metal']],
   },
   '美国噪音自赏': {
-    id: 'us-noise', at: '60% 55%',
-    art: ['William Merritt Chase', 'Gray Day on the Bay', 'c. 1886', 'Cleveland Museum of Art', 'https://www.clevelandart.org/art/1957.423'],
+    id: 'us-noise', dark: true, at: '38% 30%',
     stars: ['A Place to Bury Strangers', 'Asobi Seksu', 'DIIV', 'Deafheaven', 'Nothing', 'Whirr'],
     about: {
       zh: '这一片把音量推到了头。2002 年前后的纽约，A Place to Bury Strangers 以震耳的现场出名，Asobi Seksu 则在噪音里放进甜美的歌声，让冷清已久的自赏重新有人听。到了一〇年代，费城的 Nothing、加州的 Whirr 等一批乐队带着朋克和金属的底子进来，声音更厚更沉；旧金山起家的 Deafheaven 干脆接上了黑金属。布鲁克林的 DIIV 是柔和的一端，吉他清亮，回声很长。',
@@ -65,8 +58,7 @@ const SCENES = {
     from: [['Stereogum', 'https://stereogum.com/2209014/the-new-wave-of-american-shoegaze/columns/sounding-board'], ['FLOOD', 'https://floodmagazine.com/215049/where-did-shoegaze-go-between-2000-and-2010/'], ['Wikipedia: A Place to Bury Strangers', 'https://en.wikipedia.org/wiki/A_Place_to_Bury_Strangers']],
   },
   '北美梦幻流行': {
-    id: 'north-american-dream-pop', dark: true, at: '50% 55%',
-    art: ['Frederic Edwin Church', 'Twilight in the Wilderness', '1860', 'Cleveland Museum of Art', 'https://www.clevelandart.org/art/1965.233'],
+    id: 'north-american-dream-pop', dark: true, at: '35% 35%',
     stars: ['Beach House', 'Cigarettes After Sex', 'Washed Out', 'Wild Nothing', 'Alvvays', 'Men I Trust'],
     about: {
       zh: '噪音退到远处，留下的是旋律、合成器和一层柔光。巴尔的摩的 Beach House 用 2010 年的《Teen Dream》让梦幻流行重新成为热门词；前一年夏天，Washed Out 的《Feel It All Around》带起了 chillwave，像一卷褪色的度假录像带。Wild Nothing 也在 2009 年从弗吉尼亚的大学城起步，很快被厂牌 Captured Tracks 签下。后来的 Cigarettes After Sex、多伦多的 Alvvays 和蒙特利尔的 Men I Trust，把这种声音带给了更多人。',
@@ -75,8 +67,7 @@ const SCENES = {
     from: [['Wikipedia: Beach House', 'https://en.wikipedia.org/wiki/Beach_House'], ['Wikipedia: Chillwave', 'https://en.wikipedia.org/wiki/Chillwave'], ['Wikipedia: Dream pop', 'https://en.wikipedia.org/wiki/Dream_pop']],
   },
   '日韩新世代': {
-    id: 'new-japan-korea', dark: true, at: '60% 40%',
-    art: ['小林清親', '池の端花火', '1881', 'The Metropolitan Museum of Art', 'https://www.metmuseum.org/art/collection/search/712976'],
+    id: 'new-japan-korea', dark: true, at: '40% 40%',
     stars: ['きのこ帝国', '羊文学', 'For Tracy Hyde', '揺らぎ', 'MASS OF THE FERMENTING DREGS', '明日の叙景'],
     about: {
       zh: '一〇年代以来最热闹的一片，几乎全是日本乐队。很多人听日本自赏是从 きのこ帝国 开始的，他们在 2012 年推出《渦になる》；For Tracy Hyde 把自赏和日本流行乐揉得很亮，影响了后来一批新人；羊文学则一路走到了主流。这里的边界很松：神户的 MASS OF THE FERMENTING DREGS 带着后硬核的冲劲，明日の叙景 从黑金属出发，RAY 是一支把自赏当招牌的偶像团体。近年短视频和流媒体又替它们找来了大批海外听众。',
@@ -85,8 +76,7 @@ const SCENES = {
     from: [['World Literature Today', 'https://worldliteraturetoday.org/blog/culture/japanese-shoegaze-revival-toby-isaac'], ['Tokyo Weekender', 'https://www.tokyoweekender.com/entertainment/music/for-tracy-hyde-japanese-shoegaze-royalty/'], ['Wikipedia: Ray', 'https://en.wikipedia.org/wiki/Ray_(girl_group)']],
   },
   '华语自赏': {
-    id: 'chinese-language', at: '40% 50%',
-    art: ['米友仁', '雲山圖', '1130', 'Cleveland Museum of Art', 'https://www.clevelandart.org/art/1933.220'],
+    id: 'chinese-language', dark: true, at: '35% 25%',
     stars: ['缺省', 'Lucid Express', 'Forsaken Autumn', 'The White Tulips', 'RUBUR', 'City Flanker'],
     about: {
       zh: '“自赏”这个译名带着点自嘲：低着头，像是只演给自己看。国内的自赏乐队两千年代中期才陆续出现，一〇年代中期最热闹。上海的 Forsaken Autumn 成立于 2011 年，成员还办起了东亚自赏音乐节；厦门 The White Tulips 2015 年的《Fondle》后来重发了黑胶；2016 年在北京成立的缺省，从自赏慢慢走向梦幻流行；香港则有 Lucid Express。圈子不大，靠生煎唱片这样的小厂牌和合辑连在一起。',
@@ -95,8 +85,7 @@ const SCENES = {
     from: [['Concrete Avalanche', 'https://jakenewby.substack.com/p/a-beginners-guide-to-chinese-shoegaze'], ['Sixth Tone', 'https://www.sixthtone.com/news/1000854']],
   },
   '世界各地新声': {
-    id: 'new-voices-worldwide', dark: true, at: '78% 40%',
-    art: ['NASA Earth Observatory / NOAA', 'City Lights 2012', '2012', 'NASA', 'https://images.nasa.gov/details/GSFC_20171208_Archive_e001589'],
+    id: 'new-voices-worldwide', dark: true, at: '55% 35%',
     stars: ['Parannoul', 'Asian Glow', 'Hatchie', 'Fazerdaze', 'Just Mustard', 'Slow Crush'],
     about: {
       zh: '这一片不靠地理，靠网络。首尔的 Parannoul 一直用化名，2021 年独自做出的《To See the Next Part of the Dream》从网上传遍各地；同年他和韩国的 Asian Glow、巴西的 sonhos tomam conta 合出了一张分轨专辑，三个人分处两个大洲。澳大利亚的 Hatchie、新西兰的 Fazerdaze 偏向明亮的梦幻流行，爱尔兰的 Just Mustard 和比利时的 Slow Crush 则更阴沉。自赏早已不属于某个城市。',
@@ -105,8 +94,7 @@ const SCENES = {
     from: [['Wikipedia: Parannoul', 'https://en.wikipedia.org/wiki/Parannoul'], ['Wikipedia: Downfall of the Neon Youth', 'https://en.wikipedia.org/wiki/Downfall_of_the_Neon_Youth'], ['Stereogum', 'https://www.stereogum.com/2164978/parannoul-asian-glow-sonhos-tomam-conta/music']],
   },
   '英国与欧洲新声': {
-    id: 'new-uk-europe', at: '50% 40%',
-    art: ['James McNeill Whistler', 'Nocturne: The Thames at Battersea', '1878', 'The Metropolitan Museum of Art', 'https://www.metmuseum.org/art/collection/search/337702'],
+    id: 'new-uk-europe', dark: true, at: '45% 30%',
     stars: ['bdrmm', 'Wolf Alice', 'NewDad', 'Whitelands', 'deary', 'Ulrich Schnauss'],
     about: {
       zh: '自赏在老家重新热了起来。赫尔的 bdrmm 2020 年在厂牌 Sonic Cathedral 发了首张专辑，这家公司多年来一直替自赏招魂；伦敦的 Whitelands 和 deary 合作过单曲，Whitelands 还在 2024 年给 Slowdive 暖场，新老两代就这样接上了。戈尔韦的 NewDad 和伦敦的 Wolf Alice 更靠近独立摇滚。这一片也收着几位前辈，比如住在伦敦的德国人 Ulrich Schnauss，他用合成器做出了吉他音墙的感觉。',
@@ -115,8 +103,7 @@ const SCENES = {
     from: [['Clash', 'https://www.clashmusic.com/reviews/bdrmm-bedroom/'], ['Epigram', 'https://epigram.org.uk/in-conversation-with-whitelands/'], ['The Quietus', 'https://thequietus.com/?p=252850']],
   },
   '美国新自赏': {
-    id: 'new-us-shoegaze', dark: true, at: '50% 45%',
-    art: ['Winslow Homer', 'Moonlight, Wood Island Light', '1894', 'The Metropolitan Museum of Art', 'https://www.metmuseum.org/art/collection/search/11127'],
+    id: 'new-us-shoegaze', dark: true, at: '48% 25%',
     stars: ['Wisp', 'julie', 'feeble little horse', 'fleshwater', 'Hotline TNT', 'Horsegirl'],
     about: {
       zh: '这一代人很多是在手机上听到自赏的。2023 年前后，新歌老歌一起在 TikTok 上走红，Wisp 这样的新人很快就有了几百万次播放。他们的声音不再追求光滑：洛杉矶的 julie 粗粝松散，匹兹堡的 feeble little horse 把失真和俏皮的小曲拼在一起，波士顿的 fleshwater 带着硬核的力道，纽约的 Hotline TNT 则是一层压一层的吉他。慢核、情绪摇滚甚至乡村的影子，也都混了进来。',

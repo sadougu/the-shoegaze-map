@@ -69,6 +69,5 @@
 | 听歌链接 | MusicBrainz、Apple 的 [iTunes Lookup](https://performance-partners.apple.com/search-api)、搜索引擎 | 只存网址和编号 |
 | 城市坐标 | [Wikidata](https://www.wikidata.org)、[GeoNames](https://www.geonames.org) | CC0、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 地形和国界 | [Natural Earth](https://www.naturalearthdata.com) | 公有领域 |
-| 场景页的图片 | [大都会艺术博物馆](https://www.metmuseum.org)、[克利夫兰艺术博物馆](https://www.clevelandart.org)、[NASA](https://images.nasa.gov)，出处见各页 | 公有领域或 CC0 |
 
 流派和相似结果由 MusicBrainz 的流派标签推算而来，所以 `artists.js`、`songs.js` 和 `similar/` 按 CC BY-NC-SA 3.0 共享：须署名、不得商用、衍生作品用相同许可。城市名称和坐标根据上面的来源整理。国界仅作示意。其余背景图由 Gemini 生成。

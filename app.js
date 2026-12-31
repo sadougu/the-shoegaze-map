@@ -157,7 +157,7 @@
     const showScene = k => {
       const [zh, x, y] = regions[k], s = SCENES[zh], mine = inScene[k], stars = s.stars.map(n => nameNo.get(n)).filter(i => i !== undefined), rest = mine.filter(i => !stars.includes(i));
       const years = mine.map(i => Math.min(...artists[i].albums.map(r => releases[r][1] || 9999))).filter(y => y < 9999).sort((a, b) => a - b), picture = `url("assets/scenes/${s.id}.webp")`;
-      const where = byCount(mine.map(i => artists[i].country).filter(Boolean)).slice(0, 3).map(c => country(c)), [by, title, date, home, link] = s.art;
+      const where = byCount(mine.map(i => artists[i].country).filter(Boolean)).slice(0, 3).map(c => country(c));
       $('scene').classList.toggle('dark', !!s.dark);
       $('picture').style.backgroundImage = $('scenery').style.backgroundImage = picture; $('picture').style.backgroundPosition = $('scenery').style.backgroundPosition = s.at;
       $('sceneName').textContent = I18N.region(zh); name(I18N.region(zh));
@@ -168,7 +168,7 @@
       $('restName').textContent = t('sceneRest', rest.length);
       $('rest').innerHTML = rest.map(i => `<a href="#${artists[i].id}" data-n="${i}" ${dot(i)}${langOf(i)}>${esc(artists[i].name)}</a>`).join('');
       $('others').innerHTML = regions.map((r, n) => n === k ? '' : `<a href="#${sceneId(n)}">${esc(I18N.region(r[0]))}</a>`).join('');
-      $('sceneNote').innerHTML = `<p>${t('sceneNote')}</p><p>${t('sceneArt')}<a href="${esc(link)}" target="_blank" rel="noopener">${esc(by)}, <cite>${esc(title)}</cite></a>, ${esc(date)}. ${esc(home)}. ${t('sceneFree')}</p><p>${t('sceneRead')}${s.from.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>`;
+      $('sceneNote').innerHTML = `<p>${t('sceneNote')}</p><p>${t('sceneArt')}</p><p>${t('sceneRead')}${s.from.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</p>`;
       map.focus(-1, [], new Set(mine)); haze.at(-1, [], [x, y]);
     };
     // 换页时，新内容像照片慢慢对上焦
@@ -418,6 +418,8 @@
       document.body.classList.toggle('home', !current); document.body.classList.toggle('world', world);
       $('now').hidden = main.hidden = !current || world || scene; $('map').hidden = world; $('earth').hidden = !world;
       world ? $('toWorld').setAttribute('aria-current', 'page') : $('toWorld').removeAttribute('aria-current');
+      const dice = document.querySelector('.lucky[data-label]');         // 在世界地图上，随机的是城市，不是歌
+      dice.dataset.label = world ? 'surpriseCity' : 'surprise'; dice.title = t(dice.dataset.label); dice.setAttribute('aria-label', dice.title);
       if (world) { showWorld(at); name($('where').textContent); } else if (scene) showScene(sceneNo.get(current)); else !current ? showHome() : artistNo.has(current) ? showArtist(artistNo.get(current)) : showSong(songNo.get(current));
     };
     let lastSound = '';                                         // 去世界地图之前看的歌或乐队，点“曲风地图”时回到它
