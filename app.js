@@ -9,11 +9,15 @@
   const q = $('q'), hits = $('hits');
   const main = document.querySelector('main');
 
+  const askRetry = (box, text, retry) => {
+    box.hidden = false;
+    box.innerHTML = `<p>${esc(text)}</p><button type="button">${esc(t('retry'))}</button>`;
+    box.querySelector('button').onclick = retry;
+  };
   const fail = (text, retry) => {
     $('song').removeAttribute('aria-busy');
-    $('msg').hidden = false; $('list').innerHTML = ''; $('kin').hidden = $('star').hidden = true;
-    $('msg').innerHTML = `<p>${esc(text)}</p><button type="button">${t('retry')}</button>`;
-    $('msg').querySelector('button').onclick = retry;
+    $('list').innerHTML = ''; $('kin').hidden = $('star').hidden = true;
+    askRetry($('msg'), text, retry);
   };
 
   if ([typeof LIBRARY, typeof ATLAS, typeof createSearch, typeof createView, typeof createMap, typeof createHaze, typeof createSaved, typeof SCENES].includes('undefined')) {
@@ -105,7 +109,7 @@
       if (!$('shelf').open) return;
       const row = (id, attr, title, small) => `<li><div><a${isSong(id) ? ' class="song"' : ''} href="#${id}"${attr}>${esc(title)}</a><small>${esc(small)}</small></div>${keep(id)}</li>`;
       const part = (name, rows) => rows.length ? `<h3>${name} <span>${rows.length}</span></h3><ul>${rows.join('')}</ul>` : '';
-      $('shelfList').innerHTML = part(t('savedSongs'), some.map(id => { const s = songs[songNo.get(id)]; return row(id, titleLang(s), titled(s) + (s[6] ? t('brackets', t('version')[s[6]]) : ''), `${names(s)} · ${detail(s)}`); }))
+      $('shelfList').innerHTML = part(t('savedSongs'), some.map(id => { const s = songs[songNo.get(id)]; return row(id, titleLang(s), titled(s) + kind(s), `${names(s)} · ${detail(s)}`); }))
         + part(t('savedBands'), bands.map(id => { const i = artistNo.get(id); return row(id, langOf(i), artists[i].name, about(artists[i], 2)); }))
         || `<p>${undo ? `${t('cleared')} <button type="button" class="pill" id="undo">${t('undo')}</button>` : t('savedEmpty')}</p>`;
       $('shelfList').querySelectorAll('[data-save]').forEach(b => { b.setAttribute('aria-pressed', true); b.title = t('unsave', nameOf(b.dataset.save)); b.setAttribute('aria-label', b.title); });
@@ -154,9 +158,10 @@
     const sceneNo = new Map(regions.map((r, k) => [sceneId(k), k]));
     const inScene = regions.map((_, k) => artists.map((a, i) => i).filter(i => artists[i].region === k).sort((x, y) => artists[y].heard - artists[x].heard));
     const nameNo = new Map(artists.map((a, i) => [a.name, i]));
+    const firstYear = artists.map(a => Math.min(...a.albums.map(r => releases[r][1] || 9999), 9999));
     const showScene = k => {
       const [zh, x, y] = regions[k], s = SCENES[zh], mine = inScene[k], stars = s.stars.map(n => nameNo.get(n)).filter(i => i !== undefined), rest = mine.filter(i => !stars.includes(i));
-      const years = mine.map(i => Math.min(...artists[i].albums.map(r => releases[r][1] || 9999))).filter(y => y < 9999).sort((a, b) => a - b), picture = `url("assets/scenes/${s.id}.webp")`;
+      const years = mine.map(i => firstYear[i]).filter(y => y < 9999).sort((a, b) => a - b), picture = `url("assets/scenes/${s.id}.webp")`;
       const where = byCount(mine.map(i => artists[i].country).filter(Boolean)).slice(0, 3).map(c => country(c)), [by, title, date, home, link] = s.art;
       $('scene').classList.toggle('dark', !!s.dark);
       $('picture').style.backgroundImage = $('scenery').style.backgroundImage = picture; $('picture').style.backgroundPosition = $('scenery').style.backgroundPosition = s.at;
@@ -182,15 +187,16 @@
     const placesOf = id => id === 'world' ? [] : placeNo.has(id) ? [placeNo.get(id)]
       : id?.startsWith('places-') ? [...new Set(id.slice(7).split(',').map(x => placeNo.get('place-' + x)))].filter(i => i !== undefined && places[i].bands.length) : null;
     const scripts = {};
-    const loadScript = src => scripts[src] ??= new Promise((ok, no) => {
+    const loadScript = (src, onLoad, onDrop) => scripts[src] ??= new Promise((ok, no) => {
       const el = document.createElement('script');
+      const drop = () => { delete scripts[src]; onDrop?.(); el.remove(); no(); };
       el.src = src + VERSION;                                  // 公开版由 make_site.py 填上 ?v=…，更新后浏览器不会拿旧文件来凑
-      el.onload = ok;
-      el.onerror = () => { delete scripts[src]; el.remove(); no(); };
+      el.onload = onLoad ? () => onLoad(ok, drop) : ok;
+      el.onerror = drop;
       document.head.append(el);
     });
     let globe = null, globeReady = null, worldToken = 0;
-    const ensureGlobe = () => globe ? Promise.resolve(globe) : globeReady ??= Promise.all(['globe.js', 'world.js', 'relief.js'].map(loadScript)).then(() => globe = createGlobe({
+    const ensureGlobe = () => globe ? Promise.resolve(globe) : globeReady ??= Promise.all(['globe.js', 'world.js', 'relief.js'].map(s => loadScript(s))).then(() => globe = createGlobe({
       box: $('globeBox'), canvas: $('globe'), tip: $('gtip'), legend: $('gkey'), world: WORLD, relief: RELIEF, places, name: placeName,
       describe: (list, title) => {
         const all = list.flatMap(i => places[i].bands), few = all.slice(0, 6).map(i => artists[i].name).join('、');
@@ -207,9 +213,7 @@
         g.show(list);
       }, () => {
         if (token !== worldToken || !placesOf(current)) return;
-        $('gmsg').hidden = false;
-        $('gmsg').innerHTML = `<p>${esc(t('needFiles'))}</p><button type="button">${esc(t('retry'))}</button>`;
-        $('gmsg').querySelector('button').onclick = () => loadWorld(list);
+        askRetry($('gmsg'), t('needFiles'), () => loadWorld(list));
       });
     };
     const local = i => { const a = artists[i];
@@ -326,15 +330,11 @@
       location.reload();
       return true;
     };
-    const waiting = {};
-    const load = k => SIMILAR[k] ? Promise.resolve(SIMILAR[k]) : waiting[k] ??= new Promise((ok, no) => {
-      const el = document.createElement('script');
-      const drop = () => { delete waiting[k]; delete SIMILAR[k]; el.remove(); no(); };
-      el.src = `similar/${String(k).padStart(3, '0')}.js${VERSION}`;
-      el.onload = () => SIMILAR[k]?.edition === LIBRARY.edition ? ok(SIMILAR[k]) : renew() || drop();
-      el.onerror = drop;
-      document.head.append(el);
-    });
+    const load = k => SIMILAR[k] ? Promise.resolve(SIMILAR[k]) : loadScript(
+      `similar/${String(k).padStart(3, '0')}.js`,
+      (ok, drop) => SIMILAR[k]?.edition === LIBRARY.edition ? ok(SIMILAR[k]) : renew() || drop(),
+      () => { delete SIMILAR[k]; }
+    );
     const SKELETONS = [[40, 62, 78, 44], [48, 70, 66, 40], [36, 54, 72, 48], [44, 66, 62, 40], [32, 58, 74, 44]];
     const loadingRows = () => `<li class="loading" role="status" aria-live="polite">${esc(t('loading'))}</li>` +
       SKELETONS.map(([a, b, c, d]) => `<li class="sk" aria-hidden="true"><div class="pt"><span class="sk-n"></span><span class="sk-b"></span></div><div><span class="sk-t" style="width:${a}%"></span><span class="sk-m" style="width:${b}%"></span><span class="sk-m" style="width:${c}%"></span><span class="sk-l" style="width:${d}%"></span></div></li>`).join('');
@@ -517,7 +517,6 @@
     //   one 只能选一个；or 选几个就是“任意一个符合”；其余是“全都符合”
     const ERAS = [1980, 1990, 2000, 2010, 2020], FAME = [[1e5, 1e9], [1e4, 1e5], [1e3, 1e4], [1, 1e3]];
     const decades = artists.map(a => new Set(a.albums.map(r => Math.floor((releases[r][1] || 0) / 10) * 10)));
-    const firstYear = artists.map(a => Math.min(...a.albums.map(r => releases[r][1] || 9999), 9999));
     const FAMILY = { shoegaze: ['shoegaze', '#c2487f'], dream_pop: ['dreamPop', '#3f74d6'], other: ['other', '#b07a12'], '': ['', '#8b8496'] };
     const FACETS = {
       tags: { all: byCount(artists.flatMap(a => a.tags)), has: (i, v) => artists[i].tags.includes(v), say: tag },
