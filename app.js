@@ -518,11 +518,11 @@
     const ERAS = [1980, 1990, 2000, 2010, 2020], FAME = [[1e5, 1e9], [1e4, 1e5], [1e3, 1e4], [1, 1e3]];
     const decades = artists.map(a => new Set(a.albums.map(r => Math.floor((releases[r][1] || 0) / 10) * 10)));
     const firstYear = artists.map(a => Math.min(...a.albums.map(r => releases[r][1] || 9999), 9999));
-    const FAMILY = { shoegaze: ['shoegaze', '#c2487f'], dream_pop: ['dreamPop', '#3f74d6'], other: ['other', '#b07a12'], '': ['', '#8b8496'] };
+    const FAMILY = { shoegaze: 'shoegaze', dream_pop: 'dreamPop', other: 'other', '': '' };
     const FACETS = {
       tags: { all: byCount(artists.flatMap(a => a.tags)), has: (i, v) => artists[i].tags.includes(v), say: tag },
       era: { one: true, all: ERAS.map(String), has: (i, v) => decades[i].has(+v), say: v => t('eraName', v) },
-      family: { one: true, all: ['shoegaze', 'dream_pop', 'other'], has: (i, v) => artists[i].family === v, say: v => t(FAMILY[v][0]) },
+      family: { one: true, all: ['shoegaze', 'dream_pop', 'other'], has: (i, v) => artists[i].family === v, say: v => t(FAMILY[v]) },
       lands: { or: true, all: byCount(artists.map(a => a.country).filter(Boolean)), has: (i, v) => artists[i].country === v, say: v => country(v), few: 10 },
       fame: { one: true, all: ['0', '1', '2', '3'], has: (i, v) => artists[i].heard >= FAME[v][0] && artists[i].heard < FAME[v][1], say: v => t('fame')[v] },
       shops: { all: ['apple', 'spotify', 'youtube', 'bandcamp'], has: (i, v) => !!artists[i].links?.[v], say: v => SERVICES.find(x => x[0] === v)[1] },
@@ -557,7 +557,7 @@
         const pool = everyone.filter(i => fits(i, f.one || f.or ? k : ''));       // 选上它之后会剩几支
         const shown = f.few && !wide ? f.all.filter((v, x) => x < f.few || only[k].includes(v)) : f.all;
         return `<section role="group" aria-label="${t('facet')[k]}"><h4>${t('facet')[k]}</h4><div>${shown.map(v => { const on = only[k].includes(v), left = pool.filter(i => f.has(i, v)).length;
-          return `<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${left || on ? '' : ' disabled'}>${k === 'family' ? `<i style="background:${FAMILY[v][1]}"></i>` : ''}${esc(f.say(v))}<span>${left}</span></button>`; }).join('')}${f.few ? `<button type="button" class="wider">${t(wide ? 'fewer' : 'wider')}</button>` : ''}</div></section>`;
+          return `<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${left || on ? '' : ' disabled'}>${k === 'family' ? `<i style="background:${map.color[v]}"></i>` : ''}${esc(f.say(v))}<span>${left}</span></button>`; }).join('')}${f.few ? `<button type="button" class="wider">${t(wide ? 'fewer' : 'wider')}</button>` : ''}</div></section>`;
       }).join('') + `<button type="button" class="pill strong done">${t('showBands', n)}</button>`;
     };
     const drawRoll = () => {
@@ -568,7 +568,7 @@
       const some = everyone.filter(i => !picked || picked.has(i)), byName = (a, b) => artists[a].name.localeCompare(artists[b].name, I18N.locale), byHeard = (a, b) => artists[b].heard - artists[a].heard;
       some.sort(order === 'name' ? byName : order === 'year' ? (a, b) => firstYear[a] - firstYear[b] || byHeard(a, b) : byHeard);
       $('rows').innerHTML = some.map(i => { const a = artists[i], year = firstYear[i] < 9999 ? firstYear[i] : '';
-        return `<li><a href="#${a.id}"><i style="background:${FAMILY[a.family][1]}"></i><span><strong${langOf(i)}>${esc(a.name)}</strong><small>${esc([latin(a), place(a)].filter(Boolean).join(' · ') || t('noPlaceYet'))}</small><small class="styles">${esc(t('list', a.tags.slice(0, 3).map(tag)))}</small></span>${order === 'year' ? `<b>${year}</b>` : a.heard ? `<b title="${esc(heard(a).replace(/<[^>]+>/g, ''))}">${a.heard.toLocaleString('en')}</b>` : ''}</a></li>`; }).join('') || `<li class="nobody">${t('nobody')}</li>`;
+        return `<li><a href="#${a.id}"><i style="background:${map.color[a.family]}"></i><span><strong${langOf(i)}>${esc(a.name)}</strong><small>${esc([latin(a), place(a)].filter(Boolean).join(' · ') || t('noPlaceYet'))}</small><small class="styles">${esc(t('list', a.tags.slice(0, 3).map(tag)))}</small></span>${order === 'year' ? `<b>${year}</b>` : a.heard ? `<b title="${esc(heard(a).replace(/<[^>]+>/g, ''))}">${a.heard.toLocaleString('en')}</b>` : ''}</a></li>`; }).join('') || `<li class="nobody">${t('nobody')}</li>`;
     };
     const sift = change => {
       only = { ...only, ...change };
